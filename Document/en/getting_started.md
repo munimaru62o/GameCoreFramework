@@ -179,8 +179,10 @@ To use another Experience in a map, set **Default Gameplay Experience** in its *
 
 Next steps:
 
-- [Add an ability](Architecture/overview.md#example-1-binding-new-abilities-and-inputs-by-planners-data-driven)
-- [Add health to a pawn](Architecture/ability_system.md#adding-health-to-a-pawn)
+- [Add an ability](guides/add_ability.md)
+- [Add a pawn](guides/add_pawn.md)
+- [Add health to a pawn](guides/add_health.md)
+- [Bind input in a component](guides/bind_input.md)
 - See how the [sample project](sample.md) is set up
 
 ## Optional Settings
