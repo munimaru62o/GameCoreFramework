@@ -1,0 +1,66 @@
+# Sample Project
+
+The sample project shows how the parts of GCF work together. To build and start it, see the [README](../../README.md#run-the-sample-project).
+
+## Maps
+
+| Map | Content |
+| :--- | :--- |
+| `L_GCF_Showcase` | Switch between a Mover character, two characters with abilities, a sphere and a car |
+| `L_GCF_CombatDemo` | Health, damage, healing, death and respawning, with two bots |
+
+## Controls
+
+| Key | Action | Available |
+| :--- | :--- | :--- |
+| W, A, S, D | Move | Always |
+| Mouse | Look | Always |
+| Mouse wheel | Zoom | Always |
+| Left mouse button | Take control of the highlighted pawn | Always |
+| R | Respawn | `L_GCF_CombatDemo` |
+| E, Q | Move up and down | Sphere |
+| Space, C | Jump, crouch | Characters |
+| 1 | Use an ability | Colored mannequins |
+| Space, Left Ctrl | Handbrake, headlights | Car |
+
+The target is the pawn at the center of the screen, or at the mouse cursor when the camera looks down from above.
+
+## Pawns
+
+| Pawn | Movement |
+| :--- | :--- |
+| White mannequin in `L_GCF_Showcase` | `UGCFCharacterMoverComponent`, based on the engine's Mover plugin |
+| Colored mannequins | `CharacterMovementComponent`. Each color has its own ability |
+| Sphere | Mover, with a camera that looks down from above |
+| Car | `ChaosWheeledVehicleMovementComponent` |
+
+## Debug Display
+
+`L_GCF_Showcase` shows this information on the screen:
+
+- **Input**: the actions that are currently bound
+- **State**: the initialization states of the components, and the current possession
+- **Log**: possession changes, and the tags sent to abilities
+
+## Content
+
+```text
+Content
+├── AI/             Behavior Trees and Blackboards
+├── Assets/         Characters, vehicles, particles and textures
+├── Blueprints/     Pawns, components and abilities
+├── DataAssets/     Pawn data, input, ability sets and cameras
+├── Experiences/    Experiences and action sets
+├── Maps/           The maps above
+└── UI/             Debug display, health bar and loading screen
+```
+
+Each map sets its Experience in **Default Gameplay Experience** of the **World Settings**. To see how a map is set up, start from that Experience.
+There is no menu to change the Experience while playing.
+
+## Network Test
+
+https://github.com/user-attachments/assets/7a6cf746-329a-4140-8461-0b7f703d57c6
+
+This video shows a client connected to a listen server, with a latency of 200 ms and a packet loss of 10%.
+The client switches between pawns, and the input and abilities change with them.

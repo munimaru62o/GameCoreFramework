@@ -4,7 +4,7 @@ Notable changes to GameCoreFramework are recorded in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 While the version is below 1.0.0, minor releases may contain breaking changes.
 
-Versions up to 0.10.2 were developed in a different repository. See [Previous Versions](README.md#previous-versions) for how to get them.
+Versions up to 0.10.2 were developed in a different repository. See [Previous Versions](#previous-versions) for how to get them.
 
 ## [Unreleased]
 
@@ -191,3 +191,18 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 [0.10.1]: https://github.com/munimaru62o/UnrealEngine/tree/v0.10.1
 [0.10.0]: https://github.com/munimaru62o/UnrealEngine/tree/v0.10.0
 [0.9.1]: https://github.com/munimaru62o/UnrealEngine/tree/v0.9.1
+
+## Previous Versions
+
+The versions below are in a private fork on Epic Games' GitHub network. To open it, link your GitHub account to your Epic Games account by following [Epic's instructions](https://www.unrealengine.com/ue-on-github).
+
+| Version | Unreal Engine |
+| :--- | :--- |
+| [v0.10.2](https://github.com/munimaru62o/UnrealEngine/tree/v0.10.2) | 5.8 |
+| [v0.10.1](https://github.com/munimaru62o/UnrealEngine/tree/v0.10.1) | 5.8 |
+| [v0.10.0](https://github.com/munimaru62o/UnrealEngine/tree/v0.10.0) | 5.8 |
+| [v0.9.1](https://github.com/munimaru62o/UnrealEngine/tree/v0.9.1) | 5.7 |
+
+```bash
+git clone -b v0.10.2 --single-branch --depth 1 https://github.com/munimaru62o/UnrealEngine.git
+```
