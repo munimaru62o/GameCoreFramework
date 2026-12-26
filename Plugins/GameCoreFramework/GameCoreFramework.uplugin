@@ -67,10 +67,6 @@
 		{
 			"Name": "UIExtension",
 			"Enabled": true
-		},
-		{
-			"Name": "Mover",
-			"Enabled": true
 		}
 	]
 }

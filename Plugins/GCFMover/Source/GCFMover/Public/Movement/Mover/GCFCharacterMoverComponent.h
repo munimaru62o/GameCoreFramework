@@ -18,7 +18,7 @@ class UGCFMovementConfig;
  * parameter changes (e.g., MaxSpeed, Acceleration) into the Mover's Shared Settings.
  */
 UCLASS(Blueprintable, ClassGroup = (GCF), meta = (BlueprintSpawnableComponent))
-class GAMECOREFRAMEWORK_API UGCFCharacterMoverComponent : public UCharacterMoverComponent, public IGCFMovementConfigReceiver
+class GCFMOVER_API UGCFCharacterMoverComponent : public UCharacterMoverComponent, public IGCFMovementConfigReceiver
 {
     GENERATED_BODY()
 

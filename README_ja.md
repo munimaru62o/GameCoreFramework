@@ -129,7 +129,7 @@ Lyra Starter Game由来のものも含め、必須プラグインはすべて `P
 
 1. リポジトリのルートにある `GCF_SampleProject.uproject` を右クリックし、「Generate Visual Studio project files」を実行します。
 2. 生成されたソリューション（またはIDEのプロジェクトファイル）を開き、プロジェクトをビルド（Development Editor等）してください。
-3. エディタが起動したら、`Edit > Plugins` から本プラグインおよび依存プラグイン（GameplayAbilities, EnhancedInput, Mover など）が有効化（Enabled）されていることを確認してください。
+3. エディタが起動したら、`Edit > Plugins` から本プラグインおよび依存プラグイン（GameplayAbilities, EnhancedInput など）が有効化（Enabled）されていることを確認してください。
 
 ---
 
@@ -140,6 +140,8 @@ Lyra Starter Game由来のものも含め、必須プラグインはすべて `P
 乗り物の機能は、別プラグインの **`GCFVehicles`** に分かれています（エンジン付属の `ChaosVehiclesPlugin` が必要です）。使う場合は、あわせてコピーし、`Edit > Plugins` から有効化してください（初期状態は無効です）。C++からクラスを使う場合は、`Build.cs` に `GCFVehicles` を追加します。
 
 戦闘の機能（体力、ダメージと回復、死亡、死体の後始末）は、**`GCFCombat`** プラグインに分かれています。使う場合は、あわせてコピーして有効化してください（初期状態は無効です）。C++からクラスを使う場合は、`Build.cs` に `GCFCombat` を追加します。Pawnに体力を付ける方法は、[アビリティシステムの文書](Document/ja/Architecture/ability_system.md#pawnに体力を付ける)をご覧ください。
+
+エンジンの `Mover` プラグインへの対応（移動の部品、`AGCFAvatarPawn`、`AGCFHumanoid`）は、**`GCFMover`** プラグインに分かれています。使う場合は、あわせてコピーして有効化してください（初期状態は無効です）。C++からクラスを使う場合は、`Build.cs` に `GCFMover` を追加します。`Mover` は実験的な機能で、有効にすると `NetworkPrediction` や `PoseSearch` などの他のエンジンプラグインも有効になります。キャラクターの移動が `CharacterMovementComponent` だけなら、必要ありません。
 
 ロード画面も必要に応じて選べます。**`GCFLoadingScreen`** は、Experienceの読み込みが終わるまで `CommonLoadingScreen` のロード画面を表示し続けるプラグインです。使う場合は、あわせてコピーして有効化してください（初期状態は無効です）。ロード画面が不要なら、`GCFLoadingScreen`、`CommonLoadingScreen`、`CommonStartupLoadingScreen` の3つはコピーしなくても構いません。
 

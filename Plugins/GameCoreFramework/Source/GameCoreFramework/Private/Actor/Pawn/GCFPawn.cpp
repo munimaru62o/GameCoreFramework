@@ -10,7 +10,7 @@
 #include "System/Lifecycle/GCFPawnExtensionComponent.h"
 #include "Input/GCFPawnInputBridgeComponent.h"
 #include "AI/GCFAIController.h"
-#include "MoverComponent.h"
+#include "GameFramework/MovementInterface.h"
 #include "GCFShared.h"
 #include "Messages/GCFGameplayMessages.h"
 #include "GameFramework/GameplayMessageSubsystem.h"
@@ -62,14 +62,12 @@ void AGCFPawn::PostInitializeComponents()
 	// Only initialize Mover logic if explicitly opted-in via bUseMoverComponent.
 	// This allows for A/B testing between Mover and legacy CMC on the same base class.
 	if (bUseMoverComponent) {
-		MoverComponent = FindComponentByClass<UMoverComponent>();
-
-		if (MoverComponent) {
+		if (FindComponentByInterface<IMovementInterface>()) {
 			// Failsafe: Disable standard movement replication as Mover handles its own Network Prediction.
 			SetReplicateMovement(false);
 		} else {
 			// Warn the developer if they opted into Mover but forgot to attach the component in Blueprint.
-			UE_LOG(LogGCFCharacter, Warning, TEXT("[GCFPawn] bUseMoverComponent is true on %s, but no UMoverComponent was found!"), *GetName());
+			UE_LOG(LogGCFCharacter, Warning, TEXT("[GCFPawn] bUseMoverComponent is true on %s, but no Mover component was found!"), *GetName());
 		}
 	}
 }
@@ -317,8 +315,10 @@ void AGCFPawn::OnDeathFinished(AActor*)
 
 void AGCFPawn::DisableMovementAndCollision()
 {
-	if (MoverComponent) {
-		MoverComponent->RequestStopMovement();
+	if (bUseMoverComponent) {
+		if (IMovementInterface* Movement = FindComponentByInterface<IMovementInterface>()) {
+			Movement->RequestStopMovement();
+		}
 	}
 
 	if (CollisionComponent) {

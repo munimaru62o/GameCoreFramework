@@ -13,7 +13,7 @@
  * and adds additional interface polling for stance changes (Crouch) to inject into FGCFHumanoidInputs.
  */
 UCLASS(Blueprintable, ClassGroup = (GCF), meta = (BlueprintSpawnableComponent))
-class GAMECOREFRAMEWORK_API UGCFHumanoidInputProducer : public UGCFLocomotionInputProducer
+class GCFMOVER_API UGCFHumanoidInputProducer : public UGCFLocomotionInputProducer
 {
 	GENERATED_BODY()
 

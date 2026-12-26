@@ -17,7 +17,7 @@
  * to Control Components and Mover Input Producers without concrete coupling.
  */
 UCLASS(Config = Game, Meta = (ShortTooltip = "A humanoid pawn class supporting capsule-based stance changes like crouching."))
-class GAMECOREFRAMEWORK_API AGCFHumanoid : public AGCFAvatarPawn
+class GCFMOVER_API AGCFHumanoid : public AGCFAvatarPawn
 {
 	GENERATED_BODY()
 

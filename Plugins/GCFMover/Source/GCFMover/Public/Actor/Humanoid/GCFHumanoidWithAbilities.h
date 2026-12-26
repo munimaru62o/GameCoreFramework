@@ -23,7 +23,7 @@ class UGCFAbilitySystemComponent;
  * - The "Body" part in a Dual-ASC setup (handling physical abilities like Jump/Dash)
  */
 UCLASS(Config = Game, Meta = (ShortTooltip = "The base avatar pawn with GAS capabilities."))
-class GAMECOREFRAMEWORK_API AGCFHumanoidWithAbilities : public AGCFHumanoid, public IAbilitySystemInterface, public IGameplayCueInterface
+class GCFMOVER_API AGCFHumanoidWithAbilities : public AGCFHumanoid, public IAbilitySystemInterface, public IGameplayCueInterface
 {
 	GENERATED_BODY()
 

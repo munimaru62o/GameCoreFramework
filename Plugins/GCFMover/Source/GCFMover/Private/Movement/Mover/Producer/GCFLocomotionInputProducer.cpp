@@ -3,7 +3,7 @@
 
 #include "Movement/Mover/Producer/GCFLocomotionInputProducer.h"
 #include "Movement/Locomotion/GCFLocomotionInputProvider.h"
-#include "GCFShared.h"
+#include "Common/GCFLogChannels.h"
 
 
 void UGCFLocomotionInputProducer::BeginPlay()

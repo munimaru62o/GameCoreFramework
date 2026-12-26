@@ -127,7 +127,7 @@ All required plugins, including the ones from Lyra Starter Game, are bundled in 
 
 1. Right-click `GCF_SampleProject.uproject` at the root of the repository and select "Generate Visual Studio project files."
 2. Open the generated solution (or your IDE's project file) and build the project (e.g., Development Editor).
-3. Once the editor launches, verify from `Edit > Plugins` that this plugin and its dependencies (GameplayAbilities, EnhancedInput, Mover, etc.) are enabled.
+3. Once the editor launches, verify from `Edit > Plugins` that this plugin and its dependencies (GameplayAbilities, EnhancedInput, etc.) are enabled.
 
 ---
 
@@ -138,6 +138,8 @@ If you wish to introduce this framework into your own game project, simply copy 
 Vehicle support is in a separate plugin, **`GCFVehicles`**, which requires the engine's `ChaosVehiclesPlugin`. If you need it, copy it as well and enable it from `Edit > Plugins` (it is disabled by default). To use its classes from C++, add `GCFVehicles` to your `Build.cs`.
 
 Combat (health, damage and healing, death and corpse cleanup) is in the **`GCFCombat`** plugin. If you need it, copy it as well and enable it (it is disabled by default). To use its classes from C++, add `GCFCombat` to your `Build.cs`. For how to add health to a Pawn, see the [ability system document](Document/en/Architecture/ability_system.md#adding-health-to-a-pawn).
+
+Support for the engine's `Mover` plugin (movement components, `AGCFAvatarPawn` and `AGCFHumanoid`) is in the **`GCFMover`** plugin. If you need it, copy it as well and enable it (it is disabled by default). To use its classes from C++, add `GCFMover` to your `Build.cs`. `Mover` is experimental, and enabling it also enables other engine plugins such as `NetworkPrediction` and `PoseSearch`. If your characters use only the `CharacterMovementComponent`, you do not need it.
 
 The loading screen is also optional. **`GCFLoadingScreen`** keeps the loading screen of `CommonLoadingScreen` visible until the Experience is loaded. If you need it, copy it as well and enable it (it is disabled by default). If you do not need a loading screen, you can leave out `GCFLoadingScreen`, `CommonLoadingScreen` and `CommonStartupLoadingScreen`.
 

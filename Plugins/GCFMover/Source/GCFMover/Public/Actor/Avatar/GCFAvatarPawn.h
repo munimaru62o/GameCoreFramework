@@ -6,6 +6,8 @@
 #include "Actor/Pawn/GCFPawn.h"
 #include "GCFAvatarPawn.generated.h"
 
+class UMoverComponent;
+
 /**
  * @brief The base avatar pawn class used by this project.
  * 
@@ -18,7 +20,7 @@
  * movement intents without requiring tight coupling to concrete classes.
  */
 UCLASS(Config = Game, Meta = (ShortTooltip = "The base avatar pawn class used by this project."))
-class GAMECOREFRAMEWORK_API AGCFAvatarPawn : public AGCFPawn
+class GCFMOVER_API AGCFAvatarPawn : public AGCFPawn
 {
 	GENERATED_BODY()
 
@@ -29,10 +31,14 @@ public:
 	class USkeletalMeshComponent* GetSkeletalMeshComponent() const;
 
 	UFUNCTION(BlueprintCallable, Category = "GCF|Movement")
+	virtual UMoverComponent* GetMoverComponent() const { return MoverComponent; }
+
+	UFUNCTION(BlueprintCallable, Category = "GCF|Movement")
 	class UGCFCharacterMoverComponent* GetCharacterMoverComponent() const;
 
 	//~AActor interface
 	virtual void PreInitializeComponents() override;
+	virtual void PostInitializeComponents() override;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	//~End of AActor interface
@@ -52,6 +58,9 @@ protected:
 	static const FName AvatarMeshComponentName;
 
 protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GCF|Pawn", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UMoverComponent> MoverComponent;
+
 	// --- Cached Input Intents ---
 	/** True while the jump button is being held down. */
 	bool bIsJumpPressed = false;

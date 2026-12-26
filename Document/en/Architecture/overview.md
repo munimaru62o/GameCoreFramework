@@ -76,7 +76,7 @@ The `UGCFAbilityInputRouterComponent` automatically dispatches inputs based on t
 As a result, the input side (Controller or InputComponent) does not need to know "whose ASC it is." It becomes possible to **dynamically switch the execution target simply by throwing a "Tag."**
 
 ### 2. Next-Gen Movement System (Mover) Integration and Loosely Coupled Architecture
-To maximize the potential of Unreal Engine 5's next-generation movement system, the "Mover" plugin, we have built a clean, lightweight `APawn`-based movement foundation that does not depend on the legacy `ACharacter`.
+To maximize the potential of Unreal Engine 5's next-generation movement system, the "Mover" plugin, we have built a clean, lightweight `APawn`-based movement foundation that does not depend on the legacy `ACharacter`. It is in the optional `GCFMover` plugin.
 
 - **The Intent "Bucket Relay" (Push ➔ Cache ➔ Pull):**
   Communication from the player's "movement intent" to "physical behavior" is clearly separated via interfaces. The input side throws the intent (Push) without caring about the target's class; the Pawn interprets and retains it based on its own body (Cache); and finally, the Mover's producer extracts it (Pull). This realizes a highly decoupled architecture. Consequently, even if a player's possession switches from a "jumping human" to a "non-jumping car," operations switch without changing the controller-side code.

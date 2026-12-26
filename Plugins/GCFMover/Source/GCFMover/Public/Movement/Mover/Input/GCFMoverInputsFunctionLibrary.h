@@ -16,7 +16,7 @@ struct FMoverDataCollection;
  * (e.g., FGCFHumanoidInputs) from a generic FMoverDataCollection.
  */
 UCLASS()
-class GAMECOREFRAMEWORK_API UGCFMoverInputsFunctionLibrary : public UBlueprintFunctionLibrary
+class GCFMOVER_API UGCFMoverInputsFunctionLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_BODY()
 

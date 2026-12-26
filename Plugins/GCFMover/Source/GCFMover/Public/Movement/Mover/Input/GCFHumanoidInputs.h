@@ -13,7 +13,7 @@
  * the standard directional movement, tailored specifically for bipedal characters.
  */
 USTRUCT(BlueprintType)
-struct GAMECOREFRAMEWORK_API FGCFHumanoidInputs : public FMoverDataStructBase
+struct GCFMOVER_API FGCFHumanoidInputs : public FMoverDataStructBase
 {
 	GENERATED_USTRUCT_BODY()
 

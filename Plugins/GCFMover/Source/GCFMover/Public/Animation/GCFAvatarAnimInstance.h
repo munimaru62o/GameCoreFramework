@@ -20,7 +20,7 @@ class UAbilitySystemComponent;
  * from heavy mathematical calculations (Worker Thread).
  */
 UCLASS(Config = Game)
-class GAMECOREFRAMEWORK_API UGCFAvatarAnimInstance : public UAnimInstance
+class GCFMOVER_API UGCFAvatarAnimInstance : public UAnimInstance
 {
 	GENERATED_BODY()
 
