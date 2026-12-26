@@ -51,23 +51,37 @@ void UGCFPawnInputBridgeComponent::EndPlay(const EEndPlayReason::Type EndPlayRea
 
 void UGCFPawnInputBridgeComponent::AddInputConfig(const UGCFInputConfig* InputConfig)
 {
-	InputConfigList.AddUnique(InputConfig);
-
-	// Notify the Binding Manager on the Controller that new configs are available.
-	// This triggers a re-evaluation of bindings (e.g., equipping a weapon adds new actions).
-	if (AController* Controller = GetController<AController>()) {
-		if (UGCFInputBindingManagerComponent* Manager = Controller->FindComponentByClass<UGCFInputBindingManagerComponent>()) {
-			Manager->NotifyBindingContextChanged();
-		}
+	if (!InputConfig || InputConfigList.Contains(InputConfig)) {
+		return;
 	}
+	InputConfigList.Add(InputConfig);
+	NotifyInputConfigChanged();
 }
 
 
 void UGCFPawnInputBridgeComponent::RemoveInputConfig(const UGCFInputConfig* InputConfig)
 {
-	InputConfigList.Remove(InputConfig);
+	if (!InputConfig || InputConfigList.Remove(InputConfig) == 0) {
+		return;
+	}
+	NotifyInputConfigChanged();
 
-	// TODO: implement
+	// The released event is no longer bound, so an input that is held now would stay pressed.
+	for (const FGCFInputAction& Action : InputConfig->AbilityInputActions) {
+		if (Action.InputAction && Action.InputTag.IsValid()) {
+			HandleInputReleased(Action.InputTag);
+		}
+	}
+}
+
+
+void UGCFPawnInputBridgeComponent::NotifyInputConfigChanged()
+{
+	if (AController* Controller = GetController<AController>()) {
+		if (UGCFInputBindingManagerComponent* Manager = Controller->FindComponentByClass<UGCFInputBindingManagerComponent>()) {
+			Manager->NotifyBindingContextChanged();
+		}
+	}
 }
 
 

@@ -50,7 +50,7 @@ This layer absorbs the "desync" caused by possession and asynchronous loading, e
 ### 3. Core Manager & Routing Layer (Mediator & Bridge Layer)
 The core of the system, acting as a hub that connects binding requests to actual input configurations.
 
-- **`UGCFInputBindingManagerComponent`**: The central hub that receives all input binding requests. If the state is incomplete, it queues the requests via `ProcessPendingBindings()`. It executes the bindings safely immediately after the completion of the initialization sequence is confirmed by the `UGCFInputContextComponent`.
+- **`UGCFInputBindingManagerComponent`**: The central hub that receives all input binding requests. If the state is incomplete, it keeps the requests, and binds them later in `BindWaitingRequests()`. It executes the bindings safely immediately after the completion of the initialization sequence is confirmed by the `UGCFInputContextComponent`.
 
 - **`UGCFPlayerInputBridgeComponent`** / **`UGCFPawnInputBridgeComponent`**: Implements the `IGCFInputConfigProvider` interface to abstract whether the input settings belong to the "Soul" or the "Body," providing them to the Manager.
 
@@ -67,11 +67,13 @@ The flow to ensure input binding is safely completed in this system is as follow
 
 1. **Binding Request (Request):** A consumer (e.g., `UGCFLocomotionDirectionComponent`) requests the `UGCFInputBindingManagerComponent` to bind Input Actions.
 
-2. **Pending (Queueing):** At this point, the Pawn data might still be loading asynchronously. The Manager does not execute the request immediately but instead **temporarily stores the request in an internal queue (PendingBindings)**.
+2. **Pending (Queueing):** At this point, the Pawn data might still be loading asynchronously. The Manager does not execute the request immediately but instead **keeps the request until everything is ready**.
 
 3. **State Confirmation (Context Ready):** Once the data load and possession are completed under GFCM's management, the `UGCFInputContextComponent` fires an event indicating that the input context is ready (`OnContextChanged`).
 
 4. **Safe Execution (Execute):** The Manager receives the notification and safely executes the addition of Mapping Contexts to the `UEnhancedInputLocalPlayerSubsystem` and the actual delegate bindings to the `UGCFInputComponent` all at once.
+
+5. **Rebinding (Rebind):** The Manager keeps the request after binding it. When an InputConfig is added or removed later (e.g., by a Game Feature), or the `InputComponent` is recreated, it binds the request again.
 
 ---
 
@@ -81,6 +83,6 @@ The flow to ensure input binding is safely completed in this system is as follow
 
 - **Realization of Plug-and-Play** When adding new vehicles or characters, the system can be expanded solely with DataAssets without modifying C++ code. By simply setting a new InputConfig in `UGCFPawnData`, the system automatically establishes the routing.
 
-- **Dynamic Input Cleanup** When possession ends, the Manager calls `ClearBindingsOnContextChange()` to cleanly remove the inputs of the old Body, preventing input ghosts (bugs where processes run despite the inability to control the actor).
+- **Dynamic Input Cleanup** When possession ends, the Manager calls `RemovePawnRequests()` to cleanly remove the inputs of the old Body, including requests that are still waiting, preventing input ghosts (bugs where processes run despite the inability to control the actor).
 
 

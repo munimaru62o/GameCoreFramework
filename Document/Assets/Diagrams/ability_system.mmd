@@ -45,9 +45,9 @@ classDiagram
     %% Input関連クラス
     class UGCFInputBindingManagerComponent {
         <<ControllerComponent>>
-        -ClearBindingsOnContextChange()
-        -ExecuteInputBinding()
-        -ProcessPendingBindings()
+        -RemovePawnRequests()
+        -Bind()
+        -BindWaitingRequests()
     }
     class UGCFInputComponent {
         <<UEnhancedInputComponent>>

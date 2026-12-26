@@ -52,6 +52,9 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+	/** Tells the binding manager on the controller to bind again with the current configs. */
+	void NotifyInputConfigChanged();
+
 	/**
 	 * Callback invoked by the InputBindingManager to actually apply the bindings.
 	 * Binds Input Actions to this component's handler functions using the provided config.

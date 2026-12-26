@@ -5,6 +5,7 @@
 
 #include "Input/GCFAbilityInputRouterComponent.h"
 #include "Input/GCFInputComponent.h"
+#include "Input/GCFInputConfig.h"
 #include "Input/GCFInputBindingManagerComponent.h"
 #include "GameFramework/PlayerController.h"
 
@@ -56,22 +57,37 @@ void UGCFPlayerInputBridgeComponent::EndPlay(const EEndPlayReason::Type EndPlayR
 
 void UGCFPlayerInputBridgeComponent::AddInputConfig(const UGCFInputConfig* InputConfig)
 {
-	InputConfigList.AddUnique(InputConfig);
-
-	// Notify the Binding Manager to refresh bindings dynamically.
-	if (AController* Controller = GetOwner<AController>()) {
-		if (UGCFInputBindingManagerComponent* Manager = Controller->FindComponentByClass<UGCFInputBindingManagerComponent>()) {
-			Manager->NotifyBindingContextChanged();
-		}
+	if (!InputConfig || InputConfigList.Contains(InputConfig)) {
+		return;
 	}
+	InputConfigList.Add(InputConfig);
+	NotifyInputConfigChanged();
 }
 
 
 void UGCFPlayerInputBridgeComponent::RemoveInputConfig(const UGCFInputConfig* InputConfig)
 {
-	InputConfigList.Remove(InputConfig);
+	if (!InputConfig || InputConfigList.Remove(InputConfig) == 0) {
+		return;
+	}
+	NotifyInputConfigChanged();
 
-	// TODO: implement unbinding logic if necessary
+	// The released event is no longer bound, so an input that is held now would stay pressed.
+	for (const FGCFInputAction& Action : InputConfig->AbilityInputActions) {
+		if (Action.InputAction && Action.InputTag.IsValid()) {
+			HandleInputReleased(Action.InputTag);
+		}
+	}
+}
+
+
+void UGCFPlayerInputBridgeComponent::NotifyInputConfigChanged()
+{
+	if (AController* Controller = GetOwner<AController>()) {
+		if (UGCFInputBindingManagerComponent* Manager = Controller->FindComponentByClass<UGCFInputBindingManagerComponent>()) {
+			Manager->NotifyBindingContextChanged();
+		}
+	}
 }
 
 
