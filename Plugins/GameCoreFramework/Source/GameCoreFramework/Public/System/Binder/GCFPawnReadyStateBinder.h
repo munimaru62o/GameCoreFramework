@@ -17,7 +17,7 @@ class FGCFDelegateHandle;
  * from the Pawn's state component when this binder is destroyed or deactivated.
  * - Integration: connect specifically to UGCFPawnReadyStateComponent via the component function library.
  */
-class FGCFPawnReadyStateBinder final : public FGCFContextBinder
+class GAMECOREFRAMEWORK_API FGCFPawnReadyStateBinder final : public FGCFContextBinder
 {
 public:
 	/**

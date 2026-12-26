@@ -10,11 +10,11 @@ public class GCF_SampleProject : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
 
-		// Depend on GameCoreFramework as a plugin consumer would.
+		// Depend on GameCoreFramework and its add-on plugins as a plugin consumer would.
 		// Do NOT add GCF's own dependencies (GameplayAbilities, ModularGameplay, etc.) here:
 		// they must be propagated through GCF's PublicDependencyModuleNames.
 		// GCFHeaderCompileTest.cpp verifies this by including every GCF public header.
-		PrivateDependencyModuleNames.AddRange(new string[] { "GameCoreFramework" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "GameCoreFramework", "GCFVehicles" });
 
 		// Uncomment if you are using Slate UI
 		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });

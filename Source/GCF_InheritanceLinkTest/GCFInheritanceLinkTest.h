@@ -4,11 +4,11 @@
 #pragma once
 
 /**
- * Link test for GameCoreFramework classes that consumers may subclass in C++.
+ * Link test for GameCoreFramework and GCFVehicles classes that consumers may subclass in C++.
  *
  * [Purpose]
  * Derives from each GCF class in a separate module. If a class or one of its virtual functions is not
- * exported with GAMECOREFRAMEWORK_API, this module fails to link.
+ * exported with the API macro of its module (e.g., GAMECOREFRAMEWORK_API), this module fails to link.
  *
  * [Notes]
  * - Only the Editor target detects missing exports. The Game target is monolithic, so everything links.

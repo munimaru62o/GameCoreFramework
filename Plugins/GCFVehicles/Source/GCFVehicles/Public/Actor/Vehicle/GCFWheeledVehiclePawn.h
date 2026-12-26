@@ -26,7 +26,7 @@ class UGCFPawnInputBridgeComponent;
  * management when drivers possess or unpossess the vehicle.
  */
 UCLASS(Config = Game, Meta = (ShortTooltip = "The base pawn class used by this project."))
-class GAMECOREFRAMEWORK_API AGCFWheeledVehiclePawn : public AGCFModularVehicle, public IGCFLocomotionInputHandler
+class GCFVEHICLES_API AGCFWheeledVehiclePawn : public AGCFModularVehicle, public IGCFLocomotionInputHandler
 {
 	GENERATED_BODY()
 

@@ -10,6 +10,7 @@
 #include "Input/GCFInputConfigProvider.h"
 #include "Input/GCFInputComponent.h"
 #include "Actor/Vehicle/GCFWheeledVehiclePawn.h"
+#include "Common/GCFVehiclesGameplayTags.h"
 
 
 UGCFVehicleControlComponent::UGCFVehicleControlComponent(const FObjectInitializer& ObjectInitializer)
@@ -68,8 +69,8 @@ TArray<FGCFBindingReceipt> UGCFVehicleControlComponent::HandleInputBinding(UGCFI
 			continue;
 		}
 		FGCFInputBinder InputBinder(InputComponent, Config, Receipts);
-		InputBinder.Bind(GCFGameplayTags::InputTag_Vehicle_HandBrake, ETriggerEvent::Triggered, this, &ThisClass::Input_HandBrake);
-		InputBinder.Bind(GCFGameplayTags::InputTag_Vehicle_Light, ETriggerEvent::Triggered, this, &ThisClass::Input_Light);
+		InputBinder.Bind(GCFVehiclesGameplayTags::InputTag_Vehicle_HandBrake, ETriggerEvent::Triggered, this, &ThisClass::Input_HandBrake);
+		InputBinder.Bind(GCFVehiclesGameplayTags::InputTag_Vehicle_Light, ETriggerEvent::Triggered, this, &ThisClass::Input_Light);
 	}
 	return Receipts;
 }

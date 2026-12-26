@@ -18,7 +18,7 @@ class AController;
  * - Use this for logic that needs to react to the *moment* of change (e.g., playing a sound, UI notification).
  * - For checking the persistent "IsPossessed" state, rely on the GFCM Feature system or FGCFStateComposer instead.
  */
-class FGCFPawnPossessionBinder final : public FGCFBooleanStateBinder
+class GAMECOREFRAMEWORK_API FGCFPawnPossessionBinder final : public FGCFBooleanStateBinder
 {
 public:
 	/**

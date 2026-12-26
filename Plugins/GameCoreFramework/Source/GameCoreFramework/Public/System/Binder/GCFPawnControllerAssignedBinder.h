@@ -21,7 +21,7 @@ class AController;
  * - This binder only tracks the 'Assigned' state (OnEvent). It does not track un-assignment (OffEvent is None).
  * - UntilResolved: fires once (fast or slow path) and then stops reacting.
  */
-class FGCFPawnControllerAssignedBinder final : public FGCFBooleanStateBinder
+class GAMECOREFRAMEWORK_API FGCFPawnControllerAssignedBinder final : public FGCFBooleanStateBinder
 {
 public:
 	/**

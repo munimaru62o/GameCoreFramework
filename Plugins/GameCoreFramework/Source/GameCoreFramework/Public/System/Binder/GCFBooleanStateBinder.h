@@ -18,7 +18,7 @@ struct FComponentRequestHandle;
  * - When the 'On' event fires, the delegate executes with 'true'.
  * - When the 'Off' event fires, the delegate executes with 'false'.
  */
-class FGCFBooleanStateBinder : public FGCFContextBinder
+class GAMECOREFRAMEWORK_API FGCFBooleanStateBinder : public FGCFContextBinder
 {
 protected:
 	/**

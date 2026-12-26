@@ -6,7 +6,7 @@
 #include "WheeledVehiclePawn.h"
 #include "GCFModularVehicle.generated.h"
 
-#define UE_API GAMECOREFRAMEWORK_API
+#define UE_API GCFVEHICLES_API
 
 class UObject;
 

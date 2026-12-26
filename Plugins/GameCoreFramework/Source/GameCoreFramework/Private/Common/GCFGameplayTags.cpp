@@ -49,8 +49,6 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Interact, "InputTag.Interact", "Interact
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Crouch, "InputTag.Crouch", "Crouch input.");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Jump, "InputTag.Jump", "Jump input.");
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Vehicle_HandBrake, "InputTag.Vehicle.HandBrake", "");
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Vehicle_Light, "InputTag.Vehicle.Light", "");
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Ability_Player, "InputTag.Ability.Player", "InputTag Ability Player Prefix.");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Ability_Pawn, "InputTag.Ability.Pawn", "InputTag Ability Pawn Prefix.");

@@ -26,7 +26,7 @@ struct FInputActionValue;
  * this handles discrete vehicle actions.
  */
 UCLASS(ClassGroup = (GCF), Within = Pawn, HideCategories = (Tags, Activation, Cooking, AssetUserData, Collision, Networking, Replication), meta = (BlueprintSpawnableComponent, CollapseCategories))
-class GAMECOREFRAMEWORK_API UGCFVehicleControlComponent : public UPawnComponent
+class GCFVEHICLES_API UGCFVehicleControlComponent : public UPawnComponent
 {
 	GENERATED_BODY()
 
