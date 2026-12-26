@@ -87,6 +87,9 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - Duplicate `PawnInputBridgeComponent` in the sample vehicle (`BP_VehicleAdvSportsCar`).
 - Outdated class names in the architecture documents and diagrams.
 - Startup warning caused by a `GameplayCueNotifyPaths` entry that pointed to a folder that does not exist.
+- `UGCFHealthComponent::OnMaxHealthChanged` was not called on the server or a listen server host when the maximum health changed, and passed the current health instead of the maximum health when the component was initialized.
+- `UGCFGameplayAbility_RequestRespawn` ran the `ActivateAbility` event of a child Blueprint after the ability had ended. `UGCFGameplayAbility_Possession` did so if the possession ended the ability at once.
+- The health bar of the sample project divided by zero and stayed hidden if it was created before the health was ready, and did not show the current health if it was created later.
 
 ## [0.10.2] - 2026-12-26
 
