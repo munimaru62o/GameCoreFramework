@@ -22,6 +22,9 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - The plugins from Lyra are now unmodified copies of the Lyra 5.9 versions. The startup loading screen, which was a module of `CommonLoadingScreen`, is now the `CommonStartupLoadingScreen` plugin, as in Lyra.
 - `CommonUser` adds `CanHostOnlineMode` and `CanJoinOnlineMode`, custom bucket IDs for lobbies, and login refresh with Online Services (OSSv2).
 - `CommonLoadingScreen` shows the loading screen for each player when split-screen render targets are used, as in Lyra 5.9.
+- **Breaking:** The loading screen support moved to a new plugin, `GCFLoadingScreen`, so GameCoreFramework no longer requires `CommonLoadingScreen`.
+  - Enable the plugin in your project to keep the current behavior. Without it, the loading screen can close before the Experience is loaded, and no error is shown.
+  - `UGCFExperienceManagerComponent` no longer implements `ILoadingProcessInterface`.
 
 ### Added
 
@@ -35,6 +38,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - **Breaking:** `UGCFSettingsLocal` and `UGCFLocalPlayer::GetLocalSettings`, which always returned null, and the unused audio device code in `UGCFLocalPlayer`. GameCoreFramework no longer depends on the `AudioMixer` module.
 - **Breaking:** Unused controller disconnect code in `UGCFHUDLayout`. It never displayed a screen.
 - **Breaking:** `UGCFGameFeature_HotfixManager`, which did nothing.
+- **Breaking:** The subtitle settings in `UGCFSettingsShared`, which nothing used, and the bundled `GameSubtitles` plugin. If you need it, copy it from Lyra Starter Game.
 - Code that was commented out, and overrides in `AGCFGameMode` that only called the parent class.
 - Unused assets in the sample project.
 

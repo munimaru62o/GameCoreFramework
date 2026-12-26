@@ -137,6 +137,8 @@ If you wish to introduce this framework into your own game project, simply copy 
 
 Vehicle support is in a separate plugin, **`GCFVehicles`**, which requires the engine's `ChaosVehiclesPlugin`. If you need it, copy it as well and enable it from `Edit > Plugins` (it is disabled by default). To use its classes from C++, add `GCFVehicles` to your `Build.cs`.
 
+The loading screen is also optional. **`GCFLoadingScreen`** keeps the loading screen of `CommonLoadingScreen` visible until the Experience is loaded. If you need it, copy it as well and enable it (it is disabled by default). If you do not need a loading screen, you can leave out `GCFLoadingScreen`, `CommonLoadingScreen` and `CommonStartupLoadingScreen`.
+
 When you distribute your project, the bundled Epic Games code remains under the Unreal Engine EULA. See [NOTICE.md](NOTICE.md).
 
 ### Previous Versions

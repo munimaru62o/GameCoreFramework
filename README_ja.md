@@ -139,6 +139,8 @@ Lyra Starter Game由来のものも含め、必須プラグインはすべて `P
 
 乗り物の機能は、別プラグインの **`GCFVehicles`** に分かれています（エンジン付属の `ChaosVehiclesPlugin` が必要です）。使う場合は、あわせてコピーし、`Edit > Plugins` から有効化してください（初期状態は無効です）。C++からクラスを使う場合は、`Build.cs` に `GCFVehicles` を追加します。
 
+ロード画面も必要に応じて選べます。**`GCFLoadingScreen`** は、Experienceの読み込みが終わるまで `CommonLoadingScreen` のロード画面を表示し続けるプラグインです。使う場合は、あわせてコピーして有効化してください（初期状態は無効です）。ロード画面が不要なら、`GCFLoadingScreen`、`CommonLoadingScreen`、`CommonStartupLoadingScreen` の3つはコピーしなくても構いません。
+
 プロジェクトを配布する際も、同梱されているEpic Gamesのコードには引き続きUnreal Engine EULAが適用されます。詳細は [NOTICE.md](NOTICE.md) をご確認ください。
 
 ### 過去のバージョン

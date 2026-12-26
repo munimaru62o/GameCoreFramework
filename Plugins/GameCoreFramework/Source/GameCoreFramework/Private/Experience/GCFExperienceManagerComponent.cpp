@@ -438,19 +438,6 @@ void UGCFExperienceManagerComponent::EndPlay(const EEndPlayReason::Type EndPlayR
 	}
 }
 
-bool UGCFExperienceManagerComponent::ShouldShowLoadingScreen(FString& OutReason) const
-{
-	if (LoadState != EGCFExperienceLoadState::Loaded)
-	{
-		OutReason = TEXT("Experience still loading");
-		return true;
-	}
-	else
-	{
-		return false;
-	}
-}
-
 void UGCFExperienceManagerComponent::OnAllActionsDeactivated()
 {
 	//@TODO: We actually only deactivated and didn't fully unload...

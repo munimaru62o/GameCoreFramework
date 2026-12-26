@@ -3,7 +3,6 @@
 #pragma once
 
 #include "GameFramework/SaveGame.h"
-#include "SubtitleDisplayOptions.h"
 
 #include "UObject/ObjectPtr.h"
 #include "GCFSettingsShared.generated.h"
@@ -196,52 +195,6 @@ private:
 	/** The start position of the trigger haptic effects */
 	UPROPERTY()
 	uint8 TriggerHapticStartPosition = 0;
-
-	////////////////////////////////////////////////////////
-	// Subtitles
-public:
-	UFUNCTION()
-	bool GetSubtitlesEnabled() const { return bEnableSubtitles; }
-	UFUNCTION()
-	void SetSubtitlesEnabled(bool Value) { ChangeValueAndDirty(bEnableSubtitles, Value); }
-
-	UFUNCTION()
-	ESubtitleDisplayTextSize GetSubtitlesTextSize() const { return SubtitleTextSize; }
-	UFUNCTION()
-	void SetSubtitlesTextSize(ESubtitleDisplayTextSize Value) { ChangeValueAndDirty(SubtitleTextSize, Value); ApplySubtitleOptions(); }
-
-	UFUNCTION()
-	ESubtitleDisplayTextColor GetSubtitlesTextColor() const { return SubtitleTextColor; }
-	UFUNCTION()
-	void SetSubtitlesTextColor(ESubtitleDisplayTextColor Value) { ChangeValueAndDirty(SubtitleTextColor, Value); ApplySubtitleOptions(); }
-
-	UFUNCTION()
-	ESubtitleDisplayTextBorder GetSubtitlesTextBorder() const { return SubtitleTextBorder; }
-	UFUNCTION()
-	void SetSubtitlesTextBorder(ESubtitleDisplayTextBorder Value) { ChangeValueAndDirty(SubtitleTextBorder, Value); ApplySubtitleOptions(); }
-
-	UFUNCTION()
-	ESubtitleDisplayBackgroundOpacity GetSubtitlesBackgroundOpacity() const { return SubtitleBackgroundOpacity; }
-	UFUNCTION()
-	void SetSubtitlesBackgroundOpacity(ESubtitleDisplayBackgroundOpacity Value) { ChangeValueAndDirty(SubtitleBackgroundOpacity, Value); ApplySubtitleOptions(); }
-
-	void ApplySubtitleOptions();
-
-private:
-	UPROPERTY()
-	bool bEnableSubtitles = true;
-
-	UPROPERTY()
-	ESubtitleDisplayTextSize SubtitleTextSize = ESubtitleDisplayTextSize::Medium;
-
-	UPROPERTY()
-	ESubtitleDisplayTextColor SubtitleTextColor = ESubtitleDisplayTextColor::White;
-
-	UPROPERTY()
-	ESubtitleDisplayTextBorder SubtitleTextBorder = ESubtitleDisplayTextBorder::None;
-
-	UPROPERTY()
-	ESubtitleDisplayBackgroundOpacity SubtitleBackgroundOpacity = ESubtitleDisplayBackgroundOpacity::Medium;
 
 	////////////////////////////////////////////////////////
 	// Shared audio settings
