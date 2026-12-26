@@ -15,7 +15,7 @@ class UWorld;
  * Automatically unregisters the listener when this object goes out of scope.
  * Essential for preventing crashes caused by dangling listeners in the subsystem.
  */
-class FGCFMessageSubscription
+class GAMECOREFRAMEWORK_API FGCFMessageSubscription
 {
 public:
 	FGCFMessageSubscription() = default;

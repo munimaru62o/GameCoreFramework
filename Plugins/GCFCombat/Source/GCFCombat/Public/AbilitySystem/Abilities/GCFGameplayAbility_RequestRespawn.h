@@ -16,7 +16,7 @@ struct FGameplayEventData;
  *	so it remains activatable even after the avatar Pawn has been destroyed.
  */
 UCLASS()
-class GAMECOREFRAMEWORK_API UGCFGameplayAbility_RequestRespawn : public UGCFGameplayAbility
+class GCFCOMBAT_API UGCFGameplayAbility_RequestRespawn : public UGCFGameplayAbility
 {
 	GENERATED_BODY()
 

@@ -11,7 +11,7 @@
 #include "AbilitySystem/GCFAbilitySystemFunctionLibrary.h"
 #include "AbilitySystemComponent.h"
 #include "Actor/Data/GCFPawnData.h"
-#include "Common/GCFGameplayTags.h"
+#include "Common/GCFCombatGameplayTags.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -149,7 +149,7 @@ UAbilitySystemComponent* FGCFTestPawns::GetASC(APawn* Pawn)
 FGameplayEffectSpec FGCFTestPawns::MakeDamage(const UAbilitySystemComponent& Source, float Multiplier) const
 {
 	FGameplayEffectSpec Spec(DamageEffect.Get(), Source.MakeEffectContext(), 1.0f);
-	Spec.SetSetByCallerMagnitude(GCFGameplayTags::SetByCaller_DamageMultiplier, Multiplier);
+	Spec.SetSetByCallerMagnitude(GCFCombatGameplayTags::SetByCaller_DamageMultiplier, Multiplier);
 	return Spec;
 }
 

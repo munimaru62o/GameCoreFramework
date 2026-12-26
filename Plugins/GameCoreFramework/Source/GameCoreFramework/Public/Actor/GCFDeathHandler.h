@@ -14,7 +14,7 @@ class UGCFDeathHandler : public UInterface
 
 /**
  * Implemented by actors that react to their own death, such as pawns that stop moving.
- * The health component calls this on its owner, so the actor does not need to know about health.
+ * The health component of the GCFCombat plugin calls this on its owner, so the actor does not need to know about health.
  */
 class GAMECOREFRAMEWORK_API IGCFDeathHandler
 {

@@ -2,7 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 /**
- * Compile-only test for GameCoreFramework and GCFVehicles public headers.
+ * Compile-only test for GameCoreFramework, GCFCombat and GCFVehicles public headers.
  *
  * [Purpose]
  * Includes every header under the Public folder of both modules from a separate (consumer) module.
@@ -18,16 +18,10 @@
 #include "AI/Tasks/GCFBTTask_ActivateAbilityByTag.h"
 
 // AbilitySystem
-#include "AbilitySystem/Abilities/GCFGameplayAbility_Death.h"
 #include "AbilitySystem/Abilities/GCFGameplayAbility_Possession.h"
-#include "AbilitySystem/Abilities/GCFGameplayAbility_RequestRespawn.h"
 #include "AbilitySystem/AsyncActions/GCFAsyncAction_ListenAttributeChange.h"
 #include "AbilitySystem/AsyncActions/GCFAsyncAction_ListenAttributeRatioChange.h"
 #include "AbilitySystem/AttributeSet/GCFAttributeSet.h"
-#include "AbilitySystem/AttributeSet/GCFCombatAttributeSet.h"
-#include "AbilitySystem/AttributeSet/GCFHealthAttributeSet.h"
-#include "AbilitySystem/Execution/GCFDamageExecution.h"
-#include "AbilitySystem/Execution/GCFHealExecution.h"
 #include "AbilitySystem/GCFAbilitySet.h"
 #include "AbilitySystem/GCFAbilitySourceInterface.h"
 #include "AbilitySystem/GCFAbilitySystemComponent.h"
@@ -46,16 +40,10 @@
 #include "Actor/Avatar/GCFAvatarPawnWithAbilities.h"
 #include "Actor/Character/GCFCharacter.h"
 #include "Actor/Character/GCFCharacterWithAbilities.h"
-#include "Actor/Corpse/DisposalPolicies/GCFCorpseDisposalPolicy_OnOwnerRespawn.h"
-#include "Actor/Corpse/DisposalPolicies/GCFCorpseDisposalPolicy_Timer.h"
-#include "Actor/Corpse/GCFCorpseDisposalPolicy.h"
-#include "Actor/Corpse/GCFCorpseManagerComponent.h"
-#include "Actor/Corpse/GCFCorpseTypes.h"
 #include "Actor/Data/GCFPawnData.h"
 #include "Actor/Data/GCFPawnDataProvider.h"
 #include "Actor/GCFActorFunctionLibrary.h"
 #include "Actor/GCFDeathHandler.h"
-#include "Actor/GCFHealthComponent.h"
 #include "Actor/GCFPossessableComponent.h"
 #include "Actor/GCFTeamAgentInterface.h"
 #include "Actor/Humanoid/GCFHumanoid.h"
@@ -206,6 +194,21 @@
 #include "UI/GCFHUD.h"
 #include "UI/GCFHUDLayout.h"
 #include "UI/GCFUIManagerSubsystem.h"
+
+// GCFCombat
+#include "AbilitySystem/Abilities/GCFGameplayAbility_Death.h"
+#include "AbilitySystem/Abilities/GCFGameplayAbility_RequestRespawn.h"
+#include "AbilitySystem/AttributeSet/GCFCombatAttributeSet.h"
+#include "AbilitySystem/AttributeSet/GCFHealthAttributeSet.h"
+#include "AbilitySystem/Execution/GCFDamageExecution.h"
+#include "AbilitySystem/Execution/GCFHealExecution.h"
+#include "Actor/Corpse/DisposalPolicies/GCFCorpseDisposalPolicy_OnOwnerRespawn.h"
+#include "Actor/Corpse/DisposalPolicies/GCFCorpseDisposalPolicy_Timer.h"
+#include "Actor/Corpse/GCFCorpseDisposalPolicy.h"
+#include "Actor/Corpse/GCFCorpseManagerComponent.h"
+#include "Actor/Corpse/GCFCorpseTypes.h"
+#include "Actor/GCFHealthComponent.h"
+#include "Common/GCFCombatGameplayTags.h"
 
 // GCFVehicles
 #include "Actor/Vehicle/GCFModularVehicle.h"

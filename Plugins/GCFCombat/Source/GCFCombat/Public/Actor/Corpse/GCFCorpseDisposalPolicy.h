@@ -46,7 +46,7 @@ enum class EGCFCorpseOwnershipFilter : uint8
  *	OnOwnerRespawning()).
  */
 UCLASS(Abstract, EditInlineNew, DefaultToInstanced)
-class GAMECOREFRAMEWORK_API UGCFCorpseDisposalPolicy : public UObject
+class GCFCOMBAT_API UGCFCorpseDisposalPolicy : public UObject
 {
 	GENERATED_BODY()
 

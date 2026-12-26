@@ -3,7 +3,7 @@
 #pragma once
 
 #include "AbilitySystemComponent.h"
-#include "GCFAttributeSet.h"
+#include "AbilitySystem/AttributeSet/GCFAttributeSet.h"
 #include "GCFCombatAttributeSet.generated.h"
 
 class UObject;
@@ -16,7 +16,7 @@ struct FFrame;
  *	Attribute examples include: damage, healing, attack power, and shield penetrations.
  */
 UCLASS(BlueprintType)
-class GAMECOREFRAMEWORK_API UGCFCombatAttributeSet : public UGCFAttributeSet
+class GCFCOMBAT_API UGCFCombatAttributeSet : public UGCFAttributeSet
 {
 	GENERATED_BODY()
 

@@ -14,7 +14,7 @@ public class GCF_SampleProject : ModuleRules
 		// Do NOT add GCF's own dependencies (GameplayAbilities, ModularGameplay, etc.) here:
 		// they must be propagated through GCF's PublicDependencyModuleNames.
 		// GCFHeaderCompileTest.cpp verifies this by including every GCF public header.
-		PrivateDependencyModuleNames.AddRange(new string[] { "GameCoreFramework", "GCFVehicles" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "GameCoreFramework", "GCFCombat", "GCFVehicles" });
 
 		// Uncomment if you are using Slate UI
 		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });

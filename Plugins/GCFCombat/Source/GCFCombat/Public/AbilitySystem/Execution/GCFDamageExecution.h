@@ -15,7 +15,7 @@
  * It then scales this value by a SetByCaller multiplier and outputs it to the Damage meta-attribute.
  */
 UCLASS()
-class GAMECOREFRAMEWORK_API UGCFDamageExecution : public UGameplayEffectExecutionCalculation
+class GCFCOMBAT_API UGCFDamageExecution : public UGameplayEffectExecutionCalculation
 {
 	GENERATED_BODY()
 

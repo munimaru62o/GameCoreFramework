@@ -42,7 +42,7 @@ enum class EDeathState : uint8
  *	on other actors, call InitializeWithAbilitySystem. If the actor implements IGCFDeathHandler, it is told about its death.
  */
 UCLASS(Blueprintable, Meta=(BlueprintSpawnableComponent))
-class GAMECOREFRAMEWORK_API UGCFHealthComponent : public UGameFrameworkComponent
+class GCFCOMBAT_API UGCFHealthComponent : public UGameFrameworkComponent
 {
 	GENERATED_BODY()
 

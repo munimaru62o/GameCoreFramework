@@ -14,7 +14,6 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(FeatureState_Ready, "FeatureState.Ready", "Event 
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(Gameplay_Movement_Stop, "Gameplay.Movement.Stop", "Movement stop");
 
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(GameplayEvent_Dead, "Gameplay.Event.Dead", "Event that fires on death");
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(GameplayEffect_DamageType_Basic, "GameplayEffect.DamageType.Basic", "");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(GameplayEffect_DamageType_Heal, "GameplayEffect.DamageType.Heal", "");
@@ -59,8 +58,6 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(Camera_Mode_ThirdPerson, "Camera.Mode.ThirdPerson
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(GameplayEvent_Reset, "GameplayEvent.Reset", "Event that fires once a player reset is executed.");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(GameplayEvent_RequestReset, "GameplayEvent.RequestReset", "Event to request a player's pawn to be instantly replaced with a new one at a valid spawn location.");
 
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(SetByCaller_DamageMultiplier, "SetByCaller.DamageMultiplier", "SetByCaller tag used by damage multiplier gameplay effects.");
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(SetByCaller_HealMultiplier, "SetByCaller.HealMultiplier", "SetByCaller tag used by heal multiplier gameplay effects.");
 
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_Crouching, "Status.Crouching", "Target is crouching.");
@@ -74,7 +71,6 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(UI_Layer_Modal, "UI.Layer.Modal", "");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(UI_Layer_Menu, "UI.Layer.Menu", "");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(UI_Action_Escape, "UI.Action.Escape", "");
 
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(Message_Elimination, "Message.Elimination", "");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(Message_RequestRespawn, "Message.RequestRespawn", "");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(Message_PlayerRespawning, "Message.PlayerRespawning", "");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(Message_CorpseCreated, "Message.CorpseCreated", "");

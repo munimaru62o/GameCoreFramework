@@ -21,7 +21,7 @@ class UGCFAbilitySystemComponent;
  * [Use Cases]
  * - Drones / Flying Vehicles
  * - Turrets / Static Defenses
- * - Destructible Objects (add UGCFHealthComponent)
+ * - Destructible Objects (add UGCFHealthComponent of the GCFCombat plugin)
  * - Simple AI Minions
  */
 UCLASS()

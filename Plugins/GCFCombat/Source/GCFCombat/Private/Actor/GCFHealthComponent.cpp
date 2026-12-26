@@ -7,7 +7,9 @@
 #include "AbilitySystemGlobals.h"
 #include "Actor/GCFDeathHandler.h"
 #include "System/Lifecycle/GCFPawnExtensionComponent.h"
-#include "GCFShared.h"
+#include "Common/GCFCombatGameplayTags.h"
+#include "Common/GCFGameplayTags.h"
+#include "Common/GCFLogChannels.h"
 #include "Net/UnrealNetwork.h"
 #include "GameplayEffectExtension.h"
 #include "AbilitySystem/AttributeSet/GCFHealthAttributeSet.h"
@@ -200,7 +202,7 @@ void UGCFHealthComponent::HandleOutOfHealth(AActor* DamageInstigator, AActor* Da
 		// Send the "GameplayEvent.Death" gameplay event through the owner's ability system.  This can be used to trigger a death gameplay ability.
 		{
 			FGameplayEventData Payload;
-			Payload.EventTag = GCFGameplayTags::GameplayEvent_Dead;
+			Payload.EventTag = GCFCombatGameplayTags::GameplayEvent_Dead;
 			Payload.Instigator = DamageInstigator;
 			Payload.Target = AbilitySystemComponent->GetAvatarActor();
 			Payload.OptionalObject = DamageEffectSpec->Def;
@@ -216,7 +218,7 @@ void UGCFHealthComponent::HandleOutOfHealth(AActor* DamageInstigator, AActor* Da
 		// Send a standardized verb message that other systems can observe
 		{
 			FGCFVerbMessage Message;
-			Message.Verb = GCFGameplayTags::Message_Elimination;
+			Message.Verb = GCFCombatGameplayTags::Message_Elimination;
 			// Report the player if there is one. The instigator of a pawn's ability is the pawn itself.
 			APlayerState* InstigatorPlayerState = UGCFVerbMessageHelpers::GetPlayerStateFromObject(DamageInstigator);
 			Message.Instigator = InstigatorPlayerState ? InstigatorPlayerState : DamageInstigator;

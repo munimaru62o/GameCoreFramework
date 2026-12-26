@@ -28,6 +28,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GCFCombat",
+			"Enabled": true
+		},
+		{
 			"Name": "GCFVehicles",
 			"Enabled": true
 		},

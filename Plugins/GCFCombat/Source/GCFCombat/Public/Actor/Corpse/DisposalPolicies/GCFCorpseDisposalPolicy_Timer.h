@@ -14,7 +14,7 @@
  *	NPC-heavy modes where corpses should simply fade away after a while.
  */
 UCLASS(DisplayName = "Timer")
-class GAMECOREFRAMEWORK_API UGCFCorpseDisposalPolicy_Timer : public UGCFCorpseDisposalPolicy
+class GCFCOMBAT_API UGCFCorpseDisposalPolicy_Timer : public UGCFCorpseDisposalPolicy
 {
 	GENERATED_BODY()
 

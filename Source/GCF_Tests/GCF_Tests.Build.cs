@@ -16,6 +16,7 @@ public class GCF_Tests : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameCoreFramework",
+			"GCFCombat",
 			"GameplayAbilities",
 			"GameplayMessageRuntime",
 			"GameplayTags",

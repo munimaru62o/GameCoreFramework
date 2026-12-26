@@ -14,7 +14,7 @@
  *	(e.g. NPCs) are left untouched by this policy.
  */
 UCLASS(DisplayName = "On Owner Respawn")
-class GAMECOREFRAMEWORK_API UGCFCorpseDisposalPolicy_OnOwnerRespawn : public UGCFCorpseDisposalPolicy
+class GCFCOMBAT_API UGCFCorpseDisposalPolicy_OnOwnerRespawn : public UGCFCorpseDisposalPolicy
 {
 	GENERATED_BODY()
 
