@@ -31,8 +31,6 @@ class UGCFCameraControlComponent;
 class UGCFLocomotionDirectionComponent;
 class UGCFAbilityInputRouterComponent;
 
-class UMoverNetworkPredictionLiaisonComponent;
-class UMoverComponent;
 
 struct FFrame;
 struct FGCFPolicyChangedCursorMessage;
@@ -65,7 +63,6 @@ public:
 	AGCFHUD* GetGCFHUD() const;
 
 	//~AActor interface
-	virtual void PreInitializeComponents() override;
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -147,19 +144,6 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GCF|Component", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UGCFAbilityInputRouterComponent> AbilityInputRouterComponent;
-
-	// -------------------------------------------------------------------
-	// [NPP Clock Sync Workaround]
-	// Dummy components required to maintain Network Prediction Plugin (NPP) 
-	// clock synchronization in a hybrid movement environment (CMC + Mover). 
-	// This is officially adopted as a structural adapter until the plugin 
-	// natively supports decoupled clock ticking.
-	// -------------------------------------------------------------------
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GCF|Component", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UMoverComponent> MoverComponent;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GCF|Component", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UMoverNetworkPredictionLiaisonComponent> MoverLiaisonComponent;
 
 	bool bHideViewTargetPawnNextFrame = false;
 
