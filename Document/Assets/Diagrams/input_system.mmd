@@ -87,9 +87,9 @@ classDiagram
         +RegisterBinding()
         -ApplyPawnMappingContexts()
         -ClearPawnMappingContexts()
-        -ClearBindingsOnContextChange()
-        -ExecuteInputBinding()
-        -ProcessPendingBindings()
+        -RemovePawnRequests()
+        -Bind()
+        -BindWaitingRequests()
     }
     class UGCFInputComponent {
         <<UEnhancedInputComponent>>

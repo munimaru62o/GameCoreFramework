@@ -45,7 +45,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 ### Added
 
 - `-GCFNonUnity` build option for the `GCF_SampleProject` target, which disables unity builds without recompiling everything each time.
-- Automation tests for the ability system and health of pawns, in the `GCF_Tests` module of the sample project. `Source/GCF_Tests/GCFTestPawns.h` describes how to run them.
+- Automation tests for the ability system, health and input bindings of pawns, in the `GCF_Tests` module of the sample project. `Source/GCF_Tests/GCFTestPawns.h` describes how to run them.
 - `IGCFDeathHandler`, an interface for actors that react to their own death. `AGCFCharacter`, `AGCFPawn` and `AGCFWheeledVehiclePawn` implement it.
 
 ### Removed
@@ -67,6 +67,11 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - `UGCFGameplayAbility::GetControllerFromActorInfo` returned null for pawns controlled by AI.
 - Damage and healing from a pawn's abilities used the attributes of the wrong pawn if the player switched pawns before the effect was applied.
 - Clients that joined later saw full health on pawns that had already taken damage.
+- Input configs added or removed after the first binding, for example by the `AddInputBinding` action of a Game Feature, had no effect. Removing a config also releases its ability inputs that are held.
+- Input of the old pawn could be bound for the new pawn if the player switched pawns before the old pawn was ready.
+- Input bindings were lost if the `InputComponent` of the player controller was recreated.
+- Possible crash in `GCF_DumpInputBindings` when an object that requested bindings was destroyed.
+- An error was logged for each native input tag that an input config does not contain, although a pawn or player can have several configs.
 - `FGCFGameplayEffectContext` had no NetSerializer for Iris replication.
 - Players whose reservation was already registered could not join a session (`CommonUser`, from Lyra 5.9).
 - Link errors when using the binder classes (such as `FGCFPawnReadyStateBinder`) from another module.

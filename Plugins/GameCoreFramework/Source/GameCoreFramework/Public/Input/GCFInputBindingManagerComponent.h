@@ -15,6 +15,7 @@
 class UGCFInputComponent;
 class IGCFInputConfigProvider;
 class FGCFDelegateHandle;
+class UInputComponent;
 class UInputMappingContext;
 
 /**
@@ -36,10 +37,11 @@ DECLARE_DELEGATE_RetVal_TwoParams(
  * (e.g., Pawn is possessed, AbilitySystem is ready, InputComponent is initialized).
  *
  * [Key Features]
- * - Late Binding: Queues binding requests until the "Body" (Pawn) and "Soul" (Player) are fully ready.
- * - Context Awareness: Distinguishes between Pawn-dependent bindings (cleared on unpossession)
- * and Controller-persistent bindings (survive pawn swaps).
- * - Safety: Prevents duplicate bindings via idempotency checks and ensures clean removal upon context changes.
+ * - Late Binding: Keeps binding requests until the "Body" (Pawn) and "Soul" (Player) are fully ready.
+ * - Context Awareness: Distinguishes between Pawn-dependent requests (dropped on unpossession, bound or not)
+ * and Controller-persistent requests (survive pawn swaps).
+ * - Rebinding: Requests are kept after binding, so that they can be bound again when the input configs
+ * or the InputComponent change.
  */
 UCLASS(MinimalAPI, ClassGroup = (GCF), Within = PlayerController, HideCategories = (Tags, Activation, Cooking, AssetUserData, Collision, Networking, Replication), meta = (BlueprintSpawnableComponent, CollapseCategories))
 class UGCFInputBindingManagerComponent final : public UControllerComponent
@@ -63,7 +65,8 @@ public:
 	UE_API static void RegisterInputBinding(UObject* Context, FName KeyName, FGCFInputBindNativeDelegate&& Delegate);
 
 	/**
-	 * Notifies the manager that binding conditions may have changed (e.g., InputConfig added).
+	 * Notifies the manager that the input configs changed (added or removed).
+	 * Active bindings are bound again with the current configs.
 	 */
 	UE_API void NotifyBindingContextChanged();
 
@@ -75,26 +78,49 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
-	/** Unique key to identify a pending binding request. */
-	struct FGCFPendingBindingKey
+	/** Unique key to identify a binding request. */
+	struct FGCFBindingKey
 	{
 		TWeakObjectPtr<UObject> Binder;
 		FName KeyName;
 
-		bool operator==(const FGCFPendingBindingKey& Other) const
+		bool operator==(const FGCFBindingKey& Other) const
 		{
 			return Binder == Other.Binder && KeyName == Other.KeyName;
 		}
 
 		// Standard UE hash implementation for structs used in TMap.
-		friend uint32 GetTypeHash(const FGCFPendingBindingKey& Key)
+		friend uint32 GetTypeHash(const FGCFBindingKey& Key)
 		{
 			// Combine the hash of the Binder (WeakPtr) and the KeyName.
 			return HashCombine(GetTypeHash(Key.Binder), GetTypeHash(Key.KeyName));
 		}
 	};
 
-	/** Internal method to queue binding requests. */
+	/** A binding request, and what it is bound to if it is active. */
+	struct FGCFBindingRequest
+	{
+		FGCFInputBindNativeDelegate Delegate;
+
+		/** The pawn that the binder belongs to. Not set for Controller-persistent requests. */
+		TWeakObjectPtr<APawn> Pawn;
+		bool bIsPawnDependent = false;
+
+		/** True after the delegate was executed, even if it bound nothing. */
+		bool bIsBound = false;
+
+		/** The InputComponent instance that has the bindings. It can differ from the current one if that was recreated. */
+		TWeakObjectPtr<UInputComponent> BoundInputComponent;
+
+		/** Handles instead of pointers, because a binding can be destroyed without our knowledge. */
+		TArray<uint32> BindingHandles;
+
+#if !UE_BUILD_SHIPPING
+		TArray<FString> DebugBindingInfos;
+#endif
+	};
+
+	/** Internal method to add binding requests. */
 	void RegisterInputBinding_Internal(UObject* Context, FName KeyName, FGCFInputBindNativeDelegate&& Delegate);
 
 	void HandlePawnPossessionStateChanged(AActor* Actor, bool bPossessed);
@@ -104,8 +130,8 @@ private:
 	/** Evaluates whether bindings can be processed based on the current state. */
 	void EvaluateBindingConditions();
 
-	/** Processes the PendingBindings queue when conditions (Pawn Ready & Input Ready) are met. */
-	void ProcessPendingBindings();
+	/** Binds all requests that are not bound to the current InputComponent yet. */
+	void BindWaitingRequests();
 
 	/** 
 	 * Reads Input Mapping Contexts (IMCs) from the target Pawn's data
@@ -118,23 +144,20 @@ private:
 	 */
 	void ClearPawnMappingContexts();
 
-	/** 
-	 * Determines if a binder object belongs to the Pawn's lifecycle.
-	 * Used to decide whether to clear bindings when possession changes.
-	 */
-	virtual bool IsBinderPawnDependent(UObject* Binder) const;
+	/** Returns the pawn whose lifecycle the binder depends on: itself or its outer. Null for Controller-persistent binders. */
+	static APawn* FindBinderPawn(UObject* Binder);
+
+	/** Executes the delegate of the request and records its bindings. Does nothing if there is no InputComponent or no provider. */
+	void Bind(FGCFBindingRequest& Request);
+
+	/** Removes the bindings of the request. The request itself is kept. */
+	static void Unbind(FGCFBindingRequest& Request);
 
 	/**
-	 * Executes the delegate and registers the receipts to ActiveBindingGroups.
-	 * Includes checks to prevent duplicate bindings on the same InputComponent.
+	 * Drops the requests of the pawn, including those that are still waiting.
+	 * Controller-persistent requests are preserved.
 	 */
-	virtual void ExecuteInputBinding(const FGCFPendingBindingKey& Key, const FGCFInputBindNativeDelegate& Delegate, UGCFInputComponent* InputComp, TScriptInterface<IGCFInputConfigProvider> Provider);
-
-	/** 
-	 * Clears bindings associated with the Pawn when possession is lost.
-	 * Controller-persistent bindings are preserved.
-	 */
-	void ClearBindingsOnContextChange();
+	void RemovePawnRequests(const AActor* PawnActor);
 
 	void SendDebugInfo();
 
@@ -153,25 +176,8 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<const UInputMappingContext>> AppliedPawnIMCs;
 
-	/** Queue of binding requests waiting for conditions to be met. */
-	TMap<FGCFPendingBindingKey, FGCFInputBindNativeDelegate> PendingBindings;
-
-	/** Represents a physically active binding group in the Enhanced Input System. */
-	struct FGCFInputBindingGroup
-	{
-		FGCFPendingBindingKey Key;
-		TArray<FGCFBindingReceipt> Receipts;
-		bool bIsPawnDependent = false;
-
-		/** The specific InputComponent instance where bindings were applied. Used for safety checks. */
-		TWeakObjectPtr<UInputComponent> BoundInputComponent;
-
-#if !UE_BUILD_SHIPPING
-		TArray<FString> DebugBindingInfos;
-#endif
-	};
-	/** List of currently active bindings. Target for clearing during context changes. */
-	TArray<FGCFInputBindingGroup> ActiveBindingGroups;
+	/** All binding requests, both waiting and active. */
+	TMap<FGCFBindingKey, FGCFBindingRequest> BindingRequests;
 };
 
 

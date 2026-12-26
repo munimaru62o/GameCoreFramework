@@ -140,7 +140,7 @@ template<class UserClass, typename... VarTypes>
 FGCFBindingReceipt UGCFInputComponent::BindNativeAction(const UGCFInputConfig* InputConfig, const FGameplayTag& InputTag, ETriggerEvent TriggerEvent, UserClass* Object, typename FEnhancedInputActionHandlerSignature::TMethodPtr<UserClass, VarTypes...> Func, VarTypes... Vars)
 {
 	check(InputConfig);
-	if (const UInputAction* IA = InputConfig->FindNativeInputActionForTag(InputTag)) {
+	if (const UInputAction* IA = InputConfig->FindNativeInputActionForTag(InputTag, /*bLogNotFound=*/false)) {
 		FEnhancedInputActionEventBinding* Binding = &BindAction(IA, TriggerEvent, Object, Func, Vars...);
 		return FGCFBindingReceipt(Binding, InputTag, TriggerEvent);
 	}
@@ -152,7 +152,7 @@ template<class UserClass, typename... VarTypes>
 FGCFBindingReceipt UGCFInputComponent::BindNativeAction(const UGCFInputConfig* InputConfig, const FGameplayTag& InputTag, ETriggerEvent TriggerEvent, UserClass* Object, typename FEnhancedInputActionHandlerValueSignature::TMethodPtr<UserClass, VarTypes...> Func, VarTypes... Vars)
 {
 	check(InputConfig);
-	if (const UInputAction* IA = InputConfig->FindNativeInputActionForTag(InputTag)) {
+	if (const UInputAction* IA = InputConfig->FindNativeInputActionForTag(InputTag, /*bLogNotFound=*/false)) {
 		FEnhancedInputActionEventBinding* Binding = &BindAction(IA, TriggerEvent, Object, Func, Vars...);
 		return FGCFBindingReceipt(Binding, InputTag, TriggerEvent);
 	}
@@ -164,7 +164,7 @@ template<class UserClass, typename... VarTypes>
 FGCFBindingReceipt UGCFInputComponent::BindNativeAction(const UGCFInputConfig* InputConfig, const FGameplayTag& InputTag, ETriggerEvent TriggerEvent, UserClass* Object, typename FEnhancedInputActionHandlerInstanceSignature::TMethodPtr<UserClass, VarTypes...> Func, VarTypes... Vars)
 {
 	check(InputConfig);
-	if (const UInputAction* IA = InputConfig->FindNativeInputActionForTag(InputTag)) {
+	if (const UInputAction* IA = InputConfig->FindNativeInputActionForTag(InputTag, /*bLogNotFound=*/false)) {
 		FEnhancedInputActionEventBinding* Binding = &BindAction(IA, TriggerEvent, Object, Func, Vars...);
 		return FGCFBindingReceipt(Binding, InputTag, TriggerEvent);
 	}

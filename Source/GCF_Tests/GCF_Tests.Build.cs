@@ -15,6 +15,7 @@ public class GCF_Tests : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"EnhancedInput",
 			"GameCoreFramework",
 			"GCFCombat",
 			"GameplayAbilities",

@@ -53,7 +53,7 @@
 ### 3. Core Manager & Routing Layer (仲介・ブリッジレイヤー)
 本システムの中核であり、バインド要求と実際の入力設定を繋ぎ合わせるレイヤーです。
 
-- **`UGCFInputBindingManagerComponent`**: 全ての入力バインド要求を受け付けるハブです。状態が未完了の場合は `ProcessPendingBindings()` によって要求を待機（キューイング）し、`UGCFInputContextComponent` からの初期化シーケンスの完了が確認された直後に安全にバインドを実行します。
+- **`UGCFInputBindingManagerComponent`**: 全ての入力バインド要求を受け付けるハブです。状態が未完了の場合は要求を保持し、`UGCFInputContextComponent` からの初期化シーケンスの完了が確認された直後に `BindWaitingRequests()` で安全にバインドを実行します。
 
 - **`UGCFPlayerInputBridgeComponent`** / **`UGCFPawnInputBridgeComponent`**: `IGCFInputConfigProvider` インターフェースを実装し、それが「魂の入力設定」なのか「肉体の入力設定」なのかを抽象化してManagerへ提供します。
 
@@ -72,13 +72,16 @@
    コンシューマー（例：`UGCFLocomotionDirectionComponent`）が、`UGCFInputBindingManagerComponent` に対して入力アクションのバインドを要求します。
 
 2. **待機 (Pending)**  
-   この時点では、Pawnのデータがまだ非同期ロード中かもしれません。Managerは要求を即座に実行せず、**内部キュー（PendingBindings）に一時保存**します。
+   この時点では、Pawnのデータがまだ非同期ロード中かもしれません。Managerは要求を即座に実行せず、**準備が整うまで保持**します。
 
 3. **状態の確定 (Context Ready)**  
    GFCMの管理下でデータのロードとポゼッションが完了すると、`UGCFInputContextComponent` が「入力コンテキストが整った（OnContextChanged）」というイベントを発火します。
 
 4. **安全な実行 (Execute)**  
    Managerは通知を受け取り、`UEnhancedInputLocalPlayerSubsystem` へのマッピングコンテキストの追加や、`UGCFInputComponent` に対する実際のデリゲートの紐付けを一斉に実行します。
+
+5. **付け直し (Rebind)**  
+   Managerは、バインドした後も要求を保持します。Game Featureなどで InputConfig が後から追加・削除されたときや、`InputComponent` が作り直されたときは、バインドをやり直します。
 
 ---
 
@@ -91,6 +94,6 @@
 新しい乗り物やキャラクターを追加する際、C++コードを改修することなく、データアセットのみで拡張可能です。`UGCFPawnData` に新しい InputConfig をセットするだけで、システムが自動的にルーティングを行います。
 
 - **入力の動的着脱**  
-ポゼッションが解除された際、Managerが `ClearBindingsOnContextChange()` を呼び出し、古い肉体の入力を綺麗にクリーンアップするため、入力のゴースト（操作できないのに処理が走るバグ）を防ぎます。
+ポゼッションが解除された際、Managerが `RemovePawnRequests()` を呼び出し、待機中の要求も含めて、古い肉体の入力を綺麗にクリーンアップするため、入力のゴースト（操作できないのに処理が走るバグ）を防ぎます。
 
 
