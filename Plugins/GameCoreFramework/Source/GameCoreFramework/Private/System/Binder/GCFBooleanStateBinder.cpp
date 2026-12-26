@@ -7,8 +7,8 @@
 
 bool FGCFBooleanStateBinder::TryResolveEvent(AActor* Actor, FName EventName)
 {
-	// Filter by specific actor if one is assigned
-	if (SpecificActor.Get() && Actor != SpecificActor) {
+	// Filter by specific actor if one is assigned. It stays assigned after the actor was destroyed.
+	if (!SpecificActor.IsExplicitlyNull() && Actor != SpecificActor) {
 		return false;
 	}
 

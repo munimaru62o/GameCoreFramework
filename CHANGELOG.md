@@ -70,6 +70,10 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - Input configs added or removed after the first binding, for example by the `AddInputBinding` action of a Game Feature, had no effect. Removing a config also releases its ability inputs that are held.
 - Input of the old pawn could be bound for the new pawn if the player switched pawns before the old pawn was ready.
 - Input bindings were lost if the `InputComponent` of the player controller was recreated.
+- Clients kept treating a pawn as possessed, with its input bindings and camera, after the server removed the player from it without giving a new pawn.
+- With split screen on a client, a pawn that moved from one local player to another could be treated as no longer possessed.
+- `AGCFCharacter` and `AGCFPlayerController` skipped the engine's handling when the controller or the pawn was replicated, so `ReceiveControllerChanged` was not called on clients for characters.
+- Binders for a specific actor reacted to all actors after that actor was destroyed.
 - Possible crash in `GCF_DumpInputBindings` when an object that requested bindings was destroyed.
 - An error was logged for each native input tag that an input config does not contain, although a pawn or player can have several configs.
 - `FGCFGameplayEffectContext` had no NetSerializer for Iris replication.
