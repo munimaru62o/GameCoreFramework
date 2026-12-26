@@ -20,7 +20,6 @@ class FPrimitiveComponentId;
 class IInputInterface;
 class UGCFAbilitySystemComponent;
 class UObject;
-class UPlayer;
 class UGCFPlayerReadyStateComponent;
 class UGCFControllerPossessionComponent;
 class UGCFInputBindingManagerComponent;
@@ -81,7 +80,6 @@ public:
 	//~APlayerController interface
 	virtual void ReceivedPlayer() override;
 	virtual void PlayerTick(float DeltaTime) override;
-	virtual void SetPlayer(UPlayer* InPlayer) override;
 	virtual void UpdateForceFeedback(IInputInterface* InputInterface, const int32 ControllerId) override;
 	virtual void UpdateHiddenComponents(const FVector& ViewLocation, TSet<FPrimitiveComponentId>& OutHiddenComponents) override;
 	virtual void PreProcessInput(const float DeltaTime, const bool bGamePaused) override;

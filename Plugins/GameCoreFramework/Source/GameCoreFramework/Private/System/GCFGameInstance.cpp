@@ -3,12 +3,10 @@
 #include "System/GCFGameInstance.h"
 
 #include "CommonSessionSubsystem.h"
-#include "CommonUserSubsystem.h"
 #include "Components/GameFrameworkComponentManager.h"
 #include "HAL/IConsoleManager.h"
 #include "Common/GCFGameplayTags.h"
 #include "Player/GCFPlayerController.h"
-#include "Player/GCFLocalPlayer.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFGameInstance)
 
@@ -80,23 +78,6 @@ bool UGCFGameInstance::CanJoinRequestedSession() const
 		return false;
 	}
 	return true;
-}
-
-void UGCFGameInstance::HandlerUserInitialized(const UCommonUserInfo* UserInfo, bool bSuccess, FText Error, ECommonUserPrivilege RequestedPrivilege, ECommonUserOnlineContext OnlineContext)
-{
-	Super::HandlerUserInitialized(UserInfo, bSuccess, Error, RequestedPrivilege, OnlineContext);
-
-	// If login succeeded, tell the local player to load their settings
-	if (bSuccess && ensure(UserInfo))
-	{
-		UGCFLocalPlayer* LocalPlayer = Cast<UGCFLocalPlayer>(GetLocalPlayerByIndex(UserInfo->LocalPlayerIndex));
-
-		// There will not be a local player attached to the dedicated server user
-		if (LocalPlayer)
-		{
-			LocalPlayer->LoadSharedSettingsFromDisk();
-		}
-	}
 }
 
 void UGCFGameInstance::ReceivedNetworkEncryptionToken(const FString& EncryptionToken, const FOnEncryptionKeyResponse& Delegate)

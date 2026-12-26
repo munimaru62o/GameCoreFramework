@@ -56,7 +56,10 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - **Breaking:** `UGCFSettingsLocal` and `UGCFLocalPlayer::GetLocalSettings`, which always returned null, and the unused audio device code in `UGCFLocalPlayer`. GameCoreFramework no longer depends on the `AudioMixer` module.
 - **Breaking:** Unused controller disconnect code in `UGCFHUDLayout`. It never displayed a screen.
 - **Breaking:** `UGCFGameFeature_HotfixManager`, which did nothing.
-- **Breaking:** The subtitle settings in `UGCFSettingsShared`, which nothing used, and the bundled `GameSubtitles` plugin. If you need it, copy it from Lyra Starter Game.
+- **Breaking:** `UGCFSettingsShared`, its enums, and `GetSharedSettings` and `LoadSharedSettingsFromDisk` of `UGCFLocalPlayer`. There was no settings screen, and most of the settings had no effect. The overrides of `UGCFGameInstance::HandlerUserInitialized` and `AGCFPlayerController::SetPlayer` that served them are also removed.
+  - Settings depend on the project, so create your own class for them. `ULocalPlayerSaveGame` saves settings for each player, `UGameUserSettings` covers graphics, and `UEnhancedInputUserSettings` covers key bindings.
+  - The console variables `gpad.DefaultLeftStickInnerDeadZone` and `gpad.DefaultRightStickInnerDeadZone` are removed. They had no effect.
+- **Breaking:** The bundled `GameSubtitles` plugin, which nothing used. If you need it, copy it from Lyra Starter Game.
 - **Breaking:** `UGCFAbilitySystemFunctionLibrary::ResolveAbilitySystemComponentOwner`, which is no longer needed.
 - **Breaking:** The dummy Mover component of `AGCFPlayerController`, with its `MoverComponent` and `MoverLiaisonComponent` members, and `UGCFDummyMovementMode`. It kept the network clock of Mover running while a player controlled a pawn without Mover, which is no longer needed on Unreal Engine 5.9.
 - Code that was commented out, and overrides in `AGCFGameMode` that only called the parent class.

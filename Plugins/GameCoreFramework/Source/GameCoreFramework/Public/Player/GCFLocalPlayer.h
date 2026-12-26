@@ -11,7 +11,6 @@ struct FGenericTeamId;
 
 class APlayerController;
 class UInputMappingContext;
-class UGCFSettingsShared;
 class UObject;
 class UWorld;
 struct FFrame;
@@ -43,27 +42,13 @@ public:
 	virtual FOnGCFTeamIndexChangedDelegate* GetOnTeamIndexChangedDelegate() override;
 	//~End of IGCFTeamAgentInterface interface
 
-	/** Gets the shared setting for this player, this is read using the save game system so may not be correct until after user login */
-	UFUNCTION()
-	UGCFSettingsShared* GetSharedSettings() const;
-
-	/** Starts an async request to load the shared settings, this will call OnSharedSettingsLoaded after loading or creating new ones */
-	void LoadSharedSettingsFromDisk(bool bForceLoad = false);
-
 protected:
-	void OnSharedSettingsLoaded(UGCFSettingsShared* LoadedOrCreatedSettings);
-
 	void OnPlayerControllerChanged(APlayerController* NewController);
 
 	UFUNCTION()
 	void OnControllerChangedTeam(UObject* TeamAgent, int32 OldTeam, int32 NewTeam);
 
 private:
-	UPROPERTY(Transient)
-	mutable TObjectPtr<UGCFSettingsShared> SharedSettings;
-
-	FUniqueNetIdRepl NetIdForSharedSettings;
-
 	UPROPERTY(Transient)
 	mutable TObjectPtr<const UInputMappingContext> InputMappingContext;
 
