@@ -162,7 +162,9 @@ void UGCFHealthComponent::HandleOutOfHealth(AActor* DamageInstigator, AActor* Da
 		{
 			FGCFVerbMessage Message;
 			Message.Verb = GCFGameplayTags::Message_Elimination;
-			Message.Instigator = DamageInstigator;
+			// Report the player if there is one. The instigator of a pawn's ability is the pawn itself.
+			APlayerState* InstigatorPlayerState = UGCFVerbMessageHelpers::GetPlayerStateFromObject(DamageInstigator);
+			Message.Instigator = InstigatorPlayerState ? InstigatorPlayerState : DamageInstigator;
 			Message.InstigatorTags = *DamageEffectSpec->CapturedSourceTags.GetAggregatedTags();
 			Message.Target = UGCFVerbMessageHelpers::GetPlayerStateFromObject(AbilitySystemComponent->GetAvatarActor());
 			Message.TargetTags = *DamageEffectSpec->CapturedTargetTags.GetAggregatedTags();

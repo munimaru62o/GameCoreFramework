@@ -25,6 +25,10 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - **Breaking:** The loading screen support moved to a new plugin, `GCFLoadingScreen`, so GameCoreFramework no longer requires `CommonLoadingScreen`.
   - Enable the plugin in your project to keep the current behavior. Without it, the loading screen can close before the Experience is loaded, and no error is shown.
   - `UGCFExperienceManagerComponent` no longer implements `ILoadingProcessInterface`.
+- **Breaking:** The `OwnerActor` of a pawn's ability system component is now always the pawn. It was the PlayerState while a player possessed the pawn.
+  - The instigator of effects from a pawn's abilities, which is also passed to `OnHealthChanged` and the death event, is now the pawn. Use `UGCFVerbMessageHelpers::GetPlayerStateFromObject` to get the player. `Message.Elimination` still reports the PlayerState.
+  - Attribute captures and source tag requirements now use the pawn's own attributes and tags.
+  - `UGCFPawnExtensionComponent::InitializeAbilitySystem` no longer takes the owner.
 
 ### Added
 
@@ -39,12 +43,14 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - **Breaking:** Unused controller disconnect code in `UGCFHUDLayout`. It never displayed a screen.
 - **Breaking:** `UGCFGameFeature_HotfixManager`, which did nothing.
 - **Breaking:** The subtitle settings in `UGCFSettingsShared`, which nothing used, and the bundled `GameSubtitles` plugin. If you need it, copy it from Lyra Starter Game.
+- **Breaking:** `UGCFAbilitySystemFunctionLibrary::ResolveAbilitySystemComponentOwner`, which is no longer needed.
 - Code that was commented out, and overrides in `AGCFGameMode` that only called the parent class.
 - Unused assets in the sample project.
 
 ### Fixed
 
 - `UGCFGameplayAbility::GetControllerFromActorInfo` returned null for pawns controlled by AI.
+- Damage and healing from a pawn's abilities used the attributes of the wrong pawn if the player switched pawns before the effect was applied.
 - `FGCFGameplayEffectContext` had no NetSerializer for Iris replication.
 - Players whose reservation was already registered could not join a session (`CommonUser`, from Lyra 5.9).
 - Link errors when using the binder classes (such as `FGCFPawnReadyStateBinder`) from another module.

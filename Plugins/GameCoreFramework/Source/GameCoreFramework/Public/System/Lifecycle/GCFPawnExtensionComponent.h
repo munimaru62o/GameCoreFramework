@@ -67,12 +67,13 @@ public:
 	UE_API void SetPawnData(const UGCFPawnData* InPawnData);
 
 	/**
-	 * Links the "Soul" (OwnerActor: PlayerState/Controller) to the "Body" (Avatar: This Pawn).
-	 * Typically called when the Pawn is possessed or replicated.
+	 * Initializes the ASC with this Pawn as its avatar.
+	 * The OwnerActor is always the actor that has the ASC, no matter who possesses the Pawn. GAS uses it as the
+	 * instigator of effects, so attributes and tags of the source are taken from the Pawn's own ASC.
 	 */
-	UE_API void InitializeAbilitySystem(UGCFAbilitySystemComponent* InASC, AActor* InOwnerActor);
+	UE_API void InitializeAbilitySystem(UGCFAbilitySystemComponent* InASC);
 
-	/** Unlinks the Body from the Soul and cleans up abilities granted by this Pawn. */
+	/** Releases the ASC and cleans up abilities granted by this Pawn. */
 	UE_API void UninitializeAbilitySystem();
 
 	/** Called when the Controller changes (Possess/Unpossess). Triggers a refresh of ActorInfo. */

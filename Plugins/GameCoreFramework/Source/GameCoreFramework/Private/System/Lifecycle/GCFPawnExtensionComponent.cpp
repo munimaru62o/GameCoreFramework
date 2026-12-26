@@ -107,10 +107,9 @@ void UGCFPawnExtensionComponent::OnRep_PawnData()
 }
 
 
-void UGCFPawnExtensionComponent::InitializeAbilitySystem(UGCFAbilitySystemComponent* InASC, AActor* InOwnerActor)
+void UGCFPawnExtensionComponent::InitializeAbilitySystem(UGCFAbilitySystemComponent* InASC)
 {
 	check(InASC);
-	check(InOwnerActor);
 
 	if (AbilitySystemComponent == InASC) {
 		// Just refresh info if it's the same ASC (e.g., reconnecting)
@@ -126,9 +125,10 @@ void UGCFPawnExtensionComponent::InitializeAbilitySystem(UGCFAbilitySystemCompon
 	// 2. Bind new ASC
 	AbilitySystemComponent = InASC;
 
-	// 3. Update Actor Info (Link Soul and Body)
+	// 3. Update Actor Info
 	APawn* Pawn = GetPawnChecked<APawn>();
-	AbilitySystemComponent->InitAbilityActorInfo(InOwnerActor, Pawn);
+	AActor* OwnerActor = AbilitySystemComponent->GetOwner();
+	AbilitySystemComponent->InitAbilityActorInfo(OwnerActor, Pawn);
 
 	// 4. Apply configuration from PawnData (e.g., Block/Cancel tags)
 	if (ensure(PawnData)) {
@@ -136,7 +136,7 @@ void UGCFPawnExtensionComponent::InitializeAbilitySystem(UGCFAbilitySystemCompon
 	}
 
 	UE_LOG(LogGCFCharacter, Log, TEXT("ASC Initialized for [%s]: Owner=[%s], Avatar=[%s]"),
-		   *GetNameSafe(Pawn), *GetNameSafe(InOwnerActor), *GetNameSafe(Pawn));
+		   *GetNameSafe(Pawn), *GetNameSafe(OwnerActor), *GetNameSafe(Pawn));
 
 	OnAbilitySystemInitialized.Broadcast();
 }
@@ -285,8 +285,7 @@ void UGCFPawnExtensionComponent::SetupAbilitySystem(APawn* Pawn, UGameFrameworkC
 	UGCFAbilitySystemComponent* ASC = UGCFAbilitySystemFunctionLibrary::ResolveAbilitySystemComponent<UGCFAbilitySystemComponent>(Pawn);
 	if (!ASC) return;
 
-	AActor* OwnerActor = UGCFAbilitySystemFunctionLibrary::ResolveAbilitySystemComponentOwner(Pawn);
-	InitializeAbilitySystem(ASC, OwnerActor);
+	InitializeAbilitySystem(ASC);
 
 	if (Pawn->HasAuthority()) {
 		for (const TObjectPtr<UGCFAbilitySet>& AbilitySet : PawnData->AbilitySets) {
@@ -326,16 +325,13 @@ void UGCFPawnExtensionComponent::RefreshAbilityActorInfo()
 	}
 
 	APawn* Pawn = GetPawnChecked<APawn>();
-	AActor* NewOwner = UGCFAbilitySystemFunctionLibrary::ResolveAbilitySystemComponentOwner(Pawn);
+	AActor* OwnerActor = AbilitySystemComponent->GetOwner();
 
-	// If owner is missing (e.g. unpossessed), we might want to detach or wait.
-	// For now, only refresh if we have a valid owner.
-	if (NewOwner) {
-		AbilitySystemComponent->InitAbilityActorInfo(NewOwner, Pawn);
+	// The owner does not change with possession, but the PlayerController in the ActorInfo does.
+	AbilitySystemComponent->InitAbilityActorInfo(OwnerActor, Pawn);
 
-		UE_LOG(LogGCFCharacter, Log, TEXT("GAS ActorInfo Refreshed for [%s]: Owner=[%s], Avatar=[%s]"),
-			   *GetNameSafe(Pawn), *GetNameSafe(NewOwner), *GetNameSafe(Pawn));
-	}
+	UE_LOG(LogGCFCharacter, Log, TEXT("GAS ActorInfo Refreshed for [%s]: Owner=[%s], Avatar=[%s]"),
+		   *GetNameSafe(Pawn), *GetNameSafe(OwnerActor), *GetNameSafe(Pawn));
 }
 
 
