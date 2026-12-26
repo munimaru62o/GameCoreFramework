@@ -8,9 +8,11 @@
 #include "Common/GCFNames.h"
 #include "Components/GameFrameworkComponentManager.h"
 #include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Player/GCFControllerPossessionComponent.h"
+#include "Player/GCFPlayerSpawningManagerComponent.h"
 #include "System/Binder/GCFControllerPossessionBinder.h"
 #include "System/Binder/GCFPawnPossessionBinder.h"
 #include "System/Lifecycle/GCFGameFeatureFunctionLibrary.h"
@@ -85,6 +87,35 @@ bool FGCFBinderDestroyedPawnTest::RunTest(const FString& Parameters)
 		Pawns.Target->Destroy();
 		Pawns.PlayerController->Possess(Pawns.Attacker);
 		TestEqual(TEXT("The binder ignores other pawns after its pawn was destroyed"), Count, 2);
+	});
+	return true;
+}
+
+/** Gives the test access to the respawn, which otherwise runs after a delay. */
+struct FGCFSpawningManagerAccess : UGCFPlayerSpawningManagerComponent
+{
+	static void Respawn(UGCFPlayerSpawningManagerComponent& Manager, APlayerController* PlayerController)
+	{
+		(Manager.*(&FGCFSpawningManagerAccess::ExecuteRespawn))(PlayerController);
+	}
+};
+
+/** Checks that respawning gives the player a new pawn, even if nothing has removed the old one. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFRespawnTest, "GCF.Possession.Respawn", GCFGameTestFlags)
+bool FGCFRespawnTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFPlayerSpawningManagerComponent* Manager = NewObject<UGCFPlayerSpawningManagerComponent>(Pawns.PlayerController->GetWorld()->GetGameState());
+		FGCFSpawningManagerAccess::Respawn(*Manager, Pawns.PlayerController);
+
+		APawn* NewPawn = Pawns.PlayerController->GetPawn();
+		TestNotNull(TEXT("Pawn after respawning"), NewPawn);
+		TestNotEqual(TEXT("Pawn after respawning"), NewPawn, Pawns.Attacker);
+		TestNull(TEXT("Controller of the old pawn"), Pawns.Attacker->GetController());
+
+		if (NewPawn && NewPawn != Pawns.Attacker) {
+			NewPawn->Destroy();
+		}
 	});
 	return true;
 }

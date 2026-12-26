@@ -85,6 +85,12 @@ void UGCFPlayerSpawningManagerComponent::ExecuteRespawn(TWeakObjectPtr<APlayerCo
 				Message.PlayerState = PC->GetPlayerState<APlayerState>();
 				MessageSubsystem.BroadcastMessage(GCFGameplayTags::Message_PlayerRespawning, Message);
 			}
+
+			// A listener may have destroyed the old pawn (see UGCFCorpseManagerComponent). If not, leave it:
+			// RestartPlayer does not spawn a pawn while the player still has one.
+			if (PC->GetPawn()) {
+				PC->UnPossess();
+			}
 			GameMode->RestartPlayer(PC);
 		}
 	}

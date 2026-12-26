@@ -103,6 +103,8 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - The game stopped without a clear reason if an Experience could not be used, for example because it was a data asset instead of a Blueprint class. The reason is now in the log, and the game keeps running without an Experience.
 - The editor did not start if the game data asset was missing, so the asset could not be created. It now starts and logs an error. Games and commandlets still stop.
 - The sample project crashed on maps without an Experience in their World Settings.
+- A player who respawned got the dead pawn back instead of a new one, unless a corpse manager removed it first.
+- The combat sample created a corpse manager for each player. It now has one in the GameState.
 
 ## [0.10.2] - 2026-12-26
 
