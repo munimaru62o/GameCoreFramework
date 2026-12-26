@@ -29,11 +29,17 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
   - The instigator of effects from a pawn's abilities, which is also passed to `OnHealthChanged` and the death event, is now the pawn. Use `UGCFVerbMessageHelpers::GetPlayerStateFromObject` to get the player. `Message.Elimination` still reports the PlayerState.
   - Attribute captures and source tag requirements now use the pawn's own attributes and tags.
   - `UGCFPawnExtensionComponent::InitializeAbilitySystem` no longer takes the owner.
+- **Breaking:** The base pawn classes with abilities (`AGCFCharacterWithAbilities`, `AGCFPawnWithAbilities`, `AGCFAvatarPawnWithAbilities` and `AGCFHumanoidWithAbilities`) no longer include health. Pawns that need it add `UGCFHealthComponent`.
+  - Add the component to your pawn Blueprints and name it `HealthComponent`, so that existing nodes that use it keep working. Without it, the pawn takes no damage, and no error is shown.
+  - The component adds the health and combat attribute sets to the pawn, and initializes itself.
+  - Save your maps again if they contain such pawns, to remove the old attribute sets stored in them.
+  - The `HealthComponent`, `HealthSet` and `CombatSet` members, `OnAbilitySystemUninitialized`, and `OnAbilitySystemInitialized` (except in `AGCFCharacterWithAbilities`) are removed.
 
 ### Added
 
 - `-GCFNonUnity` build option for the `GCF_SampleProject` target, which disables unity builds without recompiling everything each time.
-- Automation tests for the ability system of pawns, in the `GCF_Tests` module of the sample project. `Source/GCF_Tests/GCFTestPawns.h` describes how to run them.
+- Automation tests for the ability system and health of pawns, in the `GCF_Tests` module of the sample project. `Source/GCF_Tests/GCFTestPawns.h` describes how to run them.
+- `IGCFDeathHandler`, an interface for actors that react to their own death. `AGCFCharacter`, `AGCFPawn` and `AGCFWheeledVehiclePawn` implement it.
 
 ### Removed
 
@@ -52,6 +58,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 - `UGCFGameplayAbility::GetControllerFromActorInfo` returned null for pawns controlled by AI.
 - Damage and healing from a pawn's abilities used the attributes of the wrong pawn if the player switched pawns before the effect was applied.
+- Clients that joined later saw full health on pawns that had already taken damage.
 - `FGCFGameplayEffectContext` had no NetSerializer for Iris replication.
 - Players whose reservation was already registered could not join a session (`CommonUser`, from Lyra 5.9).
 - Link errors when using the binder classes (such as `FGCFPawnReadyStateBinder`) from another module.

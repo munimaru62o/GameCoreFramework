@@ -3,11 +3,7 @@
 
 
 #include "Actor/Pawn/GCFPawnWithAbilities.h"
-#include "System/Lifecycle/GCFPawnExtensionComponent.h"
 #include "AbilitySystem/GCFAbilitySystemComponent.h"
-#include "AbilitySystem/AttributeSet/GCFHealthAttributeSet.h"
-#include "AbilitySystem/AttributeSet/GCFCombatAttributeSet.h"
-#include "Actor/GCFHealthComponent.h"
 
 
 AGCFPawnWithAbilities::AGCFPawnWithAbilities(const FObjectInitializer& ObjectInitializer)
@@ -17,41 +13,11 @@ AGCFPawnWithAbilities::AGCFPawnWithAbilities(const FObjectInitializer& ObjectIni
 	// For AI/NPCs/Simple Pawns, Minimal replication mode is efficient.
 	AbilitySystemComponent = CreateDefaultSubobject<UGCFAbilitySystemComponent>(TEXT("AbilitySystemComponent"));
 	AbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Minimal);
-
-	HealthComponent = CreateDefaultSubobject<UGCFHealthComponent>(TEXT("HealthComponent"));
-	HealthComponent->OnDeathStarted.AddDynamic(this, &ThisClass::OnDeathStarted);
-	HealthComponent->OnDeathFinished.AddDynamic(this, &ThisClass::OnDeathFinished);
-
-	// Create AttributeSets.
-	HealthSet = CreateDefaultSubobject<UGCFHealthAttributeSet>(TEXT("HealthSet"));
-	CombatSet = CreateDefaultSubobject<UGCFCombatAttributeSet>(TEXT("CombatSet"));
-
-	// [Important] Hook into the PawnExtensionComponent lifecycle events.
-	// We need to initialize the HealthComponent when the ASC is ready.
-	if (PawnExtensionComponent) {
-		PawnExtensionComponent->OnAbilitySystemInitialized_RegisterAndCall(FSimpleMulticastDelegate::FDelegate::CreateUObject(this, &ThisClass::OnAbilitySystemInitialized));
-		PawnExtensionComponent->OnAbilitySystemUninitialized_Register(FSimpleMulticastDelegate::FDelegate::CreateUObject(this, &ThisClass::OnAbilitySystemUninitialized));
-	}
 }
 
 UAbilitySystemComponent* AGCFPawnWithAbilities::GetAbilitySystemComponent() const
 {
 	return AbilitySystemComponent;
-}
-
-void AGCFPawnWithAbilities::OnAbilitySystemInitialized()
-{
-	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
-	check(ASC);
-
-	// Link HealthComponent to ASC for attribute change listening.
-	// Without this, OnDeathStarted will never fire.
-	HealthComponent->InitializeWithAbilitySystem(ASC);
-}
-
-void AGCFPawnWithAbilities::OnAbilitySystemUninitialized()
-{
-	HealthComponent->UninitializeFromAbilitySystem();
 }
 
 

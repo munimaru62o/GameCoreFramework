@@ -9,7 +9,6 @@
 #include "GCFHumanoidWithAbilities.generated.h"
 
 class UGCFAbilitySystemComponent;
-class UGCFHealthComponent;
 
 /**
  * @brief Avatar Pawn class that self-manages its own Ability System Component (ASC).
@@ -44,26 +43,7 @@ public:
 	//~End of IGameplayTagAssetInterface interface
 
 protected:
-	/** Called when the ASC is initialized (Registered to the Extension Component). */
-	virtual void OnAbilitySystemInitialized();
-
-	/** Called when the ASC is uninitialized. */
-	virtual void OnAbilitySystemUninitialized();
-
-protected:
 	/** The Ability System Component owned by this pawn. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GCF|Abilities")
 	TObjectPtr<UGCFAbilitySystemComponent> AbilitySystemComponent;
-
-	/** Handles health, death, and damage logic. */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GCF|Abilities", Meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UGCFHealthComponent> HealthComponent;
-
-	/** Health Attribute Set (HP, MaxHP, Healing). */
-	UPROPERTY()
-	TObjectPtr<const class UGCFHealthAttributeSet> HealthSet;
-
-	/** Combat Attribute Set (Damage, Defense, etc.). */
-	UPROPERTY()
-	TObjectPtr<const class UGCFCombatAttributeSet> CombatSet;
 };

@@ -54,6 +54,7 @@
 #include "Actor/Data/GCFPawnData.h"
 #include "Actor/Data/GCFPawnDataProvider.h"
 #include "Actor/GCFActorFunctionLibrary.h"
+#include "Actor/GCFDeathHandler.h"
 #include "Actor/GCFHealthComponent.h"
 #include "Actor/GCFPossessableComponent.h"
 #include "Actor/GCFTeamAgentInterface.h"

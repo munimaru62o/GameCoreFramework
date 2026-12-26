@@ -9,6 +9,7 @@
 class UGCFHealthComponent;
 
 class UAbilitySystemComponent;
+class UAttributeSet;
 class UGCFHealthAttributeSet;
 class UObject;
 struct FFrame;
@@ -35,6 +36,10 @@ enum class EDeathState : uint8
  * UGCFHealthComponent
  *
  *	An actor component used to handle anything related to health.
+ *
+ *	Add it to the class of an actor that has an ability system component, in Blueprint or in the C++ constructor.
+ *	It adds the attribute sets to the actor. On pawns with UGCFPawnExtensionComponent it is initialized automatically;
+ *	on other actors, call InitializeWithAbilitySystem. If the actor implements IGCFDeathHandler, it is told about its death.
  */
 UCLASS(Blueprintable, Meta=(BlueprintSpawnableComponent))
 class GAMECOREFRAMEWORK_API UGCFHealthComponent : public UGameFrameworkComponent
@@ -101,7 +106,13 @@ public:
 
 protected:
 
+	virtual void InitializeComponent() override;
 	virtual void OnUnregister() override;
+
+	/** Creates the attribute sets on the owner and registers them with its ability system component. */
+	void CreateAttributeSets();
+
+	void HandleAbilitySystemInitialized();
 
 	void ClearGameplayTags();
 
@@ -113,6 +124,13 @@ protected:
 	virtual void OnRep_DeathState(EDeathState OldDeathState);
 
 protected:
+
+	/**
+	 * Attribute sets that this component adds to the owner, unless the owner already has one of the same class.
+	 * They are created on both the server and clients, so they must not be changed at runtime.
+	 */
+	UPROPERTY(EditDefaultsOnly, Category = "Health")
+	TArray<TSubclassOf<UAttributeSet>> AttributeSets;
 
 	// Ability system used by this component.
 	UPROPERTY()

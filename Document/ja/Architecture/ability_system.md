@@ -84,6 +84,13 @@
 - Pawnのアビリティが与える効果では、AttributeのキャプチャやSourceのタグ条件に、そのPawn自身の値が使われます。攻撃した後に別のPawnへ乗り換えても、攻撃したPawnの値で計算されます。
 - 効果を与えたプレイヤーを知りたい場合は、`UGCFVerbMessageHelpers::GetPlayerStateFromObject` にInstigatorを渡します。`Message.Elimination` のInstigatorには、プレイヤーがいればPlayerStateが入ります。攻撃した後にPawnから離れていると、プレイヤーは取得できません。
 
+### Pawnに体力を付ける
+Pawnの基底クラスはASCを持ちますが、体力は持ちません。体力が必要なPawnには、BlueprintかC++のコンストラクタで `UGCFHealthComponent` を追加します。ほかの設定は必要ありません。
+
+- コンポーネントは、体力と戦闘のAttributeSetをサーバーとクライアントの両方でPawnに追加し、ASCの準備ができると体力の監視を始めます。
+- Pawnが死亡すると、`IGCFDeathHandler` を通してPawnに知らせます。Pawnの基底クラスはこのインターフェースを実装していて、移動と当たり判定を止めます。
+- コンポーネントは、生成済みのPawnではなく、Pawnのクラスに追加してください。
+
 ---
 
 ## ⚙️ コアメカニズム：タグベースの自動振り分けフロー

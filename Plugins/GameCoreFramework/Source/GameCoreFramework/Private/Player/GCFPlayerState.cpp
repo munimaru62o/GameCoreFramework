@@ -4,8 +4,6 @@
 #include "Player/GCFPlayerState.h"
 
 #include "GCFShared.h"
-#include "AbilitySystem/AttributeSet/GCFCombatAttributeSet.h"
-#include "AbilitySystem/AttributeSet/GCFHealthAttributeSet.h"
 #include "AbilitySystem/GCFAbilitySet.h"
 #include "AbilitySystem/GCFAbilitySystemComponent.h"
 #include "Actor/Data/GCFPawnData.h"

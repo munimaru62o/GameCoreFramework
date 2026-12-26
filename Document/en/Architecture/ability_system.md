@@ -76,6 +76,13 @@ The `OwnerActor` of each ASC is always the actor that has the ASC, no matter who
 - Effects from a Pawn's ability use the attributes and tags of that Pawn for attribute captures and source tag requirements. If the player switches to another Pawn after attacking, the values of the Pawn that attacked are still used.
 - To find the player who caused an effect, pass the instigator to `UGCFVerbMessageHelpers::GetPlayerStateFromObject`. The instigator of `Message.Elimination` is the PlayerState if there is a player. The player cannot be found if they left the Pawn after attacking.
 
+### Adding Health to a Pawn
+The base pawn classes have an ASC, but no health. Add `UGCFHealthComponent` to the Pawns that need it, in Blueprint or in the C++ constructor. No other setup is required.
+
+- The component adds the health and combat attribute sets to the Pawn on both the server and clients, and starts monitoring health when the ASC is ready.
+- When the Pawn dies, the component notifies it through `IGCFDeathHandler`. The base pawn classes implement this interface and disable their movement and collision.
+- Add the component to the class of the Pawn, not to a Pawn that is already spawned.
+
 ---
 
 ## ⚙️ Core Mechanism: Tag-Based Automatic Dispatch Flow

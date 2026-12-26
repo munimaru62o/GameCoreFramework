@@ -22,7 +22,9 @@ class UGCFPawnInputBridgeComponent;
  * [Use Cases]
  * - AI Characters (Mobs, Bosses, NPCs)
  * - Summons / Minions
- * - Vehicles or dynamic objects with health/abilities
+ * - Vehicles or dynamic objects with abilities
+ *
+ * Health is not included. Add UGCFHealthComponent if the character needs it.
  */
 UCLASS()
 class GAMECOREFRAMEWORK_API AGCFCharacterWithAbilities : public AGCFCharacter, public IAbilitySystemInterface, public IGameplayTagAssetInterface, public IGameplayCueInterface
@@ -46,7 +48,6 @@ public:
 
 protected:
 	virtual void OnAbilitySystemInitialized();
-	virtual void OnAbilitySystemUninitialized();
 
 	void InitializeGameplayTags();
 
@@ -66,14 +67,4 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GCF|Character")
 	TObjectPtr<UGCFPawnInputBridgeComponent> PawnInputBridgeComponent;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "GCF|Character", Meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<UGCFHealthComponent> HealthComponent;
-
-	// Health attribute set used by this actor.
-	UPROPERTY()
-	TObjectPtr<const class UGCFHealthAttributeSet> HealthSet;
-	// Combat attribute set used by this actor.
-	UPROPERTY()
-	TObjectPtr<const class UGCFCombatAttributeSet> CombatSet;
 };
