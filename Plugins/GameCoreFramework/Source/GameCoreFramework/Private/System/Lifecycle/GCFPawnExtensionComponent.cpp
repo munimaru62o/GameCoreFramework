@@ -181,8 +181,8 @@ void UGCFPawnExtensionComponent::HandleControllerChanged()
 
 void UGCFPawnExtensionComponent::OnControllerAssigned()
 {
-	// Notify Controller Assignment
-	if (APawn* Pawn = GetPawn<APawn>()) {
+	// Notify Controller Assignment. On clients, this is also called when the controller was removed.
+	if (APawn* Pawn = GetPawn<APawn>(); Pawn && Pawn->GetController()) {
 		if (UGameFrameworkComponentManager* Manager = GetComponentManager()) {
 			Manager->SendGameFrameworkComponentExtensionEvent(Pawn, GCF::Names::Event_Pawn_ControllerAssigned);
 		}

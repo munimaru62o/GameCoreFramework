@@ -268,6 +268,17 @@ void AGCFPlayerController::OnRep_PlayerState()
 
 void AGCFPlayerController::OnRep_Pawn()
 {
+	Super::OnRep_Pawn();
+
+	// A new pawn is handled in AcknowledgePossession, but the client is not called when it only loses its pawn.
+	if (!GetPawn() && ControllerPossessionComponent) {
+		// Same as OnUnPossess on the server: do not keep looking through the lost pawn.
+		const APawn* LostPawn = ControllerPossessionComponent->GetCurrentPawn();
+		if (LostPawn && GetViewTarget() == LostPawn) {
+			SetViewTarget(this);
+		}
+		ControllerPossessionComponent->HandleNewPawn(nullptr);
+	}
 }
 
 

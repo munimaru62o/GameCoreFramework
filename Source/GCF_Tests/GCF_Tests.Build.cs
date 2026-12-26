@@ -21,6 +21,7 @@ public class GCF_Tests : ModuleRules
 			"GameplayAbilities",
 			"GameplayMessageRuntime",
 			"GameplayTags",
+			"ModularGameplay",
 		});
 	}
 }

@@ -227,6 +227,9 @@ void AGCFCharacter::UnPossessed()
 
 void AGCFCharacter::OnRep_Controller()
 {
+	Super::OnRep_Controller();
+
+	// Notify extension component on Client side when the Controller reference replicates.
 	if (PawnExtComponent) {
 		PawnExtComponent->OnControllerAssigned();
 	}
