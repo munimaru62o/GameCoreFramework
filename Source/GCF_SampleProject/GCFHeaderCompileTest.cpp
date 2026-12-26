@@ -79,7 +79,7 @@
 
 // Common
 #include "Common/GCFBitmaskUtils.h"
-#include "Common/GCFChannles.h"
+#include "Common/GCFChannels.h"
 #include "Common/GCFContextUtils.h"
 #include "Common/GCFDebugTypes.h"
 #include "Common/GCFGameplayTags.h"

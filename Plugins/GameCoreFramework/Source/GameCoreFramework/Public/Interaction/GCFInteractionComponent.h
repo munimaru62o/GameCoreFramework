@@ -24,7 +24,7 @@ class IGCFPawnDataProvider;
  *
  * [Responsibilities]
  * 1. Switches detection logic (Mode) dynamically when Camera Mode changes (via GameplayMessage).
- * 2. Finds and focuses on interactable targets every tick.
+ * 2. Finds and focuses on interactable targets periodically (every 0.1 seconds by default, see TickInterval).
  * 3. Sends Gameplay Events to GAS when the interaction input is triggered.
  */
 UCLASS(Blueprintable, Meta = (BlueprintSpawnableComponent))

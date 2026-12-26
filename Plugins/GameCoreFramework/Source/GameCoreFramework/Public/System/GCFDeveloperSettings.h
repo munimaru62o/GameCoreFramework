@@ -14,9 +14,6 @@ class UGCFExperienceDefinition;
 UENUM()
 enum class ECheatExecutionTime
 {
-	// When the cheat manager is created
-	OnCheatManagerCreated,
-
 	// When a pawn is possessed by a player
 	OnPlayerPawnPossession
 };

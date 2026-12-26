@@ -14,6 +14,8 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - The source code, the sample project and the documentation are now in this repository.
 - `LICENSE` and `NOTICE.md` now state which parts are under the MIT License and which are under the Unreal Engine EULA. A copy of the EULA is included.
 - The mannequin assets of the sample project were replaced with the ones from the Unreal Engine 5.9 templates and the Mover Examples plugin.
+- **Breaking:** `Common/GCFChannles.h` was renamed to `Common/GCFChannels.h`.
+- `UGCFCorpseManagerComponent` ticks only while there are corpses, and `UGCFPlayerSpawningManagerComponent` can no longer tick.
 
 ### Added
 
@@ -22,11 +24,14 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 ### Removed
 
 - `AI_POLICY.md`.
+- **Breaking:** Unused cheat code: `ServerCheat`, `ServerCheatAll` and the `AddCheats` override of `AGCFPlayerController`, `ECheatExecutionTime::OnCheatManagerCreated`, and the `Cheat.GodMode` and `Cheat.UnlimitedHealth` tags.
+- Unused DTLS code in `UGCFGameInstance`.
 - Unused assets in the sample project.
 
 ### Fixed
 
 - Outdated class names in the architecture documents and diagrams.
+- Startup warning caused by a `GameplayCueNotifyPaths` entry that pointed to a folder that does not exist.
 
 ## [0.10.2] - 2026-12-26
 

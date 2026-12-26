@@ -9,11 +9,9 @@
 #include "Actor/Pawn/GCFPawn.h"
 #include "Actor/Data/GCFPawnData.h"
 #include "Components/PrimitiveComponent.h"
-//#include "GCFCheatManager.h"
 //#include "Camera/GCFPlayerCameraManager.h"
 #include "UI/GCFHUD.h"
 #include "AbilitySystem/GCFAbilitySystemComponent.h"
-#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Net/UnrealNetwork.h"
 #include "Engine/GameInstance.h"
@@ -99,10 +97,6 @@ AGCFPlayerController::AGCFPlayerController(const FObjectInitializer& ObjectIniti
 
 	MoverComponent = CreateDefaultSubobject<UMoverComponent>(TEXT("DummyMoverComponent"));
 	MoverLiaisonComponent = CreateDefaultSubobject<UMoverNetworkPredictionLiaisonComponent>(TEXT("DummyMoverLiaisonComponent"));
-
-#if USING_CHEAT_MANAGER
-	CheatClass = UGCFCheatManager::StaticClass();
-#endif // #if USING_CHEAT_MANAGER
 }
 
 
@@ -343,54 +337,6 @@ void AGCFPlayerController::SetPlayer(UPlayer* InPlayer)
 	}*/
 }
 
-
-void AGCFPlayerController::AddCheats(bool bForce)
-{
-#if USING_CHEAT_MANAGER
-	Super::AddCheats(true);
-#else //#if USING_CHEAT_MANAGER
-	Super::AddCheats(bForce);
-#endif // #else //#if USING_CHEAT_MANAGER
-}
-
-void AGCFPlayerController::ServerCheat_Implementation(const FString& Msg)
-{
-#if USING_CHEAT_MANAGER
-	if (CheatManager)
-	{
-		UE_LOG(LogGCF, Warning, TEXT("ServerCheat: %s"), *Msg);
-		ClientMessage(ConsoleCommand(Msg));
-	}
-#endif // #if USING_CHEAT_MANAGER
-}
-
-bool AGCFPlayerController::ServerCheat_Validate(const FString& Msg)
-{
-	return true;
-}
-
-void AGCFPlayerController::ServerCheatAll_Implementation(const FString& Msg)
-{
-#if USING_CHEAT_MANAGER
-	if (CheatManager)
-	{
-		UE_LOG(LogGCF, Warning, TEXT("ServerCheatAll: %s"), *Msg);
-		for (TActorIterator<AGCFPlayerController> It(GetWorld()); It; ++It)
-		{
-			AGCFPlayerController* GCFPC = (*It);
-			if (GCFPC)
-			{
-				GCFPC->ClientMessage(GCFPC->ConsoleCommand(Msg));
-			}
-		}
-	}
-#endif // #if USING_CHEAT_MANAGER
-}
-
-bool AGCFPlayerController::ServerCheatAll_Validate(const FString& Msg)
-{
-	return true;
-}
 
 void AGCFPlayerController::PreProcessInput(const float DeltaTime, const bool bGamePaused)
 {

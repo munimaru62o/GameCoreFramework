@@ -11,7 +11,7 @@
  * @brief Target actor that produces TargetData from the controller's current interaction focus.
  *
  * [Design]
- * Target selection is already performed every tick by UGCFInteractionComponent on the local
+ * Target selection is already performed periodically by UGCFInteractionComponent on the local
  * controller (camera-mode aware: screen center for TPS, cursor for TopDown, etc.).
  * This actor does not trace on its own; it simply packages the focused target into
  * an FGameplayAbilityTargetData_ActorArray so that UAbilityTask_WaitTargetData can

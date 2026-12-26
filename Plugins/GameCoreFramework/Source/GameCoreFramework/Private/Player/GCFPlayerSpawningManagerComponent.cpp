@@ -15,9 +15,7 @@ UGCFPlayerSpawningManagerComponent::UGCFPlayerSpawningManagerComponent(const FOb
 	bAutoRegister = true;
 	bAutoActivate = true;
 	bWantsInitializeComponent = true;
-	PrimaryComponentTick.TickGroup = TG_PrePhysics;
-	PrimaryComponentTick.bCanEverTick = true;
-	PrimaryComponentTick.bAllowTickOnDedicatedServer = true;
+	PrimaryComponentTick.bCanEverTick = false;
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 }
 
