@@ -81,9 +81,8 @@ To maximize the potential of Unreal Engine 5's next-generation movement system, 
 - **The Intent "Bucket Relay" (Push ➔ Cache ➔ Pull):**
   Communication from the player's "movement intent" to "physical behavior" is clearly separated via interfaces. The input side throws the intent (Push) without caring about the target's class; the Pawn interprets and retains it based on its own body (Cache); and finally, the Mover's producer extracts it (Pull). This realizes a highly decoupled architecture. Consequently, even if a player's possession switches from a "jumping human" to a "non-jumping car," operations switch without changing the controller-side code.
 
-- **Maintaining Clock Sync in Hybrid Environments (Adapter Pattern):**
-  In game environments where the legacy `CharacterMovementComponent` (CMC) and the new `Mover` (Network Prediction Plugin) coexist, the simulation clock tends to isolate and sleep per system. This causes issues where, when a player operates a CMC, network packets from others' Movers (e.g., drones) are discarded as "future data," leading to freezing (Extrapolation Starvation).
-  This system builds a robust infrastructure by placing a **"lightweight, physics-less dummy Mover"** on the `PlayerController` as an Adapter that constantly communicates with the server, keeping the network clock globally synchronized regardless of the possessed Pawn.
+- **Mixing CMC and Mover:**
+  Pawns that use the legacy `CharacterMovementComponent` (CMC) and Pawns that use `Mover` can be used in the same game, and a player can switch between them. No special setup is needed on the Controller.
 
 ---
 

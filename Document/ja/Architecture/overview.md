@@ -91,8 +91,8 @@ Unreal Engine 5の次世代移動システムである「Mover」プラグイン
 - **意図のバケツリレー (Push ➔ Cache ➔ Pull)**
   プレイヤーの「操作意図」から「物理挙動」への伝達をインターフェースによって明確に分離しています。入力側が相手のクラスを気にせず意図（Intent）を投げ（Push）、Pawnがそれを自身の肉体に合わせて解釈・保持（Cache）し、最終的にMoverのプロデューサーがそれを吸い上げる（Pull）という、高度な疎結合アーキテクチャを実現しました。これにより、「ジャンプできる人間」から「ジャンプできない車」へ憑依（Possession）しても、コントローラー側のコードを変えずに操作が切り替わります。
 
-- **ハイブリッド環境における Clock Sync の維持（Adapterパターンの採用）** 旧来の `CharacterMovementComponent` (CMC) と新しい `Mover` (Network Prediction Plugin) が混在するゲーム環境において、シミュレーション時計（Clock）がシステムごとに孤立してスリープする仕様があります。これにより、プレイヤーがCMCを操作している際、他者のMover（ドローンなど）のネットワークパケットが「未来のデータ」として破棄されフリーズする問題（Extrapolation Starvation）が発生します。
-  本システムでは、常にサーバーと通信を行う `PlayerController` 側に **「物理干渉を持たない軽量なダミーMover」** をAdapterとして持たせることで、プレイヤーがどのPawnに憑依していてもネットワークの時計をグローバルに同期し続ける強固なインフラを構築しています。
+- **CMC と Mover の混在**
+  従来の `CharacterMovementComponent` (CMC) を使うPawnと、`Mover` を使うPawnを、同じゲームの中で混在させて乗り換えられます。Controller側に特別な準備は必要ありません。
 
 ---
 

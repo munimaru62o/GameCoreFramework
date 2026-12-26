@@ -33,10 +33,6 @@
 #include "Movement/Locomotion/GCFLocomotionDirectionComponent.h"
 #include "Messages/GCFGameplayMessages.h"
 
-#include "MoverComponent.h"
-#include "Backends/MoverNetworkPredictionLiaison.h"
-#include "Components/SphereComponent.h"
-#include "Movement/Mover/Mode/GCFDummyMovementMode.h"
 
 #include "System/GCFDeveloperSettings.h"
 #include "GameMapsSettings.h"
@@ -65,35 +61,6 @@ AGCFPlayerController::AGCFPlayerController(const FObjectInitializer& ObjectIniti
 	PossessionContextComponent = CreateDefaultSubobject<UGCFPossessionContextComponent>(TEXT("PossessionContextComponent"));
 	ControllerPossessionComponent = CreateDefaultSubobject<UGCFControllerPossessionComponent>(TEXT("ControllerPossessionComponent"));
 	AbilityInputRouterComponent = CreateDefaultSubobject<UGCFAbilityInputRouterComponent>(TEXT("AbilityInputRouterComponent"));
-	
-	// -----------------------------------------------------------------------------------------
-	// [Architectural Note: NPP Clock Sync Workaround]
-	// 
-	// WHY THIS IS NECESSARY:
-	// In Unreal Engine 5's Network Prediction Plugin (NPP), the simulation clock is isolated 
-	// per ModelDef. If a client possesses a pawn that does NOT use Mover (e.g., standard CMC), 
-	// the Mover-specific NPP clock goes to sleep. Consequently, if the server spawns a 
-	// Simulated Proxy using Mover (like a drone or vehicle), the client will discard its 
-	// packets as "too far in the future," causing the proxy to freeze (Extrapolation Starvation) 
-	// or infinitely overshoot.
-	// 
-	// HOW IT WORKS:
-	// By keeping a collision-less, dummy MoverComponent on the PlayerController (which is always 
-	// an Autonomous Proxy), we force the Mover's NPP clock to constantly tick and synchronize 
-	// with the server, regardless of which pawn the player is actually possessing.
-	// 
-	// STATUS:
-	// This was initially a temporary measure but is now formally adopted as a required adapter 
-	// for our hybrid movement architecture (CMC + Mover) until Epic Games provides a native 
-	// solution for global/decoupled NPP clock synchronization.
-	// -----------------------------------------------------------------------------------------
-	USphereComponent* DummyRoot = CreateDefaultSubobject<USphereComponent>(TEXT("DummyRoot"));
-	DummyRoot->InitSphereRadius(1.0f);
-	DummyRoot->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	RootComponent = DummyRoot;
-
-	MoverComponent = CreateDefaultSubobject<UMoverComponent>(TEXT("DummyMoverComponent"));
-	MoverLiaisonComponent = CreateDefaultSubobject<UMoverNetworkPredictionLiaisonComponent>(TEXT("DummyMoverLiaisonComponent"));
 }
 
 
@@ -111,23 +78,6 @@ void AGCFPlayerController::SetPawn(APawn* InPawn)
 
 	if (UGCFLocalPlayer* LocalPlayer = Cast<UGCFLocalPlayer>(Player)) {
 		LocalPlayer->OnPlayerPawnSet.Broadcast(LocalPlayer, InPawn);
-	}
-}
-
-void AGCFPlayerController::PreInitializeComponents()
-{
-	Super::PreInitializeComponents();
-
-	// -----------------------------------------------------------------------------------------
-	// [NPP Clock Sync Workaround: Silence Warning & Ensure Simulation]
-	// Mover requires at least one MovementMode to run its simulation loop without throwing warnings.
-	// We use NewObject here (instead of CreateDefaultSubobject in the constructor) to safely 
-	// inject a dummy UObject at runtime without corrupting the Class Default Object (CDO).
-	// -----------------------------------------------------------------------------------------
-	if (MoverComponent) {
-		UGCFDummyMovementMode* DummyMode = NewObject<UGCFDummyMovementMode>(MoverComponent, TEXT("DummyMode"));
-		MoverComponent->MovementModes.Add(TEXT("Dummy"), DummyMode);
-		MoverComponent->StartingMovementMode = TEXT("Dummy");
 	}
 }
 

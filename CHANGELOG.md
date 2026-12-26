@@ -54,6 +54,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - **Breaking:** `UGCFGameFeature_HotfixManager`, which did nothing.
 - **Breaking:** The subtitle settings in `UGCFSettingsShared`, which nothing used, and the bundled `GameSubtitles` plugin. If you need it, copy it from Lyra Starter Game.
 - **Breaking:** `UGCFAbilitySystemFunctionLibrary::ResolveAbilitySystemComponentOwner`, which is no longer needed.
+- **Breaking:** The dummy Mover component of `AGCFPlayerController`, with its `MoverComponent` and `MoverLiaisonComponent` members, and `UGCFDummyMovementMode`. It kept the network clock of Mover running while a player controlled a pawn without Mover, which is no longer needed on Unreal Engine 5.9.
 - Code that was commented out, and overrides in `AGCFGameMode` that only called the parent class.
 - Unused assets in the sample project.
 
