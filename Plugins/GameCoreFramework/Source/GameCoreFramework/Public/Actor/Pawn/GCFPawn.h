@@ -7,6 +7,7 @@
 #include "ModularPawn.h"
 #include "Movement/Locomotion/GCFLocomotionInputHandler.h"
 #include "Movement/Locomotion/GCFLocomotionInputProvider.h"
+#include "Actor/GCFDeathHandler.h"
 #include "Actor/GCFTeamAgentInterface.h"
 #include "GameplayTagAssetInterface.h"
 #include "GCFPawn.generated.h"
@@ -34,7 +35,7 @@ class UMoverComponent;
  * - Supports both traditional FloatingPawnMovement and the new Mover plugin architecture via cached intents.
  */
 UCLASS(Config = Game, Meta = (ShortTooltip = "The base pawn class used by this project."))
-class GAMECOREFRAMEWORK_API AGCFPawn : public AModularPawn, public IGCFLocomotionInputHandler, public IGCFLocomotionInputProvider, public IGCFTeamAgentInterface, public IGameplayTagAssetInterface
+class GAMECOREFRAMEWORK_API AGCFPawn : public AModularPawn, public IGCFLocomotionInputHandler, public IGCFLocomotionInputProvider, public IGCFTeamAgentInterface, public IGameplayTagAssetInterface, public IGCFDeathHandler
 {
 	GENERATED_BODY()
 
@@ -107,12 +108,10 @@ protected:
 	//~End of IGCFTeamAgentInterface interface
 
 	// Begins the death sequence for the character (disables collision, disables movement, etc...)
-	UFUNCTION()
-	virtual void OnDeathStarted(AActor* OwningActor);
+	virtual void OnDeathStarted(AActor* OwningActor) override;
 
 	// Ends the death sequence for the character (detaches controller, destroys pawn, etc...)
-	UFUNCTION()
-	virtual void OnDeathFinished(AActor* OwningActor);
+	virtual void OnDeathFinished(AActor* OwningActor) override;
 
 	void DisableMovementAndCollision();
 	void HandleDeathFinished();

@@ -82,7 +82,7 @@ I believe the ideal is to balance "development efficiency and high-quality game 
   Per-frame `Tick` processing is avoided where possible, and the system runs mainly on events and state broadcasting. Only the parts that need it, such as detecting interactable targets, use Tick.
 
 - **Combat Basics**
-  Basic combat features that are useful across genres are provided on top of GAS: health, damage and healing, death, corpse cleanup, and respawning. Concrete features such as weapons and ammunition are not included.
+  Basic combat features that are useful across genres are provided on top of GAS: health, damage and healing, death, corpse cleanup, and respawning. Only the Pawns with the health component use them. Concrete features such as weapons and ammunition are not included.
 
 ---
 

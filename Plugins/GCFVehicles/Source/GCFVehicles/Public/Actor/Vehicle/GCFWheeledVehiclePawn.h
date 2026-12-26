@@ -5,6 +5,7 @@
 
 #include "CoreMinimal.h"
 #include "Actor/Vehicle/GCFModularVehicle.h"
+#include "Actor/GCFDeathHandler.h"
 #include "Movement/Locomotion/GCFLocomotionInputHandler.h"
 
 #include "GCFWheeledVehiclePawn.generated.h"
@@ -26,7 +27,7 @@ class UGCFPawnInputBridgeComponent;
  * management when drivers possess or unpossess the vehicle.
  */
 UCLASS(Config = Game, Meta = (ShortTooltip = "The base pawn class used by this project."))
-class GCFVEHICLES_API AGCFWheeledVehiclePawn : public AGCFModularVehicle, public IGCFLocomotionInputHandler
+class GCFVEHICLES_API AGCFWheeledVehiclePawn : public AGCFModularVehicle, public IGCFLocomotionInputHandler, public IGCFDeathHandler
 {
 	GENERATED_BODY()
 
@@ -64,12 +65,10 @@ protected:
 	void HandleHeadLightStateChange(bool bNewHeadLight);
 
 	// Begins the death sequence for the character (disables collision, disables movement, etc...)
-	UFUNCTION()
-	virtual void OnDeathStarted(AActor* OwningActor);
+	virtual void OnDeathStarted(AActor* OwningActor) override;
 
 	// Ends the death sequence for the character (detaches controller, destroys pawn, etc...)
-	UFUNCTION()
-	virtual void OnDeathFinished(AActor* OwningActor);
+	virtual void OnDeathFinished(AActor* OwningActor) override;
 
 private:
 	/** Applies the handbrake to the Chaos Vehicle Movement Component. */

@@ -4,11 +4,8 @@
 #include "Actor/Character/GCFCharacterWithAbilities.h"
 #include "AbilitySystem/GCFAbilitySystemComponent.h"
 #include "Input/GCFPawnInputBridgeComponent.h"
-#include "Actor/GCFHealthComponent.h"
 #include "System/Lifecycle/GCFPawnExtensionComponent.h"
 #include "Movement/GCFCharacterMovementComponent.h"
-#include "AbilitySystem/AttributeSet/GCFHealthAttributeSet.h"
-#include "AbilitySystem/AttributeSet/GCFCombatAttributeSet.h"
 
 
 AGCFCharacterWithAbilities::AGCFCharacterWithAbilities(const FObjectInitializer& ObjectInitializer)
@@ -21,19 +18,9 @@ AGCFCharacterWithAbilities::AGCFCharacterWithAbilities(const FObjectInitializer&
 
 	PawnInputBridgeComponent = CreateDefaultSubobject<UGCFPawnInputBridgeComponent>(TEXT("PawnInputBridgeComponent"));
 
-	HealthComponent = CreateDefaultSubobject<UGCFHealthComponent>(TEXT("HealthComponent"));
-	HealthComponent->OnDeathStarted.AddDynamic(this, &ThisClass::OnDeathStarted);
-	HealthComponent->OnDeathFinished.AddDynamic(this, &ThisClass::OnDeathFinished);
-
-	// Create AttributeSets. These are automatically detected by the ASC during InitializeComponent,
-	// but we hold a hard reference here to ensure they persist until then.
-	HealthSet = CreateDefaultSubobject<UGCFHealthAttributeSet>(TEXT("HealthSet"));
-	CombatSet = CreateDefaultSubobject<UGCFCombatAttributeSet>(TEXT("CombatSet"));
-
-	// Hook into the PawnExtensionComponent lifecycle events
+	// The movement mode tags are set when the ASC is ready
 	if (PawnExtComponent) {
 		PawnExtComponent->OnAbilitySystemInitialized_RegisterAndCall(FSimpleMulticastDelegate::FDelegate::CreateUObject(this, &ThisClass::OnAbilitySystemInitialized));
-		PawnExtComponent->OnAbilitySystemUninitialized_Register(FSimpleMulticastDelegate::FDelegate::CreateUObject(this, &ThisClass::OnAbilitySystemUninitialized));
 	}
 }
 
@@ -46,16 +33,7 @@ UAbilitySystemComponent* AGCFCharacterWithAbilities::GetAbilitySystemComponent()
 
 void AGCFCharacterWithAbilities::OnAbilitySystemInitialized()
 {
-	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
-	check(ASC);
-
-	HealthComponent->InitializeWithAbilitySystem(ASC);
 	InitializeGameplayTags();
-}
-
-void AGCFCharacterWithAbilities::OnAbilitySystemUninitialized()
-{
-	HealthComponent->UninitializeFromAbilitySystem();
 }
 
 

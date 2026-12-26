@@ -2,10 +2,14 @@
 
 #include "Actor/GCFHealthComponent.h"
 
+#include "AbilitySystem/AttributeSet/GCFCombatAttributeSet.h"
+#include "AbilitySystemComponent.h"
+#include "AbilitySystemGlobals.h"
+#include "Actor/GCFDeathHandler.h"
+#include "System/Lifecycle/GCFPawnExtensionComponent.h"
 #include "GCFShared.h"
 #include "Net/UnrealNetwork.h"
 #include "GameplayEffectExtension.h"
-#include "AbilitySystemComponent.h"
 #include "AbilitySystem/AttributeSet/GCFHealthAttributeSet.h"
 #include "Messages/GCFVerbMessage.h"
 #include "Messages/GCFVerbMessageHelpers.h"
@@ -22,7 +26,11 @@ UGCFHealthComponent::UGCFHealthComponent(const FObjectInitializer& ObjectInitial
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 	PrimaryComponentTick.bCanEverTick = false;
 
+	bWantsInitializeComponent = true;
+
 	SetIsReplicatedByDefault(true);
+
+	AttributeSets = { UGCFHealthAttributeSet::StaticClass(), UGCFCombatAttributeSet::StaticClass() };
 
 	AbilitySystemComponent = nullptr;
 	HealthSet = nullptr;
@@ -33,6 +41,49 @@ void UGCFHealthComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UGCFHealthComponent, DeathState);
+}
+
+void UGCFHealthComponent::InitializeComponent()
+{
+	Super::InitializeComponent();
+
+	CreateAttributeSets();
+
+	if (UGCFPawnExtensionComponent* PawnExtension = UGCFPawnExtensionComponent::FindGCFPawnExtensionComponent(GetOwner()))
+	{
+		PawnExtension->OnAbilitySystemUninitialized_Register(FSimpleMulticastDelegate::FDelegate::CreateUObject(this, &ThisClass::UninitializeFromAbilitySystem));
+		PawnExtension->OnAbilitySystemInitialized_RegisterAndCall(FSimpleMulticastDelegate::FDelegate::CreateUObject(this, &ThisClass::HandleAbilitySystemInitialized));
+	}
+}
+
+void UGCFHealthComponent::CreateAttributeSets()
+{
+	AActor* Owner = GetOwner();
+	UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Owner);
+	if (!ASC)
+	{
+		UE_LOG(LogGCFCharacter, Error, TEXT("GCFHealthComponent: Owner [%s] has no ability system component."), *GetNameSafe(Owner));
+		return;
+	}
+
+	for (const TSubclassOf<UAttributeSet>& SetClass : AttributeSets)
+	{
+		if (!SetClass || ASC->GetAttributeSet(SetClass))
+		{
+			continue;
+		}
+
+		// The engine requires the actor to be the outer of an attribute set. The server and clients create it with the
+		// same name, so that it is replicated like a default subobject and is available on clients from the start.
+		UAttributeSet* NewSet = NewObject<UAttributeSet>(Owner, SetClass, SetClass->GetFName());
+		NewSet->SetNetAddressable();
+		ASC->AddAttributeSetSubobject(NewSet);
+	}
+}
+
+void UGCFHealthComponent::HandleAbilitySystemInitialized()
+{
+	InitializeWithAbilitySystem(UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetOwner()));
 }
 
 void UGCFHealthComponent::OnUnregister()
@@ -72,7 +123,11 @@ void UGCFHealthComponent::InitializeWithAbilitySystem(UAbilitySystemComponent* I
 	HealthSet->OnOutOfHealth.AddUObject(this, &ThisClass::HandleOutOfHealth);
 
 	// TEMP: Reset attributes to default values.  Eventually this will be driven by a spread sheet.
-	AbilitySystemComponent->SetNumericAttributeBase(UGCFHealthAttributeSet::GetHealthAttribute(), HealthSet->GetMaxHealth());
+	// Only on the server: a client that joins later must keep the replicated health.
+	if (Owner->HasAuthority())
+	{
+		AbilitySystemComponent->SetNumericAttributeBase(UGCFHealthAttributeSet::GetHealthAttribute(), HealthSet->GetMaxHealth());
+	}
 
 	ClearGameplayTags();
 
@@ -243,6 +298,10 @@ void UGCFHealthComponent::StartDeath()
 	AActor* Owner = GetOwner();
 	check(Owner);
 
+	if (IGCFDeathHandler* DeathHandler = Cast<IGCFDeathHandler>(Owner))
+	{
+		DeathHandler->OnDeathStarted(Owner);
+	}
 	OnDeathStarted.Broadcast(Owner);
 
 	Owner->ForceNetUpdate();
@@ -265,6 +324,10 @@ void UGCFHealthComponent::FinishDeath()
 	AActor* Owner = GetOwner();
 	check(Owner);
 
+	if (IGCFDeathHandler* DeathHandler = Cast<IGCFDeathHandler>(Owner))
+	{
+		DeathHandler->OnDeathFinished(Owner);
+	}
 	OnDeathFinished.Broadcast(Owner);
 
 	Owner->ForceNetUpdate();

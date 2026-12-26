@@ -5,6 +5,7 @@
 
 #include "ModularCharacter.h"
 #include "AbilitySystemInterface.h"
+#include "Actor/GCFDeathHandler.h"
 #include "Actor/GCFTeamAgentInterface.h"
 #include "Movement/Locomotion/GCFLocomotionInputHandler.h"
 #include "GameplayEffect.h"
@@ -14,7 +15,6 @@ class AActor;
 class AController;
 class UAbilitySystemComponent;
 class UInputComponent;
-class UGCFHealthComponent;
 class UGCFCameraComponent;
 class UGCFPawnExtensionComponent;
 class UGCFPawnReadyStateComponent;
@@ -29,7 +29,7 @@ struct FGameplayTagContainer;
  *	New behavior should be added via pawn components when possible.
  */
 UCLASS(Config = Game, Meta = (ShortTooltip = "The base character pawn class used by this project."))
-class GAMECOREFRAMEWORK_API AGCFCharacter : public AModularCharacter, public IGCFLocomotionInputHandler, public IGCFTeamAgentInterface
+class GAMECOREFRAMEWORK_API AGCFCharacter : public AModularCharacter, public IGCFLocomotionInputHandler, public IGCFTeamAgentInterface, public IGCFDeathHandler
 {
 	GENERATED_BODY()
 
@@ -69,12 +69,10 @@ protected:
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 	// Begins the death sequence for the character (disables collision, disables movement, etc...)
-	UFUNCTION()
-	virtual void OnDeathStarted(AActor* OwningActor);
+	virtual void OnDeathStarted(AActor* OwningActor) override;
 
 	// Ends the death sequence for the character (detaches controller, destroys pawn, etc...)
-	UFUNCTION()
-	virtual void OnDeathFinished(AActor* OwningActor);
+	virtual void OnDeathFinished(AActor* OwningActor) override;
 
 	void DisableMovementAndCollision();
 	void HandleDeathFinished();
