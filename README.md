@@ -50,10 +50,11 @@ To use GCF in your own project, see [Getting Started](Document/en/getting_starte
 | :--- | :--- |
 | [Getting Started](Document/en/getting_started.md) | Add GCF to your own project |
 | [Sample Project](Document/en/sample.md) | Controls, maps, pawns and the debug display |
-| [Architecture Overview](Document/en/Architecture/overview.md) | The design, its reasons, and the projects it suits |
-| [Ability System](Document/en/Architecture/ability_system.md) | The two ability system components, and how input reaches them |
-| [Input System](Document/en/Architecture/input_system.md) | How input is bound and removed |
-| [Control System](Document/en/Architecture/control_system.md) | How movement input reaches a pawn |
+| [Add an Ability](Document/en/guides/add_ability.md) | An ability that is activated with a key |
+| [Add a Pawn](Document/en/guides/add_pawn.md) | A pawn with its own input, camera and movement |
+| [Add Health to a Pawn](Document/en/guides/add_health.md) | Health, damage, death and respawning |
+| [Bind Input in a Component](Document/en/guides/bind_input.md) | Input that a C++ component handles |
+| [Architecture](Document/en/architecture.md) | The design, its reasons, and the projects it suits |
 | [Changelog](CHANGELOG.md) | Changes in each version, and how to get older versions |
 
 The background of the design is described in [an article on Zenn](https://zenn.dev/munimaru62o/articles/c6ed730c6e4c61?locale=en) (originally in Japanese).
