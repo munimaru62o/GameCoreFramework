@@ -45,7 +45,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 ### Added
 
 - `-GCFNonUnity` build option for the `GCF_SampleProject` target, which disables unity builds without recompiling everything each time.
-- Automation tests for the ability system, health and input bindings of pawns, and for the Core Redirects, in the `GCF_Tests` module of the sample project. `Source/GCF_Tests/GCFTestPawns.h` describes how to run them.
+- Automation tests for the ability system, health and input bindings of pawns, and for the Core Redirects and Experiences of the project, in the `GCF_Tests` module of the sample project. `Source/GCF_Tests/GCFTestPawns.h` describes how to run them.
 - `IGCFDeathHandler`, an interface for actors that react to their own death. `AGCFCharacter`, `AGCFPawn` and `AGCFWheeledVehiclePawn` implement it.
 
 ### Removed
@@ -66,6 +66,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - **Breaking:** `UGCFAbilitySystemFunctionLibrary::ResolveAbilitySystemComponentOwner`, which is no longer needed.
 - **Breaking:** The dummy Mover component of `AGCFPlayerController`, with its `MoverComponent` and `MoverLiaisonComponent` members, and `UGCFDummyMovementMode`. It kept the network clock of Mover running while a player controlled a pawn without Mover, which is no longer needed on Unreal Engine 5.9.
 - Code that was commented out, and overrides in `AGCFGameMode` that only called the parent class.
+- **Breaking:** `DamageGameplayEffect_SetByCaller` and `HealGameplayEffect_SetByCaller` of `UGCFGameData`, which nothing used.
 - Unused assets in the sample project.
 
 ### Fixed
@@ -99,6 +100,9 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - `UGCFGameplayAbility_RequestRespawn` ran the `ActivateAbility` event of a child Blueprint after the ability had ended. `UGCFGameplayAbility_Possession` did so if the possession ended the ability at once.
 - The health bar of the sample project divided by zero and stayed hidden if it was created before the health was ready, and did not show the current health if it was created later.
 - `AGCFPlayerController` told the UI about its pawn and player state only if the local player was a `UGCFLocalPlayer`. It now works with every `UCommonLocalPlayer`.
+- The game stopped without a clear reason if an Experience could not be used, for example because it was a data asset instead of a Blueprint class. The reason is now in the log, and the game keeps running without an Experience.
+- The editor did not start if the game data asset was missing, so the asset could not be created. It now starts and logs an error. Games and commandlets still stop.
+- The sample project crashed on maps without an Experience in their World Settings.
 
 ## [0.10.2] - 2026-12-26
 

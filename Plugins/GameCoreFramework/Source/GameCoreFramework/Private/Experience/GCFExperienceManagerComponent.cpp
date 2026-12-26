@@ -58,7 +58,13 @@ void UGCFExperienceManagerComponent::SetCurrentExperience(FPrimaryAssetId Experi
 	UGCFAssetManager& AssetManager = UGCFAssetManager::Get();
 	FSoftObjectPath AssetPath = AssetManager.GetPrimaryAssetPath(ExperienceId);
 	TSubclassOf<UGCFExperienceDefinition> AssetClass = Cast<UClass>(AssetPath.TryLoad());
-	check(AssetClass);
+	if (!AssetClass)
+	{
+		UE_LOG(LogGCFSystem, Error, TEXT("EXPERIENCE: Cannot use %s (asset path: '%s'), so no Experience is loaded. It must be a Blueprint class derived from GCFExperienceDefinition, not a data asset, and be in a folder that is listed in PrimaryAssetTypesToScan."),
+			*ExperienceId.ToString(), *AssetPath.ToString());
+		return;
+	}
+
 	const UGCFExperienceDefinition* Experience = GetDefault<UGCFExperienceDefinition>(AssetClass);
 
 	check(Experience != nullptr);

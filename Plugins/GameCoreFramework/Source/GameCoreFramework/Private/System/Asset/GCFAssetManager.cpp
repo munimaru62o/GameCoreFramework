@@ -178,6 +178,14 @@ UPrimaryDataAsset* UGCFAssetManager::LoadGameDataOfClass(TSubclassOf<UPrimaryDat
 	{
 		GameDataMap.Add(DataClass, Asset);
 	}
+#if WITH_EDITOR
+	else if (GIsEditor && !IsRunningCommandlet())
+	{
+		// Without the editor, the missing asset could not be created. Not cached, so the asset is used as soon as it exists.
+		UE_LOG(LogGCFSystem, Error, TEXT("Failed to load GameData asset at '%s'. Default values are used in the editor, but the game will not start without it. Create a data asset of type %s, and set its path in DefaultGame.ini."), *DataClassPath.ToString(), *PrimaryAssetType.ToString());
+		Asset = DataClass->GetDefaultObject<UPrimaryDataAsset>();
+	}
+#endif
 	else
 	{
 		// It is not acceptable to fail to load any GameData asset. It will result in soft failures that are hard to diagnose.

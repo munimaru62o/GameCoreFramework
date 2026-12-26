@@ -5,9 +5,14 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "Engine/AssetManager.h"
+#include "Experience/GCFExperienceDefinition.h"
+#include "Experience/GCFExperienceManagerComponent.h"
 #include "Interfaces/IPluginManager.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "System/GCFGameState.h"
 #include "UObject/CoreRedirects.h"
 
 /**
@@ -54,6 +59,41 @@ bool FGCFCoreRedirectsTest::RunTest(const FString& Parameters)
 		}
 	}
 	TestTrue(TEXT("Redirects were found"), NumRedirects > 0);
+	return true;
+}
+
+/** Checks that the default Experience and every other Experience of the project can be used. They must be Blueprint classes. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFExperienceAssetsTest, "GCF.Config.Experiences", GCFGameTestFlags)
+bool FGCFExperienceAssetsTest::RunTest(const FString& Parameters)
+{
+	const FPrimaryAssetType ExperienceType(UGCFExperienceDefinition::StaticClass()->GetFName());
+
+	FString DefaultExperience;
+	GConfig->GetString(TEXT("/Script/GameCoreFramework.GCFGameMode"), TEXT("GCFDefaultExperience"), DefaultExperience, GGameIni);
+
+	TArray<FPrimaryAssetId> Experiences;
+	UAssetManager::Get().GetPrimaryAssetIdList(ExperienceType, Experiences);
+	Experiences.AddUnique(FPrimaryAssetId(DefaultExperience));
+
+	for (const FPrimaryAssetId& Experience : Experiences) {
+		const UClass* ExperienceClass = Cast<UClass>(UAssetManager::Get().GetPrimaryAssetPath(Experience).TryLoad());
+		TestTrue(FString::Printf(TEXT("%s is a Blueprint class"), *Experience.ToString()), ExperienceClass && ExperienceClass->IsChildOf<UGCFExperienceDefinition>());
+	}
+	return true;
+}
+
+/** Checks that an Experience that cannot be used is reported, and does not stop the game. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFInvalidExperienceTest, "GCF.Experience.Invalid", GCFGameTestFlags)
+bool FGCFInvalidExperienceTest::RunTest(const FString& Parameters)
+{
+	AddExpectedError(TEXT("EXPERIENCE: Cannot use"), EAutomationExpectedErrorFlags::Contains, 1);
+
+	AGCFGameState* GameState = NewObject<AGCFGameState>();
+	UGCFExperienceManagerComponent* ExperienceManager = GameState->FindComponentByClass<UGCFExperienceManagerComponent>();
+	if (TestNotNull(TEXT("Experience manager"), ExperienceManager)) {
+		ExperienceManager->SetCurrentExperience(FPrimaryAssetId(TEXT("GCFExperienceDefinition:DoesNotExist")));
+		TestFalse(TEXT("An Experience is loaded"), ExperienceManager->IsExperienceLoaded());
+	}
 	return true;
 }
 
