@@ -26,10 +26,6 @@ public:
 	virtual void ReceivedNetworkEncryptionToken(const FString& EncryptionToken, const FOnEncryptionKeyResponse& Delegate) override;
 	virtual void ReceivedNetworkEncryptionAck(const FOnEncryptionKeyResponse& Delegate) override;
 
-	//UFUNCTION(BlueprintCallable, Category = "GCF|Experience")
-	//virtual void RequestExperienceLoad(const UGCFUserFacingExperienceDefinition* UserFacingDef);
-
-
 protected:
 
 	virtual void Init() override;

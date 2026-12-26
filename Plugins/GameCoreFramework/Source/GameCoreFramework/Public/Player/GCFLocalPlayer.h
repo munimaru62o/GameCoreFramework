@@ -11,12 +11,10 @@ struct FGenericTeamId;
 
 class APlayerController;
 class UInputMappingContext;
-class UGCFSettingsLocal;
 class UGCFSettingsShared;
 class UObject;
 class UWorld;
 struct FFrame;
-struct FSwapAudioOutputResult;
 
 /**
  * UGCFLocalPlayer
@@ -29,10 +27,6 @@ class GAMECOREFRAMEWORK_API UGCFLocalPlayer : public UCommonLocalPlayer, public 
 public:
 
 	UGCFLocalPlayer();
-
-	//~UObject interface
-	virtual void PostInitProperties() override;
-	//~End of UObject interface
 
 	//~UPlayer interface
 	virtual void SwitchController(class APlayerController* PC) override;
@@ -49,10 +43,6 @@ public:
 	virtual FOnGCFTeamIndexChangedDelegate* GetOnTeamIndexChangedDelegate() override;
 	//~End of IGCFTeamAgentInterface interface
 
-	/** Gets the local settings for this player, this is read from config files at process startup and is always valid */
-	UFUNCTION()
-	UGCFSettingsLocal* GetLocalSettings() const;
-
 	/** Gets the shared setting for this player, this is read using the save game system so may not be correct until after user login */
 	UFUNCTION()
 	UGCFSettingsShared* GetSharedSettings() const;
@@ -62,11 +52,6 @@ public:
 
 protected:
 	void OnSharedSettingsLoaded(UGCFSettingsShared* LoadedOrCreatedSettings);
-
-	void OnAudioOutputDeviceChanged(const FString& InAudioOutputDeviceId);
-
-	UFUNCTION()
-	void OnCompletedAudioDeviceSwap(const FSwapAudioOutputResult& SwapResult);
 
 	void OnPlayerControllerChanged(APlayerController* NewController);
 

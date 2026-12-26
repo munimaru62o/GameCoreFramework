@@ -7,7 +7,6 @@
 #include "Components/CapsuleComponent.h"
 #include "Engine/Canvas.h"
 #include "GameFramework/Character.h"
-//#include "GCFPlayerCameraManager.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFCameraMode)
 

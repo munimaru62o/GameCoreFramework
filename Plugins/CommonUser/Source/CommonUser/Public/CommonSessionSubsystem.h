@@ -1,4 +1,5 @@
-﻿// Copyright Epic Games, Inc. All Rights Reserved.
+// Copyright Epic Games, Inc. All Rights Reserved.
+// Use of this file is governed by the Unreal Engine End User License Agreement in LICENSE.txt (https://www.unrealengine.com/eula), unless a custom license from Epic governs your use.
 
 #pragma once
 
@@ -287,6 +288,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = Session)
 	COMMONUSER_API virtual UCommonSession_SearchSessionRequest* CreateOnlineSearchSessionRequest();
 
+	/**
+	 * True if this platform can host sessions of this mode. Offline always works; LAN and online hosting need a platform that
+	 * can open a listening socket, which a web browser cannot. It does not check for a free game port; a busy port fails the
+	 * host when the net driver listens. Menus use this to hide hosting choices that cannot work.
+	 */
+	UFUNCTION(BlueprintPure, Category=Session)
+	COMMONUSER_API virtual bool CanHostOnlineMode(ECommonSessionOnlineMode OnlineMode) const;
+
+	/**
+	 * True if this platform can find and join sessions of this mode. Offline always works; LAN and online sessions need a
+	 * datagram socket to reach the host. Menus use this to hide browse choices that cannot work. Quick play hosts when it finds
+	 * nothing, so it also needs CanHostOnlineMode.
+	 */
+	UFUNCTION(BlueprintPure, Category=Session)
+	COMMONUSER_API virtual bool CanJoinOnlineMode(ECommonSessionOnlineMode OnlineMode) const;
+
 	/** Creates a new online game using the session request information, if successful this will start a hard map transfer */
 	UFUNCTION(BlueprintCallable, Category=Session)
 	COMMONUSER_API virtual void HostSession(APlayerController* HostingPlayer, UCommonSession_HostSessionRequest* Request);
@@ -353,7 +370,15 @@ public:
 	UPROPERTY(Config)
 	bool bUseLobbiesVoiceChatDefault = false;
 
-	/** Enables reservation beacon flow prior to server travel when creating or joining a game session */ 
+	/** Enables routing a developer-specified BucketId through OnlineServices V2 lobby Create and Find calls. Lets a title match lobbies across builds that share the same custom BucketId rather than the default ProductName|BuildId. */
+	UPROPERTY(Config)
+	bool bUseCustomBucketId = false;
+
+	/** The custom BucketId value used by Create and Find when bUseCustomBucketId is true. */
+	UPROPERTY(Config)
+	FString CustomBucketId;
+
+	/** Enables reservation beacon flow prior to server travel when creating or joining a game session */
 	UPROPERTY(Config)
 	bool bUseBeacons = true;
 

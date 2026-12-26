@@ -22,7 +22,6 @@
 #include "Experience/GCFUserFacingExperienceDefinition.h"
 #include "Kismet/GameplayStatics.h"
 #include "System/GCFDeveloperSettings.h"
-//#include "Player/GCFPlayerSpawningManagerComponent.h"
 #include "CommonUserSubsystem.h"
 #include "CommonSessionSubsystem.h"
 #include "TimerManager.h"
@@ -36,7 +35,6 @@ AGCFGameMode::AGCFGameMode(const FObjectInitializer& ObjectInitializer)
 	GameStateClass = AGCFGameState::StaticClass();
 	GameSessionClass = AGCFGameSession::StaticClass();
 	PlayerControllerClass = AGCFPlayerController::StaticClass();
-	//ReplaySpectatorPlayerControllerClass = AGCFReplayPlayerController::StaticClass();
 	PlayerStateClass = AGCFPlayerState::StaticClass();
 	DefaultPawnClass = AGCFCharacter::StaticClass();
 	HUDClass = AGCFHUD::StaticClass();
@@ -397,26 +395,6 @@ void AGCFGameMode::HandleStartingNewPlayer_Implementation(APlayerController* New
 	}
 }
 
-AActor* AGCFGameMode::ChoosePlayerStart_Implementation(AController* Player)
-{
-	//if (UGCFPlayerSpawningManagerComponent* PlayerSpawningComponent = GameState->FindComponentByClass<UGCFPlayerSpawningManagerComponent>())
-	//{
-	//	return PlayerSpawningComponent->ChoosePlayerStart(Player);
-	//}
-	
-	return Super::ChoosePlayerStart_Implementation(Player);
-}
-
-void AGCFGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation)
-{
-	//if (UGCFPlayerSpawningManagerComponent* PlayerSpawningComponent = GameState->FindComponentByClass<UGCFPlayerSpawningManagerComponent>())
-	//{
-	//	PlayerSpawningComponent->FinishRestartPlayer(NewPlayer, StartRotation);
-	//}
-
-	Super::FinishRestartPlayer(NewPlayer, StartRotation);
-}
-
 bool AGCFGameMode::PlayerCanRestart_Implementation(APlayerController* Player)
 {
 	return ControllerCanRestart(Player);
@@ -439,11 +417,6 @@ bool AGCFGameMode::ControllerCanRestart(AController* Controller)
 			return false;
 		}
 	}
-
-	//if (UGCFPlayerSpawningManagerComponent* PlayerSpawningComponent = GameState->FindComponentByClass<UGCFPlayerSpawningManagerComponent>())
-	//{
-	//	return PlayerSpawningComponent->ControllerCanRestart(Controller);
-	//}
 
 	return true;
 }
@@ -476,10 +449,6 @@ void AGCFGameMode::RequestPlayerRestartNextFrame(AController* Controller, bool b
 	{
 		GetWorldTimerManager().SetTimerForNextTick(PC, &APlayerController::ServerRestartPlayer_Implementation);
 	}
-	//else if (AGCFPlayerBotController* BotController = Cast<AGCFPlayerBotController>(Controller))
-	//{
-	//	GetWorldTimerManager().SetTimerForNextTick(BotController, &AGCFPlayerBotController::ServerRestartController);
-	//}
 }
 
 bool AGCFGameMode::UpdatePlayerStartSpot(AController* Player, const FString& Portal, FString& OutErrorMessage)

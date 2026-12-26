@@ -5,19 +5,12 @@
 #include "GCFShared.h"
 #include "AbilitySystem/GCFAbilitySystemComponent.h"
 #include "AbilitySystemLog.h"
-//#include "Player/GCFPlayerController.h"
-//#include "Actor/Character/GCFCharacter.h"
-//#include "Common/GCFGameplayTags.h"
-//#include "GCFAbilityCost.h"
-//#include "Character/GCFHeroComponent.h"
-//#include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemGlobals.h"
 #include "GameFramework/GameplayMessageSubsystem.h"
 #include "AbilitySystem/GCFAbilitySourceInterface.h"
 #include "AbilitySystem/GCFGameplayEffectContext.h"
-//#include "Physics/PhysicalMaterialWithTags.h"
-//#include "GameFramework/PlayerState.h"
-//#include "Camera/Mode/GCFCameraMode.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFGameplayAbility)
 
@@ -43,9 +36,6 @@ UGCFGameplayAbility::UGCFGameplayAbility(const FObjectInitializer& ObjectInitial
 
 	ActivationPolicy = EGCFAbilityActivationPolicy::OnInputTriggered;
 	ActivationGroup = EGCFAbilityActivationGroup::Independent;
-
-	//bLogCancelation = false;
-	//ActiveCameraMode = nullptr;
 }
 
 UGCFAbilitySystemComponent* UGCFGameplayAbility::GetGCFAbilitySystemComponentFromActorInfo() const
@@ -55,7 +45,32 @@ UGCFAbilitySystemComponent* UGCFGameplayAbility::GetGCFAbilitySystemComponentFro
 
 AController* UGCFGameplayAbility::GetControllerFromActorInfo() const
 {
-	return (CurrentActorInfo ? CurrentActorInfo->PlayerController.Get() : nullptr);
+	if (CurrentActorInfo)
+	{
+		if (AController* PC = CurrentActorInfo->PlayerController.Get())
+		{
+			return PC;
+		}
+
+		// Look for a player controller or pawn in the owner chain.
+		AActor* TestActor = CurrentActorInfo->OwnerActor.Get();
+		while (TestActor)
+		{
+			if (AController* C = Cast<AController>(TestActor))
+			{
+				return C;
+			}
+
+			if (APawn* Pawn = Cast<APawn>(TestActor))
+			{
+				return Pawn->GetController();
+			}
+
+			TestActor = TestActor->GetOwner();
+		}
+	}
+
+	return nullptr;
 }
 
 AActor* UGCFGameplayAbility::GetAvatarFromActorInfo() const
@@ -159,8 +174,6 @@ void UGCFGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 
 void UGCFGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
-	//ClearCameraMode();
-
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
@@ -188,20 +201,7 @@ FGameplayEffectContextHandle UGCFGameplayAbility::MakeEffectContext(const FGamep
 
 	return ContextHandle;
 }
-//
-//void UGCFGameplayAbility::ApplyAbilityTagsToGameplayEffectSpec(FGameplayEffectSpec& Spec, FGameplayAbilitySpec* AbilitySpec) const
-//{
-//	Super::ApplyAbilityTagsToGameplayEffectSpec(Spec, AbilitySpec);
-//
-//	if (const FHitResult* HitResult = Spec.GetContext().GetHitResult())
-//	{
-//		if (const UPhysicalMaterialWithTags* PhysMatWithTags = Cast<const UPhysicalMaterialWithTags>(HitResult->PhysMaterial.Get()))
-//		{
-//			Spec.CapturedTargetTags.GetSpecTags().AppendTags(PhysMatWithTags->Tags);
-//		}
-//	}
-//}
-//
+
 bool UGCFGameplayAbility::DoesAbilitySatisfyTagRequirements(const UAbilitySystemComponent& AbilitySystemComponent, const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, OUT FGameplayTagContainer* OptionalRelevantTags) const
 {
 	// Specialized version to handle death exclusion and AbilityTags expansion via ASC

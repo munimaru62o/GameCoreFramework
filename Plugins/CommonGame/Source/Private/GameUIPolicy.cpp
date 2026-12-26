@@ -1,4 +1,5 @@
-﻿// Copyright Epic Games, Inc. All Rights Reserved.
+// Copyright Epic Games, Inc. All Rights Reserved.
+// Use of this file is governed by the Unreal Engine End User License Agreement in LICENSE.txt (https://www.unrealengine.com/eula), unless a custom license from Epic governs your use.
 
 #include "GameUIPolicy.h"
 #include "Engine/GameInstance.h"
@@ -30,24 +31,15 @@ UGameUIPolicy* UGameUIPolicy::GetGameUIPolicy(const UObject* WorldContextObject)
 
 UGameUIManagerSubsystem* UGameUIPolicy::GetOwningUIManager() const
 {
-	return CastChecked<UGameUIManagerSubsystem>(GetOuter());
+	return Cast<UGameUIManagerSubsystem>(GetOuter());
 }
 
 UWorld* UGameUIPolicy::GetWorld() const
 {
-	// TODO 自作クラスでラップする
-
-	// 1. CDO (Class Default Object) ならワールドはないので無視
-	if (HasAnyFlags(RF_ClassDefaultObject)) {
-		return nullptr;
+	if (const UGameUIManagerSubsystem* OwningManager = GetOwningUIManager())
+	{
+		return OwningManager->GetGameInstance()->GetWorld();
 	}
-
-	// 2. OwningManagerが取れるならそこからWorldをもらう
-	if (UGameUIManagerSubsystem* Manager = GetOwningUIManager()) {
-		return Manager->GetWorld();
-	}
-
-	// 3. それ以外（エディタでの編集時など）はnullを返す
 	return nullptr;
 }
 

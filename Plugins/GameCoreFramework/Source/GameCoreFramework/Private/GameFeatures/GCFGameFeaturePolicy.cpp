@@ -19,7 +19,6 @@ UGCFGameFeaturePolicy& UGCFGameFeaturePolicy::Get()
 
 void UGCFGameFeaturePolicy::InitGameFeatureManager()
 {
-	Observers.Add(NewObject<UGCFGameFeature_HotfixManager>());
 	Observers.Add(NewObject<UGCFGameFeature_AddGameplayCuePaths>());
 
 	UGameFeaturesSubsystem& Subsystem = UGameFeaturesSubsystem::Get();
@@ -62,19 +61,6 @@ void UGCFGameFeaturePolicy::GetGameFeatureLoadingMode(bool& bLoadClientData, boo
 bool UGCFGameFeaturePolicy::IsPluginAllowed(const FString& PluginURL, FString* OutReason) const
 {
 	return Super::IsPluginAllowed(PluginURL, OutReason);
-}
-
-//////////////////////////////////////////////////////////////////////
-//
-
-//#include "Hotfix/GCFHotfixManager.h"
-
-void UGCFGameFeature_HotfixManager::OnGameFeatureLoading(const UGameFeatureData* GameFeatureData, const FString& PluginURL)
-{
-	/*if (UGCFHotfixManager* HotfixManager = Cast<UGCFHotfixManager>(UOnlineHotfixManager::Get(nullptr)))
-	{
-		HotfixManager->RequestPatchAssetsFromIniFiles();
-	}*/
 }
 
 //////////////////////////////////////////////////////////////////////

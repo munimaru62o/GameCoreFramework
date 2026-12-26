@@ -9,7 +9,6 @@
 #include "Actor/Pawn/GCFPawn.h"
 #include "Actor/Data/GCFPawnData.h"
 #include "Components/PrimitiveComponent.h"
-//#include "Camera/GCFPlayerCameraManager.h"
 #include "UI/GCFHUD.h"
 #include "AbilitySystem/GCFAbilitySystemComponent.h"
 #include "GameFramework/Pawn.h"
@@ -58,8 +57,6 @@ namespace GCF
 AGCFPlayerController::AGCFPlayerController(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
-	//PlayerCameraManagerClass = AGCFPlayerCameraManager::StaticClass();
-
 	bAutoManageActiveCameraTarget = false;
 
 	InputBindingManagerComponent = CreateDefaultSubobject<UGCFInputBindingManagerComponent>(TEXT("InputBindingManagerComponent"));

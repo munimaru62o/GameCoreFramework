@@ -3,8 +3,6 @@
 #include "Actor/GCFHealthComponent.h"
 
 #include "GCFShared.h"
-//#include "System/AssetManager.h"
-//#include "System/GameData.h"
 #include "Net/UnrealNetwork.h"
 #include "GameplayEffectExtension.h"
 #include "AbilitySystemComponent.h"
@@ -16,8 +14,6 @@
 #include "Engine/World.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFHealthComponent)
-
-//UE_DEFINE_GAMEPLAY_TAG_STATIC(TAG__Elimination_Message, ".Elimination.Message");
 
 
 UGCFHealthComponent::UGCFHealthComponent(const FObjectInitializer& ObjectInitializer)
@@ -271,38 +267,4 @@ void UGCFHealthComponent::FinishDeath()
 
 	Owner->ForceNetUpdate();
 }
-
-//void UGCFHealthComponent::DamageSelfDestruct(bool bFellOutOfWorld)
-//{
-//	if ((DeathState == EDeathState::NotDead) && AbilitySystemComponent)
-//	{
-//		const TSubclassOf<UGameplayEffect> DamageGE = UAssetManager::GetSubclass(UGameData::Get().DamageGameplayEffect_SetByCaller);
-//		if (!DamageGE)
-//		{
-//			UE_LOG(LogGCF, Error, TEXT("GCFHealthComponent: DamageSelfDestruct failed for owner [%s]. Unable to find gameplay effect [%s]."), *GetNameSafe(GetOwner()), *UGameData::Get().DamageGameplayEffect_SetByCaller.GetAssetName());
-//			return;
-//		}
-//
-//		FGameplayEffectSpecHandle SpecHandle = AbilitySystemComponent->MakeOutgoingSpec(DamageGE, 1.0f, AbilitySystemComponent->MakeEffectContext());
-//		FGameplayEffectSpec* Spec = SpecHandle.Data.Get();
-//
-//		if (!Spec)
-//		{
-//			UE_LOG(LogGCF, Error, TEXT("GCFHealthComponent: DamageSelfDestruct failed for owner [%s]. Unable to make outgoing spec for [%s]."), *GetNameSafe(GetOwner()), *GetNameSafe(DamageGE));
-//			return;
-//		}
-//
-//		Spec->AddDynamicAssetTag(TAG_Gameplay_DamageSelfDestruct);
-//
-//		if (bFellOutOfWorld)
-//		{
-//			Spec->AddDynamicAssetTag(TAG_Gameplay_FellOutOfWorld);
-//		}
-//
-//		const float DamageAmount = GetMaxHealth();
-//
-//		Spec->SetSetByCallerMagnitude(GCFGameplayTags::SetByCaller_Damage, DamageAmount);
-//		AbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*Spec);
-//	}
-//}
 
