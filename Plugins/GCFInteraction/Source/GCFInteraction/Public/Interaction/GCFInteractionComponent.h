@@ -28,7 +28,7 @@ class IGCFPawnDataProvider;
  * 3. Sends Gameplay Events to GAS when the interaction input is triggered.
  */
 UCLASS(Blueprintable, Meta = (BlueprintSpawnableComponent))
-class GAMECOREFRAMEWORK_API UGCFInteractionComponent : public UControllerComponent
+class GCFINTERACTION_API UGCFInteractionComponent : public UControllerComponent
 {
 	GENERATED_BODY()
 

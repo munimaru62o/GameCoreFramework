@@ -2,7 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 /**
- * Compile-only test for GameCoreFramework, GCFCombat, GCFMover and GCFVehicles public headers.
+ * Compile-only test for GameCoreFramework, GCFCombat, GCFInteraction, GCFMover and GCFVehicles public headers.
  *
  * [Purpose]
  * Includes every header under the Public folder of both modules from a separate (consumer) module.
@@ -60,7 +60,6 @@
 
 // Common
 #include "Common/GCFBitmaskUtils.h"
-#include "Common/GCFChannels.h"
 #include "Common/GCFContextUtils.h"
 #include "Common/GCFDebugTypes.h"
 #include "Common/GCFGameplayTags.h"
@@ -102,16 +101,6 @@
 #include "Input/GCFInputTypes.h"
 #include "Input/GCFPawnInputBridgeComponent.h"
 #include "Input/GCFPlayerInputBridgeComponent.h"
-
-// Interaction
-#include "Interaction/GCFGameplayAbility_Interact.h"
-#include "Interaction/GCFGameplayAbilityTargetActor_Interaction.h"
-#include "Interaction/GCFInteractable.h"
-#include "Interaction/GCFInteractionComponent.h"
-#include "Interaction/GCFInteractionConfig.h"
-#include "Interaction/Mode/GCFInteractionMode.h"
-#include "Interaction/Mode/GCFInteractionMode_Proximity.h"
-#include "Interaction/Mode/GCFInteractionMode_TopDown.h"
 
 // Messages
 #include "Messages/GCFGameplayMessages.h"
@@ -194,6 +183,17 @@
 #include "Actor/Corpse/GCFCorpseTypes.h"
 #include "Actor/GCFHealthComponent.h"
 #include "Common/GCFCombatGameplayTags.h"
+
+// GCFInteraction
+#include "Common/GCFInteractionChannels.h"
+#include "Interaction/GCFGameplayAbility_Interact.h"
+#include "Interaction/GCFGameplayAbilityTargetActor_Interaction.h"
+#include "Interaction/GCFInteractable.h"
+#include "Interaction/GCFInteractionComponent.h"
+#include "Interaction/GCFInteractionConfig.h"
+#include "Interaction/Mode/GCFInteractionMode.h"
+#include "Interaction/Mode/GCFInteractionMode_Proximity.h"
+#include "Interaction/Mode/GCFInteractionMode_TopDown.h"
 
 // GCFMover
 #include "Actor/Avatar/GCFAvatarPawn.h"

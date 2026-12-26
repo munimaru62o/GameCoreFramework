@@ -4,7 +4,7 @@
 #pragma once
 
 /**
- * Link test for GameCoreFramework, GCFCombat, GCFMover and GCFVehicles classes that consumers may subclass in C++.
+ * Link test for GameCoreFramework, GCFCombat, GCFInteraction, GCFMover and GCFVehicles classes that consumers may subclass in C++.
  *
  * [Purpose]
  * Derives from each GCF class in a separate module. If a class or one of its virtual functions is not

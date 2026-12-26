@@ -22,7 +22,7 @@
  * - The server must validate the received target (see UGCFGameplayAbility_Interact).
  */
 UCLASS(Blueprintable, NotPlaceable)
-class GAMECOREFRAMEWORK_API AGCFGameplayAbilityTargetActor_Interaction : public AGameplayAbilityTargetActor
+class GCFINTERACTION_API AGCFGameplayAbilityTargetActor_Interaction : public AGameplayAbilityTargetActor
 {
 	GENERATED_BODY()
 

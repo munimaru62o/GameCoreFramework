@@ -265,7 +265,7 @@ The input functions are called only on the machine of the player. The movement c
 
 GCF reacts to events and state changes, and uses `Tick` only where it is needed:
 
-- `UGCFInteractionComponent` looks for targets every 0.1 seconds.
+- `UGCFInteractionComponent` of the `GCFInteraction` plugin looks for targets every 0.1 seconds.
 - `UGCFCorpseManagerComponent` ticks only while there are corpses.
 - `AGCFGameState` ticks.
 - Movement, camera and ability input are updated every frame by their components and by the PlayerController.

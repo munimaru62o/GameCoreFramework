@@ -10,7 +10,7 @@
  * * Deprojects the mouse cursor position to the world and performs a trace under the cursor.
  */
 UCLASS()
-class GAMECOREFRAMEWORK_API UGCFInteractionMode_TopDown : public UGCFInteractionMode
+class GCFINTERACTION_API UGCFInteractionMode_TopDown : public UGCFInteractionMode
 {
 	GENERATED_BODY()
 public:

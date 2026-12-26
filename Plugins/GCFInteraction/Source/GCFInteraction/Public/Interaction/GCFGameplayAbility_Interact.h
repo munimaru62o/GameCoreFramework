@@ -13,7 +13,7 @@ class AGameplayAbilityTargetActor;
  * @brief Base Gameplay Ability for Interactions.
  *
  * [Workflow]
- * 1. Activated via Input Tag (e.g., 'InputTag.Interact') or a Gameplay Event carrying a Target.
+ * 1. Activated via Input Tag (e.g., 'InputTag.Ability.Player.Interact') or a Gameplay Event carrying a Target.
  * 2. Input-driven: the target is gathered by a TargetActor (default: AGCFGameplayAbilityTargetActor_Interaction)
  *    that reads the controller's UGCFInteractionComponent on the local machine.
  * 3. UAbilityTask_WaitTargetData replicates the target to the server via the standard GAS TargetData
@@ -24,7 +24,7 @@ class AGameplayAbilityTargetActor;
  * Event-driven activation (TriggerEventData->Target) skips the TargetActor; the server still validates.
  */
 UCLASS(Abstract)
-class GAMECOREFRAMEWORK_API UGCFGameplayAbility_Interact : public UGCFGameplayAbility
+class GCFINTERACTION_API UGCFGameplayAbility_Interact : public UGCFGameplayAbility
 {
 	GENERATED_BODY()
 

@@ -3,6 +3,7 @@
 
 #include "Interaction/GCFInteractionComponent.h"
 
+#include "Common/GCFInteractionChannels.h"
 #include "GCFShared.h"
 #include "Interaction/Mode/GCFInteractionMode.h"
 #include "Interaction/GCFInteractable.h"
