@@ -77,9 +77,10 @@ A corpse is destroyed after five minutes. To destroy it earlier, create a Bluepr
 
 To let the player respawn with a key:
 
-1. Add the corpse manager of step 4 with the policy `GCFCorpseDisposalPolicy_OnOwnerRespawn`. Without it, the player keeps the dead pawn instead of getting a new one.
-2. Add `GCFPlayerSpawningManagerComponent` to `GCFGameState` with the **Add Components** action, only on the server. **Min Respawn Delay** of a Blueprint derived from it changes the waiting time, which is 3 seconds by default.
-3. Give the player the ability `GCFGameplayAbility_RequestRespawn` with an input tag that starts with `InputTag.Ability.Player`. See [Add an Ability](add_ability.md).
-4. Put the key in a mapping context that is added by the **Add Input Mapping** action of the Experience, because the contexts of the pawn are removed with the pawn.
+1. Add `GCFPlayerSpawningManagerComponent` to `GCFGameState` with the **Add Components** action, only on the server. **Min Respawn Delay** of a Blueprint derived from it changes the waiting time, which is 3 seconds by default.
+2. Give the player the ability `GCFGameplayAbility_RequestRespawn` with an input tag that starts with `InputTag.Ability.Player`. See [Add an Ability](add_ability.md).
+3. Put the key in a mapping context that is added by the **Add Input Mapping** action of the Experience, because the contexts of the pawn are removed with the pawn.
+
+The player gets a new pawn, and the old one stays as a corpse. To remove it at the same time, use the policy `GCFCorpseDisposalPolicy_OnOwnerRespawn` described above.
 
 `L_GCF_CombatDemo` of the [sample project](../sample.md) is a complete example. Its Experience is `BP_ExperienceCombat`.
