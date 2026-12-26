@@ -3,7 +3,7 @@
 
 #include "Actor/Corpse/GCFCorpseManagerComponent.h"
 
-#include "GCFShared.h"
+#include "Common/GCFGameplayTags.h"
 #include "Actor/Corpse/GCFCorpseDisposalPolicy.h"
 #include "Messages/GCFGameplayMessages.h"
 #include "GameFramework/GameplayMessageSubsystem.h"

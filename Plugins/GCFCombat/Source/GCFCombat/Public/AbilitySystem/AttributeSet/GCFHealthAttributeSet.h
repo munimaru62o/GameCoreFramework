@@ -15,7 +15,7 @@ class AActor;
  *
  */
 UCLASS()
-class GAMECOREFRAMEWORK_API UGCFHealthAttributeSet : public UGCFAttributeSet
+class GCFCOMBAT_API UGCFHealthAttributeSet : public UGCFAttributeSet
 {
 	GENERATED_BODY()
 

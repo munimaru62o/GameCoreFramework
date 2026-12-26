@@ -6,7 +6,7 @@
 #include "AbilitySystem/AttributeSet/GCFCombatAttributeSet.h"
 #include "AbilitySystem/GCFAbilitySystemFunctionLibrary.h"
 
-#include "GCFShared.h"
+#include "Common/GCFCombatGameplayTags.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFDamageExecution)
 
@@ -37,7 +37,7 @@ void UGCFDamageExecution::Execute_Implementation(const FGameplayEffectCustomExec
 	}
 
 	// 3. Handle SetByCaller (Standard practice for dynamic damage values)
-	float DamageMultiplier = Spec.GetSetByCallerMagnitude(GCFGameplayTags::SetByCaller_DamageMultiplier, true, 0.0f);
+	float DamageMultiplier = Spec.GetSetByCallerMagnitude(GCFCombatGameplayTags::SetByCaller_DamageMultiplier, true, 0.0f);
 
 	// 4. Final Calculation
 	float FinalDamage = FMath::Max(BaseDamage * DamageMultiplier, 0.0f);

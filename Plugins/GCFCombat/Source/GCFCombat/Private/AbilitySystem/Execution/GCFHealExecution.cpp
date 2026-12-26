@@ -6,7 +6,7 @@
 #include "AbilitySystem/AttributeSet/GCFCombatAttributeSet.h"
 #include "AbilitySystem/GCFAbilitySystemFunctionLibrary.h"
 
-#include "GCFShared.h"
+#include "Common/GCFCombatGameplayTags.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFHealExecution)
 
@@ -33,7 +33,7 @@ void UGCFHealExecution::Execute_Implementation(const FGameplayEffectCustomExecut
 		BaseHeal = AvatarASC->GetNumericAttribute(UGCFCombatAttributeSet::GetBaseHealAttribute());
 	}
 	// 3. Handle SetByCaller (Standard practice for dynamic damage values)
-	float HealMultiplier = Spec.GetSetByCallerMagnitude(GCFGameplayTags::SetByCaller_HealMultiplier, true, 0.0f);
+	float HealMultiplier = Spec.GetSetByCallerMagnitude(GCFCombatGameplayTags::SetByCaller_HealMultiplier, true, 0.0f);
 
 	// 4. Final Calculation
 	float FinalHeal = FMath::Max(BaseHeal * HealMultiplier, 0.0f);

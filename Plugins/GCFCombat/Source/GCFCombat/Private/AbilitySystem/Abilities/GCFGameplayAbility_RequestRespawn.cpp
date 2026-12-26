@@ -2,11 +2,12 @@
 
 #include "AbilitySystem/Abilities/GCFGameplayAbility_RequestRespawn.h"
 
-#include "GCFShared.h"
+#include "Common/GCFGameplayTags.h"
 #include "Messages/GCFGameplayMessages.h"
 #include "AbilitySystem/GCFGameplayAbility.h"
 #include "AbilitySystem/GCFAbilitySystemComponent.h"
 #include "GameFramework/GameplayMessageSubsystem.h"
+#include "GameFramework/PlayerState.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFGameplayAbility_RequestRespawn)
 

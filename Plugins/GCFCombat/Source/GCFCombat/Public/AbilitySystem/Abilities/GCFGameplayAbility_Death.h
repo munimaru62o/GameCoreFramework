@@ -18,7 +18,7 @@ struct FGameplayEventData;
  *	Ability is activated automatically via the "GameplayEvent.Death" ability trigger tag.
  */
 UCLASS(Abstract)
-class GAMECOREFRAMEWORK_API UGCFGameplayAbility_Death : public UGCFGameplayAbility
+class GCFCOMBAT_API UGCFGameplayAbility_Death : public UGCFGameplayAbility
 {
 	GENERATED_BODY()
 

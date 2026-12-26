@@ -82,7 +82,7 @@ I believe the ideal is to balance "development efficiency and high-quality game 
   Per-frame `Tick` processing is avoided where possible, and the system runs mainly on events and state broadcasting. Only the parts that need it, such as detecting interactable targets, use Tick.
 
 - **Combat Basics**
-  Basic combat features that are useful across genres are provided on top of GAS: health, damage and healing, death, corpse cleanup, and respawning. Only the Pawns with the health component use them. Concrete features such as weapons and ammunition are not included.
+  Basic combat features that are useful across genres are provided on top of GAS: health, damage and healing, death, corpse cleanup, and respawning. They are in the optional `GCFCombat` plugin, and only the Pawns with the health component use them. Concrete features such as weapons and ammunition are not included.
 
 ---
 
@@ -136,6 +136,8 @@ All required plugins, including the ones from Lyra Starter Game, are bundled in 
 If you wish to introduce this framework into your own game project, simply copy the **`GameCoreFramework` plugin itself** located in the `Plugins` folder of the cloned repository, along with the bundled **Lyra dependency plugins (such as `CommonGame`)**, directly into your project's `Plugins` folder.
 
 Vehicle support is in a separate plugin, **`GCFVehicles`**, which requires the engine's `ChaosVehiclesPlugin`. If you need it, copy it as well and enable it from `Edit > Plugins` (it is disabled by default). To use its classes from C++, add `GCFVehicles` to your `Build.cs`.
+
+Combat (health, damage and healing, death and corpse cleanup) is in the **`GCFCombat`** plugin. If you need it, copy it as well and enable it (it is disabled by default). To use its classes from C++, add `GCFCombat` to your `Build.cs`. For how to add health to a Pawn, see the [ability system document](Document/en/Architecture/ability_system.md#adding-health-to-a-pawn).
 
 The loading screen is also optional. **`GCFLoadingScreen`** keeps the loading screen of `CommonLoadingScreen` visible until the Experience is loaded. If you need it, copy it as well and enable it (it is disabled by default). If you do not need a loading screen, you can leave out `GCFLoadingScreen`, `CommonLoadingScreen` and `CommonStartupLoadingScreen`.
 

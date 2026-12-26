@@ -29,6 +29,9 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
   - The instigator of effects from a pawn's abilities, which is also passed to `OnHealthChanged` and the death event, is now the pawn. Use `UGCFVerbMessageHelpers::GetPlayerStateFromObject` to get the player. `Message.Elimination` still reports the PlayerState.
   - Attribute captures and source tag requirements now use the pawn's own attributes and tags.
   - `UGCFPawnExtensionComponent::InitializeAbilitySystem` no longer takes the owner.
+- **Breaking:** Combat moved to a new plugin, `GCFCombat`: `UGCFHealthComponent`, the health and combat attribute sets, the damage and heal executions, the death and respawn request abilities, and the corpse management.
+  - Enable the plugin in your project, and add `GCFCombat` to your `Build.cs` if you use the classes from C++. Core Redirects are included in the plugin, so assets that use the classes do not load correctly without it.
+  - In C++, `GCFGameplayTags::GameplayEvent_Dead`, `Message_Elimination`, `SetByCaller_DamageMultiplier` and `SetByCaller_HealMultiplier` are now in the `GCFCombatGameplayTags` namespace. The tag names are unchanged.
 - **Breaking:** The base pawn classes with abilities (`AGCFCharacterWithAbilities`, `AGCFPawnWithAbilities`, `AGCFAvatarPawnWithAbilities` and `AGCFHumanoidWithAbilities`) no longer include health. Pawns that need it add `UGCFHealthComponent`.
   - Add the component to your pawn Blueprints and name it `HealthComponent`, so that existing nodes that use it keep working. Without it, the pawn takes no damage, and no error is shown.
   - The component adds the health and combat attribute sets to the pawn, and initializes itself.

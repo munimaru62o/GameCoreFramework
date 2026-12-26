@@ -16,7 +16,7 @@
  * It then scales this value by a SetByCaller multiplier and outputs it to the Heal meta-attribute.
  */
 UCLASS()
-class GAMECOREFRAMEWORK_API UGCFHealExecution : public UGameplayEffectExecutionCalculation
+class GCFCOMBAT_API UGCFHealExecution : public UGameplayEffectExecutionCalculation
 {
 	GENERATED_BODY()
 

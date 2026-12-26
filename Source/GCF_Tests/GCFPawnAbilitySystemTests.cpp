@@ -8,6 +8,7 @@
 #include "AbilitySystem/AttributeSet/GCFCombatAttributeSet.h"
 #include "AbilitySystem/GCFAbilitySystemFunctionLibrary.h"
 #include "AbilitySystemComponent.h"
+#include "Common/GCFCombatGameplayTags.h"
 #include "Common/GCFGameplayTags.h"
 #include "GameFramework/GameplayMessageSubsystem.h"
 #include "GameFramework/Pawn.h"
@@ -85,7 +86,7 @@ bool FGCFEliminationMessageTest::RunTest(const FString& Parameters)
 	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
 		TArray<UObject*> Instigators;
 		FGameplayMessageListenerHandle Listener = UGameplayMessageSubsystem::Get(Pawns.Target).RegisterListener<FGCFVerbMessage>(
-			GCFGameplayTags::Message_Elimination, [&Instigators](FGameplayTag, const FGCFVerbMessage& Message) { Instigators.Add(Message.Instigator); });
+			GCFCombatGameplayTags::Message_Elimination, [&Instigators](FGameplayTag, const FGCFVerbMessage& Message) { Instigators.Add(Message.Instigator); });
 
 		FGameplayEffectSpec Damage = Pawns.MakeDamage(*Pawns.GetASC(Pawns.Attacker), FGCFTestPawns::MaxHealth);
 		Pawns.ApplyToTarget(Damage);

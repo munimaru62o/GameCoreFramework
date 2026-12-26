@@ -24,7 +24,7 @@ class UGCFPawnInputBridgeComponent;
  * - Summons / Minions
  * - Vehicles or dynamic objects with abilities
  *
- * Health is not included. Add UGCFHealthComponent if the character needs it.
+ * Health is not included. Add UGCFHealthComponent of the GCFCombat plugin if the character needs it.
  */
 UCLASS()
 class GAMECOREFRAMEWORK_API AGCFCharacterWithAbilities : public AGCFCharacter, public IAbilitySystemInterface, public IGameplayTagAssetInterface, public IGameplayCueInterface

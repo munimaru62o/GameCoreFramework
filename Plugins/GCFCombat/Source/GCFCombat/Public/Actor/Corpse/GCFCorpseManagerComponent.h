@@ -31,7 +31,7 @@ struct FGameplayTag;
  *	Server-only: all logic is guarded by GetOwner()->HasAuthority().
  */
 UCLASS(Abstract)
-class GAMECOREFRAMEWORK_API UGCFCorpseManagerComponent : public UGameStateComponent
+class GCFCOMBAT_API UGCFCorpseManagerComponent : public UGameStateComponent
 {
 	GENERATED_BODY()
 

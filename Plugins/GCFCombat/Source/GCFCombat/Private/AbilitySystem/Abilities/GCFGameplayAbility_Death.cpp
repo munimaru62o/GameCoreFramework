@@ -2,7 +2,9 @@
 
 #include "AbilitySystem/Abilities/GCFGameplayAbility_Death.h"
 
-#include "GCFShared.h"
+#include "Common/GCFCombatGameplayTags.h"
+#include "Common/GCFGameplayTags.h"
+#include "Common/GCFLogChannels.h"
 #include "AbilitySystem/GCFGameplayAbility.h"
 #include "AbilitySystem/GCFAbilitySystemComponent.h"
 #include "Actor/GCFHealthComponent.h"
@@ -20,7 +22,7 @@ UGCFGameplayAbility_Death::UGCFGameplayAbility_Death(const FObjectInitializer& O
 	{
 		// Add the ability trigger tag as default to the CDO.
 		FAbilityTriggerData TriggerData;
-		TriggerData.TriggerTag = GCFGameplayTags::GameplayEvent_Dead;
+		TriggerData.TriggerTag = GCFCombatGameplayTags::GameplayEvent_Dead;
 		TriggerData.TriggerSource = EGameplayAbilityTriggerSource::GameplayEvent;
 		AbilityTriggers.Add(TriggerData);
 	}
