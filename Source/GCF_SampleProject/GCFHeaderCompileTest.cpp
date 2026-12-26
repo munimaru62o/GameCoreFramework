@@ -2,7 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 /**
- * Compile-only test for GameCoreFramework, GCFCombat and GCFVehicles public headers.
+ * Compile-only test for GameCoreFramework, GCFCombat, GCFMover and GCFVehicles public headers.
  *
  * [Purpose]
  * Includes every header under the Public folder of both modules from a separate (consumer) module.
@@ -36,8 +36,6 @@
 #include "AbilitySystem/GCFGlobalAbilitySystem.h"
 
 // Actor
-#include "Actor/Avatar/GCFAvatarPawn.h"
-#include "Actor/Avatar/GCFAvatarPawnWithAbilities.h"
 #include "Actor/Character/GCFCharacter.h"
 #include "Actor/Character/GCFCharacterWithAbilities.h"
 #include "Actor/Data/GCFPawnData.h"
@@ -46,13 +44,10 @@
 #include "Actor/GCFDeathHandler.h"
 #include "Actor/GCFPossessableComponent.h"
 #include "Actor/GCFTeamAgentInterface.h"
-#include "Actor/Humanoid/GCFHumanoid.h"
-#include "Actor/Humanoid/GCFHumanoidWithAbilities.h"
 #include "Actor/Pawn/GCFPawn.h"
 #include "Actor/Pawn/GCFPawnWithAbilities.h"
 
 // Animation
-#include "Animation/GCFAvatarAnimInstance.h"
 
 // Camera
 #include "Camera/GCFCameraComponent.h"
@@ -136,13 +131,6 @@
 #include "Movement/Locomotion/GCFLocomotionDirectionComponent.h"
 #include "Movement/Locomotion/GCFLocomotionInputHandler.h"
 #include "Movement/Locomotion/GCFLocomotionInputProvider.h"
-#include "Movement/Mover/GCFCharacterMoverComponent.h"
-#include "Movement/Mover/GCFMoverComponent.h"
-#include "Movement/Mover/Input/GCFHumanoidInputs.h"
-#include "Movement/Mover/Input/GCFMoverInputsFunctionLibrary.h"
-#include "Movement/Mover/Mode/GCFMovementMode_Disabled.h"
-#include "Movement/Mover/Producer/GCFHumanoidInputProducer.h"
-#include "Movement/Mover/Producer/GCFLocomotionInputProducer.h"
 
 // Player
 #include "Player/GCFControllerPossessionComponent.h"
@@ -208,6 +196,20 @@
 #include "Actor/Corpse/GCFCorpseTypes.h"
 #include "Actor/GCFHealthComponent.h"
 #include "Common/GCFCombatGameplayTags.h"
+
+// GCFMover
+#include "Actor/Avatar/GCFAvatarPawn.h"
+#include "Actor/Avatar/GCFAvatarPawnWithAbilities.h"
+#include "Actor/Humanoid/GCFHumanoid.h"
+#include "Actor/Humanoid/GCFHumanoidWithAbilities.h"
+#include "Animation/GCFAvatarAnimInstance.h"
+#include "Movement/Mover/GCFCharacterMoverComponent.h"
+#include "Movement/Mover/GCFMoverComponent.h"
+#include "Movement/Mover/Input/GCFHumanoidInputs.h"
+#include "Movement/Mover/Input/GCFMoverInputsFunctionLibrary.h"
+#include "Movement/Mover/Mode/GCFMovementMode_Disabled.h"
+#include "Movement/Mover/Producer/GCFHumanoidInputProducer.h"
+#include "Movement/Mover/Producer/GCFLocomotionInputProducer.h"
 
 // GCFVehicles
 #include "Actor/Vehicle/GCFModularVehicle.h"

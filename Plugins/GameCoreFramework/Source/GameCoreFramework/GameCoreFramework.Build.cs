@@ -46,7 +46,6 @@ public class GameCoreFramework : ModuleRules
 				"UIExtension",
 				"GameplayMessageRuntime",
 				"PhysicsCore",
-				"Mover",
 			}
 			);
 
@@ -67,7 +66,6 @@ public class GameCoreFramework : ModuleRules
 				"EngineSettings",
 				"GameplayTasks",
 				"ApplicationCore",
-				"AnimGraphRuntime",
 			}
 			);
 		

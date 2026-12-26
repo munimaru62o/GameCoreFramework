@@ -32,6 +32,10 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - **Breaking:** Combat moved to a new plugin, `GCFCombat`: `UGCFHealthComponent`, the health and combat attribute sets, the damage and heal executions, the death and respawn request abilities, and the corpse management.
   - Enable the plugin in your project, and add `GCFCombat` to your `Build.cs` if you use the classes from C++. Core Redirects are included in the plugin, so assets that use the classes do not load correctly without it.
   - In C++, `GCFGameplayTags::GameplayEvent_Dead`, `Message_Elimination`, `SetByCaller_DamageMultiplier` and `SetByCaller_HealMultiplier` are now in the `GCFCombatGameplayTags` namespace. The tag names are unchanged.
+- **Breaking:** Mover support moved to a new plugin, `GCFMover`, so GameCoreFramework no longer requires the engine's `Mover` plugin: the Mover components, movement modes, inputs and input producers, `AGCFAvatarPawn`, `AGCFHumanoid` and their versions with abilities, and `UGCFAvatarAnimInstance`.
+  - Enable the plugin in your project, and add `GCFMover` to your `Build.cs` if you use the classes from C++. Core Redirects are included in the plugin, so assets that use the classes do not load correctly without it.
+  - If your own code uses Mover directly, also add `Mover` to your `Build.cs`, because `GameCoreFramework` no longer adds it.
+  - `GetMoverComponent` and `MoverComponent` moved from `AGCFPawn` to `AGCFAvatarPawn`. `AGCFPawn` still works with a Mover component when `bUseMoverComponent` is set.
 - **Breaking:** The base pawn classes with abilities (`AGCFCharacterWithAbilities`, `AGCFPawnWithAbilities`, `AGCFAvatarPawnWithAbilities` and `AGCFHumanoidWithAbilities`) no longer include health. Pawns that need it add `UGCFHealthComponent`.
   - Add the component to your pawn Blueprints and name it `HealthComponent`, so that existing nodes that use it keep working. Without it, the pawn takes no damage, and no error is shown.
   - The component adds the health and combat attribute sets to the pawn, and initializes itself.

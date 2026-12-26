@@ -56,7 +56,7 @@ Unreal Engineの標準的な開発において発生しやすい、移動ロジ�
 
 ### 3. Data & Simulation Layer (データ駆動・物理シミュレーションレイヤー)
 実際の物理的な移動や、パラメータ（速度、加速度など）を管理するレイヤーです。
-- **`UGCFLocomotionInputProducer`**: UE5のMoverプラグインにおいて、Pawnからインターフェース越しに意図をPullし、物理エンジンへ翻訳・伝達するコンポーネントです。
+- **`UGCFLocomotionInputProducer`**（`GCFMover` プラグイン）: UE5のMoverプラグインにおいて、Pawnからインターフェース越しに意図をPullし、物理エンジンへ翻訳・伝達するコンポーネントです。
   - ※しゃがみ等、Moverに専用の入力構造体（`FGCFHumanoidInputs`）を渡す必要がある場合は、これを継承した `UGCFHumanoidInputProducer` を作成することで、コアロジックを再利用しつつ安全に拡張（Inject）できます。
 
 - **`UGCFMovementConfig` (DataAsset)**: プランナーが調整可能な移動パラメータを保持します。

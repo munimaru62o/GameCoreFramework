@@ -53,7 +53,7 @@ This layer caches universal commands from the controller and processes action in
 
 ### 3. Data & Simulation Layer (Data-Driven / Physics Simulation Layer)
 This layer manages actual physical movement and parameters (speed, acceleration, etc.).
-- **`UGCFLocomotionInputProducer`**: In UE5's Mover plugin, this component pulls intents from the Pawn via interfaces, translates them, and transmits them to the physics engine.
+- **`UGCFLocomotionInputProducer`** (in the `GCFMover` plugin): In UE5's Mover plugin, this component pulls intents from the Pawn via interfaces, translates them, and transmits them to the physics engine.
   - *Note: If you need to pass specialized input structures to Mover (e.g., `FGCFHumanoidInputs` for crouching), you can safely inject this by creating a derived `UGCFHumanoidInputProducer`, reusing the core logic.*
 
 - **`UGCFMovementConfig` (DataAsset)**: Holds movement parameters that can be adjusted by planners.

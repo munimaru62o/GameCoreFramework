@@ -18,7 +18,7 @@ class UGCFMovementConfig;
  * into Mover's shared settings.
  */
 UCLASS(Blueprintable, ClassGroup = (GCF), meta = (BlueprintSpawnableComponent))
-class GAMECOREFRAMEWORK_API UGCFMoverComponent : public UMoverComponent, public IGCFMovementConfigReceiver
+class GCFMOVER_API UGCFMoverComponent : public UMoverComponent, public IGCFMovementConfigReceiver
 {
     GENERATED_BODY()
 

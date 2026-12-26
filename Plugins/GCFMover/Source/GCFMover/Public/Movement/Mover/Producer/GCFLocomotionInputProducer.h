@@ -20,7 +20,7 @@ class IGCFLocomotionInputProvider;
  * * By utilizing the interface, it completely decouples from concrete Pawn classes.
  */
 UCLASS(Blueprintable, ClassGroup = (GCF), meta = (BlueprintSpawnableComponent))
-class GAMECOREFRAMEWORK_API UGCFLocomotionInputProducer : public UActorComponent, public IMoverInputProducerInterface
+class GCFMOVER_API UGCFLocomotionInputProducer : public UActorComponent, public IMoverInputProducerInterface
 {
 	GENERATED_BODY()
 

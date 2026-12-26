@@ -3,7 +3,6 @@
 
 #include "Actor/Avatar/GCFAvatarPawn.h"
 
-#include "GCFShared.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SphereComponent.h"
 #include "Movement/Mover/GCFCharacterMoverComponent.h"
@@ -74,6 +73,16 @@ UGCFCharacterMoverComponent* AGCFAvatarPawn::GetCharacterMoverComponent() const
 void AGCFAvatarPawn::PreInitializeComponents()
 {
 	Super::PreInitializeComponents();
+}
+
+
+void AGCFAvatarPawn::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+
+	if (bUseMoverComponent) {
+		MoverComponent = FindComponentByClass<UMoverComponent>();
+	}
 }
 
 

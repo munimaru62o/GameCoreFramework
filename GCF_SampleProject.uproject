@@ -32,6 +32,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GCFMover",
+			"Enabled": true
+		},
+		{
 			"Name": "GCFVehicles",
 			"Enabled": true
 		},
