@@ -38,6 +38,9 @@ public:
 	 */
 	void PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeClass);
 
+	/** Makes all modes start at the target in the next update. Call this if the stack was not updated for a while. */
+	void ResetInterpolation();
+
 	/**
 	 * Updates all active modes and blends their results.
 	 * @return True if the stack is active and evaluated successfully.
@@ -52,7 +55,7 @@ public:
 	/** Returns the instance of the camera mode currently at the top of the stack. */
 	UGCFCameraMode* GetTopStackMode() const;
 
-	/** Broadcasts whenever a mode is added or removed from the stack. */
+	/** Broadcasts whenever a mode is added, moved to the top, or removed from the stack. */
 	FSimpleMulticastDelegate OnStackChanged;
 
 protected:

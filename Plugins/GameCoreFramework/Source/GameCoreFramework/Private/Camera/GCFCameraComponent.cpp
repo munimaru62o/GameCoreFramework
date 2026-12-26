@@ -120,7 +120,13 @@ void UGCFCameraComponent::AttemptInitialize()
 		return;
 	}
 
-	if (!CameraModeStack || CameraModeStack->IsStackActive()) {
+	if (!CameraModeStack) {
+		return;
+	}
+
+	if (CameraModeStack->IsStackActive()) {
+		// Possessed again. The pawn may have moved far while the camera was not updated.
+		CameraModeStack->ResetInterpolation();
 		return;
 	}
 

@@ -74,6 +74,11 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - With split screen on a client, a pawn that moved from one local player to another could be treated as no longer possessed.
 - `AGCFCharacter` and `AGCFPlayerController` skipped the engine's handling when the controller or the pawn was replicated, so `ReceiveControllerChanged` was not called on clients for characters.
 - Binders for a specific actor reacted to all actors after that actor was destroyed.
+- Cameras that smooth the position of their target (`UGCFCameraMode_ThirdPerson` by default) started at the world origin or at an old position instead of at the target. This also happened when the player switched back to a pawn that had moved.
+- The cursor and the movement direction did not change if a camera mode was pushed again before it was blended out.
+- Pawns with Mover kept reporting their last velocity after they were stopped, for example on death, so their animation could keep moving.
+- Ensure in Mover on clients when a pawn with Mover died.
+- Link error when using `FGCFCameraModeView` from another module.
 - Possible crash in `GCF_DumpInputBindings` when an object that requested bindings was destroyed.
 - An error was logged for each native input tag that an input config does not contain, although a pawn or player can have several configs.
 - `FGCFGameplayEffectContext` had no NetSerializer for Iris replication.
