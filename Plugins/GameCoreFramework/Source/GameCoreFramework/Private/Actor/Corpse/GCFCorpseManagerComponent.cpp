@@ -16,6 +16,7 @@ UGCFCorpseManagerComponent::UGCFCorpseManagerComponent(const FObjectInitializer&
 	: Super(ObjectInitializer)
 {
 	SetIsReplicatedByDefault(false);
+	// Tick is enabled only while there are corpses handled by a policy that needs it (see OnCorpseCreatedMessage).
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 	PrimaryComponentTick.bAllowTickOnDedicatedServer = true;
@@ -42,14 +43,6 @@ void UGCFCorpseManagerComponent::BeginPlay()
 				GCFGameplayTags::Message_PlayerRespawning,
 				this,
 				&ThisClass::OnPlayerRespawningMessage));
-
-			// Enable Tick only if at least one configured policy actually needs it (e.g. Timer policy).
-			const bool bAnyPolicyRequiresTick = DisposalPolicies.ContainsByPredicate([](const UGCFCorpseDisposalPolicy* Policy) {
-				return Policy && Policy->RequiresTick();
-			});
-			if (bAnyPolicyRequiresTick) {
-				SetComponentTickEnabled(true);
-			}
 		}
 	}
 }

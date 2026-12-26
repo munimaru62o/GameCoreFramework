@@ -83,10 +83,5 @@ public class GameCoreFramework : ModuleRules
 				// ... add any modules that your module loads dynamically here ...
 			}
 			);
-
-		// Module-local switches inherited from Lyra. Only referenced from this module's Private/ sources
-		// (GCFGameInstance.cpp / GCFPlayerController.cpp), so they must not leak into dependent modules.
-		PrivateDefinitions.Add("UE_WITH_DTLS=0");
-		PrivateDefinitions.Add("USING_CHEAT_MANAGER=0");
     }
 }

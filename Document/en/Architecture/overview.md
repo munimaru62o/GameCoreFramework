@@ -52,7 +52,7 @@ We adopted a design where behaviors and abilities are not hardcoded in C++, but 
 
 ### 4. Minimizing Baseline Overhead via Tickless Design
 This framework is based on an **Event-Driven Model** and avoids per-frame `Tick` processing where possible.
-The exceptions are the few parts that need Tick, such as detecting interactable targets (every 0.1 seconds), corpse management, player spawning management, and the GameState.
+The exceptions are the few parts that need Tick, such as detecting interactable targets (every 0.1 seconds), corpse management (only while corpses exist), and the GameState.
 By deeply integrating with Gameplay Messages, Component Extension Events, and multicast delegates, unnecessary state polling is reduced.
 
 This **keeps the framework's baseline CPU overhead low**, leaving more CPU time for gameplay logic and physics simulation.

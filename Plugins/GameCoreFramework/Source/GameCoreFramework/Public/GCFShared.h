@@ -11,4 +11,4 @@
 
 #include "Common/GCFTypes.h"
 #include "Common/GCFMacros.h"
-#include "Common/GCFChannles.h"
+#include "Common/GCFChannels.h"
