@@ -29,7 +29,7 @@ The header at the top of each source file (`.h`, `.cpp`, `.cs`) determines its l
 
 | Location | License |
 | :--- | :--- |
-| `Plugins/GameCoreFramework` | Both; check the header of each file |
+| `Plugins/GameCoreFramework`, `GCFVehicles` | Both; check the header of each file |
 | `Plugins/CommonGame`, `CommonLoadingScreen`, `CommonUser`, `GameplayMessageRouter`, `GameSubtitles`, `ModularGameplayActors`, `UIExtension` | Unreal Engine EULA (plugins from Lyra Starter Game, including their non-code files) |
 | `Source` | Both; check the header of each file |
 

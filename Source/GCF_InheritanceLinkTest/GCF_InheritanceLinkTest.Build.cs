@@ -18,6 +18,7 @@ public class GCF_InheritanceLinkTest : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"GameCoreFramework",
+			"GCFVehicles",
 			"AIModule",
 			"Chaos",
 			"ChaosVehicles",

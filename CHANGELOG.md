@@ -15,6 +15,9 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - `LICENSE` and `NOTICE.md` now state which parts are under the MIT License and which are under the Unreal Engine EULA. A copy of the EULA is included.
 - The mannequin assets of the sample project were replaced with the ones from the Unreal Engine 5.9 templates and the Mover Examples plugin.
 - **Breaking:** `Common/GCFChannles.h` was renamed to `Common/GCFChannels.h`.
+- **Breaking:** The vehicle classes (`AGCFModularVehicle`, `AGCFWheeledVehiclePawn` and `UGCFVehicleControlComponent`) moved to a new plugin, `GCFVehicles`, so GameCoreFramework no longer requires Chaos Vehicles.
+  - Enable the plugin in your project, and add `GCFVehicles` to your `Build.cs` if you use the classes from C++. Core Redirects are included in the plugin.
+  - In C++, `GCFGameplayTags::InputTag_Vehicle_HandBrake` and `InputTag_Vehicle_Light` are now in the `GCFVehiclesGameplayTags` namespace. The tag names are unchanged.
 - `UGCFCorpseManagerComponent` ticks only while there are corpses, and `UGCFPlayerSpawningManagerComponent` can no longer tick.
 
 ### Added
@@ -30,6 +33,8 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 ### Fixed
 
+- Link errors when using the binder classes (such as `FGCFPawnReadyStateBinder`) from another module.
+- Duplicate `PawnInputBridgeComponent` in the sample vehicle (`BP_VehicleAdvSportsCar`).
 - Outdated class names in the architecture documents and diagrams.
 - Startup warning caused by a `GameplayCueNotifyPaths` entry that pointed to a folder that does not exist.
 

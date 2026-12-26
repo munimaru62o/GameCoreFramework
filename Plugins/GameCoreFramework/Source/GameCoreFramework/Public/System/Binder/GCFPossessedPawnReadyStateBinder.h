@@ -23,7 +23,7 @@ class AController;
  * - Essential for HUDs or Input Systems that need to initialize ONLY when the "Body" (Pawn) is fully ready,
  * but must survive through respawns or possessing another pawn.
  */
-class FGCFPossessedPawnReadyStateBinder final : public FGCFContextBinder
+class GAMECOREFRAMEWORK_API FGCFPossessedPawnReadyStateBinder final : public FGCFContextBinder
 {
 public:
 	/**

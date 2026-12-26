@@ -22,7 +22,7 @@ class AController;
  * - Fires 'false' when the specific controller unpossesses its pawn.
  * - Persistent: keeps listening after resolving to follow later possession changes (e.g., respawn).
  */
-class FGCFControllerPossessionBinder final : public FGCFContextBinder
+class GAMECOREFRAMEWORK_API FGCFControllerPossessionBinder final : public FGCFContextBinder
 {
 public:
 	/**

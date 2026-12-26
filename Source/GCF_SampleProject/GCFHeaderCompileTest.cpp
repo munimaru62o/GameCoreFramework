@@ -2,13 +2,13 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 /**
- * Compile-only test for GameCoreFramework public headers.
+ * Compile-only test for GameCoreFramework and GCFVehicles public headers.
  *
  * [Purpose]
- * Includes every header under GameCoreFramework/Public from a separate (consumer) module.
+ * Includes every header under the Public folder of both modules from a separate (consumer) module.
  * This verifies that:
- * - All modules referenced from GCF public headers are exposed via GCF's PublicDependencyModuleNames.
- * - Each public header is reachable and compiles outside the GameCoreFramework module.
+ * - All modules referenced from GCF public headers are exposed via the module's PublicDependencyModuleNames.
+ * - Each public header is reachable and compiles outside its own module.
  *
  * This file contains no runtime code. When adding or removing a GCF public header, update the list below.
  */
@@ -61,9 +61,6 @@
 #include "Actor/Humanoid/GCFHumanoidWithAbilities.h"
 #include "Actor/Pawn/GCFPawn.h"
 #include "Actor/Pawn/GCFPawnWithAbilities.h"
-#include "Actor/Vehicle/GCFModularVehicle.h"
-#include "Actor/Vehicle/GCFVehicleControlComponent.h"
-#include "Actor/Vehicle/GCFWheeledVehiclePawn.h"
 
 // Animation
 #include "Animation/GCFAvatarAnimInstance.h"
@@ -209,3 +206,9 @@
 #include "UI/GCFHUD.h"
 #include "UI/GCFHUDLayout.h"
 #include "UI/GCFUIManagerSubsystem.h"
+
+// GCFVehicles
+#include "Actor/Vehicle/GCFModularVehicle.h"
+#include "Actor/Vehicle/GCFVehicleControlComponent.h"
+#include "Actor/Vehicle/GCFWheeledVehiclePawn.h"
+#include "Common/GCFVehiclesGameplayTags.h"

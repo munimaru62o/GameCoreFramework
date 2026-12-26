@@ -135,6 +135,8 @@ All required plugins, including the ones from Lyra Starter Game, are bundled in 
 
 If you wish to introduce this framework into your own game project, simply copy the **`GameCoreFramework` plugin itself** located in the `Plugins` folder of the cloned repository, along with the bundled **Lyra dependency plugins (such as `CommonGame`)**, directly into your project's `Plugins` folder.
 
+Vehicle support is in a separate plugin, **`GCFVehicles`**, which requires the engine's `ChaosVehiclesPlugin`. If you need it, copy it as well and enable it from `Edit > Plugins` (it is disabled by default). To use its classes from C++, add `GCFVehicles` to your `Build.cs`.
+
 When you distribute your project, the bundled Epic Games code remains under the Unreal Engine EULA. See [NOTICE.md](NOTICE.md).
 
 ### Previous Versions

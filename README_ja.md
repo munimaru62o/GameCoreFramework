@@ -137,6 +137,8 @@ Lyra Starter Game由来のものも含め、必須プラグインはすべて `P
 
 このフレームワークをご自身のゲームプロジェクトに導入したい場合は、クローンしたリポジトリ内の `Plugins` フォルダにある **`GameCoreFramework` 本体** と、同梱されている **Lyra依存プラグイン群（`CommonGame`等）** をまとめて、ご自身のプロジェクトの `Plugins` フォルダへそのままコピーしてください。
 
+乗り物の機能は、別プラグインの **`GCFVehicles`** に分かれています（エンジン付属の `ChaosVehiclesPlugin` が必要です）。使う場合は、あわせてコピーし、`Edit > Plugins` から有効化してください（初期状態は無効です）。C++からクラスを使う場合は、`Build.cs` に `GCFVehicles` を追加します。
+
 プロジェクトを配布する際も、同梱されているEpic Gamesのコードには引き続きUnreal Engine EULAが適用されます。詳細は [NOTICE.md](NOTICE.md) をご確認ください。
 
 ### 過去のバージョン

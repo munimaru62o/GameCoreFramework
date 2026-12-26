@@ -47,9 +47,7 @@ public class GameCoreFramework : ModuleRules
 				"GameSubtitles",
 				"UIExtension",
 				"GameplayMessageRuntime",
-				"ChaosVehicles",
 				"PhysicsCore",
-				"Chaos",
 				"Mover",
 			}
 			);

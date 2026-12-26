@@ -35,7 +35,7 @@ enum class EGCFBinderLifetime : uint8
  * so there is usually no need to reset it there; if it must be released, defer it (e.g., to the next tick).
  * Violations are detected by a check in Deactivate() when checks are enabled (DO_CHECK).
  */
-class FGCFContextBinder
+class GAMECOREFRAMEWORK_API FGCFContextBinder
 {
 public:
 	/**

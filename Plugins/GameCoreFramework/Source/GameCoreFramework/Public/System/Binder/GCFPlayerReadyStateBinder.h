@@ -23,7 +23,7 @@ class FGCFDelegateHandle;
  * - Ownership Filtering: Ensures the detected PlayerState belongs to the specific Controller.
  * - RAII: Automatically cleans up the delegate handle when this binder is destroyed.
  */
-class FGCFPlayerReadyStateBinder final : public FGCFContextBinder
+class GAMECOREFRAMEWORK_API FGCFPlayerReadyStateBinder final : public FGCFContextBinder
 {
 public:
 	/**
