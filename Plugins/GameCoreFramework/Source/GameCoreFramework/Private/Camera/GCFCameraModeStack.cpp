@@ -17,6 +17,7 @@ void UGCFCameraModeStack::ActivateStack()
 {
 	if (!bIsActive) {
 		bIsActive = true;
+		ResetInterpolation();
 
 		// Notify camera modes that they are being activated.
 		for (UGCFCameraMode* CameraMode : CameraModeStack) {
@@ -90,10 +91,21 @@ void UGCFCameraModeStack::PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeC
 	// Ensure the bottom-most mode is always fully opaque (weight 1.0)
 	CameraModeStack.Last()->SetBlendWeight(1.0f);
 
-	// Only trigger activation/notify if it wasn't already in the stack.
+	// Only trigger activation if it wasn't already in the stack.
 	if (ExistingStackIndex == INDEX_NONE) {
+		CameraMode->ResetInterpolation();
 		CameraMode->OnActivation();
-		OnStackChanged.Broadcast();
+	}
+
+	// The top mode changed in both cases.
+	OnStackChanged.Broadcast();
+}
+
+void UGCFCameraModeStack::ResetInterpolation()
+{
+	for (UGCFCameraMode* CameraMode : CameraModeStack) {
+		check(CameraMode);
+		CameraMode->ResetInterpolation();
 	}
 }
 

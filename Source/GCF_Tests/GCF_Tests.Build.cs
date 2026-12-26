@@ -18,10 +18,12 @@ public class GCF_Tests : ModuleRules
 			"EnhancedInput",
 			"GameCoreFramework",
 			"GCFCombat",
+			"GCFMover",
 			"GameplayAbilities",
 			"GameplayMessageRuntime",
 			"GameplayTags",
 			"ModularGameplay",
+			"Mover",
 		});
 	}
 }

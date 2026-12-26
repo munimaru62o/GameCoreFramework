@@ -43,7 +43,7 @@ enum class EGCFCameraModeBlendFunction : uint8
  *
  *	View data produced by the camera mode that is used to blend camera modes.
  */
-struct FGCFCameraModeView
+struct GAMECOREFRAMEWORK_API FGCFCameraModeView
 {
 public:
 
@@ -112,6 +112,9 @@ public:
 	virtual void OnDeactivation() {};
 
 	void UpdateCameraMode(float DeltaTime);
+
+	/** Makes the next update start at the target, instead of interpolating from the last location. */
+	void ResetInterpolation() { bIsFirstUpdate = true; }
 
 	float GetBlendTime() const { return BlendTime; }
 	float GetBlendWeight() const { return BlendWeight; }
@@ -228,5 +231,5 @@ protected:
 protected:
 	/** If true, skips all interpolation and puts camera in ideal location.  Automatically set to false next frame. */
 	UPROPERTY(transient)
-	uint32 bIsFirstUpdate :1;
+	uint32 bIsFirstUpdate :1 = true;
 };
