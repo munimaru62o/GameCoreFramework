@@ -51,9 +51,6 @@ Build the project and open the editor.
 
 ## 2. Create the Assets
 
-> [!IMPORTANT]
-> Create the assets before you edit the config files. With the settings of step 3, the editor does not start if the game data asset does not exist.
-
 Create these assets in `Content/GCF`. If you use another folder or other names, change the paths in step 3 too.
 For a data asset, select **Miscellaneous > Data Asset** and then the class.
 
@@ -104,7 +101,7 @@ Create a data asset of the class `GCFGameData`, named `DA_GameData`. It can stay
 
 An Experience defines what is used in a map.
 
-1. Create a **Blueprint class** with the parent `GCFExperienceDefinition`, named `BP_Experience`. A data asset of this class does not work: the game stops when it loads one.
+1. Create a **Blueprint class** with the parent `GCFExperienceDefinition`, named `BP_Experience`. A data asset of this class cannot be used.
 2. Set **Default Pawn Data** to `DA_PawnData`.
 3. Add two entries to **Actions**:
    - **Add Components**: add the two components below to `GCFPlayerController`, only on the client.
@@ -212,6 +209,6 @@ If your project already uses this channel, set another one in **Interact Trace C
 
 | Problem | Cause |
 | :--- | :--- |
-| The editor stops at startup with `Failed to load GameData asset` | The asset in `GCFGameDataPath` does not exist. Remove `AssetManagerClassName` for the moment, create the asset, and add the line again |
-| The game stops with `Assertion failed: AssetClass` | The Experience is a data asset instead of a Blueprint class, or `GCFDefaultExperience` names an asset that is not in a scanned folder |
+| `Failed to load GameData asset` in the log, and the game stops at startup | The asset in `GCFGameDataPath` does not exist. The editor still starts, so you can create it there |
+| `EXPERIENCE: Cannot use ...` in the log, and no pawn is spawned | The Experience is a data asset instead of a Blueprint class, or it is not in a folder listed in `PrimaryAssetTypesToScan` |
 | The game stops with `Cast of LocalPlayer ... to CommonLocalPlayer failed` | `LocalPlayerClassName` is missing |
