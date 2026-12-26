@@ -65,6 +65,17 @@ This layer manages the temporary vessel and its physical abilities.
 - **`AGCFCharacterWithAbilities`**: The "Body" operated by the player, which also holds its own unique **`UGCFAbilitySystemComponent`**.
 - **Role:** Manages innate abilities completely dependent on that specific vessel, such as "shooting a gun" or "casting magic." Movement operations such as jumping and accelerating a car are handled by the [Actor Control System](control_system.md), not by abilities.
 
+### OwnerActor and the Source of Effects
+The `OwnerActor` of each ASC is always the actor that has the ASC, no matter who possesses the Pawn. GAS treats the `OwnerActor` as the source (instigator) of effects.
+
+| ASC that has the ability | `OwnerActor` and instigator | `AvatarActor` |
+| :--- | :--- | :--- |
+| PlayerState | PlayerState | The possessed Pawn (the PlayerState if there is none) |
+| Pawn | Pawn | Pawn |
+
+- Effects from a Pawn's ability use the attributes and tags of that Pawn for attribute captures and source tag requirements. If the player switches to another Pawn after attacking, the values of the Pawn that attacked are still used.
+- To find the player who caused an effect, pass the instigator to `UGCFVerbMessageHelpers::GetPlayerStateFromObject`. The instigator of `Message.Elimination` is the PlayerState if there is a player. The player cannot be found if they left the Pawn after attacking.
+
 ---
 
 ## ⚙️ Core Mechanism: Tag-Based Automatic Dispatch Flow

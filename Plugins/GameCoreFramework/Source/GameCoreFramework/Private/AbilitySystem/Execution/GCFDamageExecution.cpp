@@ -20,7 +20,8 @@ void UGCFDamageExecution::Execute_Implementation(const FGameplayEffectCustomExec
 	UAbilitySystemComponent* TargetASC = ExecutionParams.GetTargetAbilitySystemComponent();
 
 	if (!SourceASC || !TargetASC) return;
-	// 1. Get the Pawn (Avatar) from the Soul ASC
+	// 1. Get the ASC of the source Pawn. The source is the Pawn's own ASC for its abilities, or the ASC of the
+	// PlayerState (whose avatar is the Pawn) for the player's abilities.
 	AActor* SourceAvatar = SourceASC->GetAvatarActor();
 	UAbilitySystemComponent* AvatarASC = UGCFAbilitySystemFunctionLibrary::GetAvatarAbilitySystemComponent(SourceAvatar);
 
@@ -28,7 +29,7 @@ void UGCFDamageExecution::Execute_Implementation(const FGameplayEffectCustomExec
 	const FGameplayTagContainer* TargetTags = Spec.CapturedTargetTags.GetAggregatedTags();
 
 	// 2. Direct Attribute Access
-	// Instead of AttemptCalculateCapturedAttributeMagnitude, we pull directly from the Body ASC.
+	// A captured attribute would not work for the player's abilities, because the PlayerState has no combat attributes.
 	float BaseDamage = 0.0f;
 	if (AvatarASC) {
 		// GetNumericAttribute automatically includes all active modifiers (buffs/debuffs)

@@ -57,20 +57,4 @@ public:
 	{
 		return Cast<T>(ResolveAbilitySystemComponent(TargetActor));
 	}
-
-	/**
-	 * Determines the correct 'OwnerActor' for GAS initialization (InitAbilityActorInfo).
-	 * * [Logic based on Possession]
-	 * - Player Possessed Pawn -> Returns PlayerState ("Soul").
-	 * - AI or Unpossessed Pawn -> Returns Pawn itself ("Body").
-	 * * This supports the architecture where the owner shifts between PlayerState and Pawn dynamically.
-	 */
-	UFUNCTION(BlueprintPure, Category = "GCF|AbilitySystem", meta = (DefaultToSelf = "TargetActor"))
-	static AActor* ResolveAbilitySystemComponentOwner(AActor* TargetActor);
-
-	template <class T>
-	static T* ResolveAbilitySystemComponentOwner(AActor* TargetActor)
-	{
-		return Cast<T>(ResolveAbilitySystemComponentOwner(TargetActor));
-	}
 };

@@ -73,6 +73,17 @@
 
 - **役割:** 「銃を撃つ」「魔法を放つ」といった、そのPawnに完全に依存する固有の能力を管理します。ジャンプや車の加速などの移動操作は、アビリティではなく[アクター制御システム](control_system.md)で処理します。
 
+### OwnerActorと効果の発生元
+各ASCの `OwnerActor` は、憑依の状態に関わらず、常にそのASCを持つアクターです。GASは `OwnerActor` を効果の発生元（Instigator）として扱います。
+
+| アビリティを持つASC | `OwnerActor` とInstigator | `AvatarActor` |
+| :--- | :--- | :--- |
+| PlayerState | PlayerState | 操作中のPawn（いなければPlayerState） |
+| Pawn | Pawn | Pawn |
+
+- Pawnのアビリティが与える効果では、AttributeのキャプチャやSourceのタグ条件に、そのPawn自身の値が使われます。攻撃した後に別のPawnへ乗り換えても、攻撃したPawnの値で計算されます。
+- 効果を与えたプレイヤーを知りたい場合は、`UGCFVerbMessageHelpers::GetPlayerStateFromObject` にInstigatorを渡します。`Message.Elimination` のInstigatorには、プレイヤーがいればPlayerStateが入ります。攻撃した後にPawnから離れていると、プレイヤーは取得できません。
+
 ---
 
 ## ⚙️ コアメカニズム：タグベースの自動振り分けフロー
