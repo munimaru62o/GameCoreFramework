@@ -4,8 +4,6 @@
 
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "Player/GCFSettingsShared.h"
-#include "CommonUserSubsystem.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFLocalPlayer)
 
@@ -74,47 +72,6 @@ FGenericTeamId UGCFLocalPlayer::GetGenericTeamId() const
 FOnGCFTeamIndexChangedDelegate* UGCFLocalPlayer::GetOnTeamIndexChangedDelegate()
 {
 	return &OnTeamChangedDelegate;
-}
-
-UGCFSettingsShared* UGCFLocalPlayer::GetSharedSettings() const
-{
-	if (!SharedSettings) {
-		// On PC it's okay to use the sync load because it only checks the disk; the same holds in a browser, where saves live in
-		// the page's local file system and no platform login gates them
-		// This could use a platform tag to check for proper save support instead
-		bool bCanLoadBeforeLogin = PLATFORM_DESKTOP || PLATFORM_WASM;
-
-		if (bCanLoadBeforeLogin) {
-			SharedSettings = UGCFSettingsShared::LoadOrCreateSettings(this);
-		} else {
-			// We need to wait for user login to get the real settings so return temp ones
-			SharedSettings = UGCFSettingsShared::CreateTemporarySettings(this);
-		}
-	}
-
-	return SharedSettings;
-}
-
-void UGCFLocalPlayer::LoadSharedSettingsFromDisk(bool bForceLoad)
-{
-	FUniqueNetIdRepl CurrentNetId = GetCachedUniqueNetId();
-	if (!bForceLoad && SharedSettings && CurrentNetId == NetIdForSharedSettings) {
-		// Already loaded once, don't reload
-		return;
-	}
-
-	ensure(UGCFSettingsShared::AsyncLoadOrCreateSettings(this, UGCFSettingsShared::FOnSettingsLoadedEvent::CreateUObject(this, &UGCFLocalPlayer::OnSharedSettingsLoaded)));
-}
-
-void UGCFLocalPlayer::OnSharedSettingsLoaded(UGCFSettingsShared* LoadedOrCreatedSettings)
-{
-	// The settings are applied before it gets here
-	if (ensure(LoadedOrCreatedSettings)) {
-		// This will replace the temporary or previously loaded object which will GC out normally
-		SharedSettings = LoadedOrCreatedSettings;
-
-		NetIdForSharedSettings = GetCachedUniqueNetId();
-	}
 }
 
 void UGCFLocalPlayer::OnControllerChangedTeam(UObject* TeamAgent, int32 OldTeam, int32 NewTeam)

@@ -138,7 +138,6 @@
 #include "Player/GCFPlayerController.h"
 #include "Player/GCFPlayerSpawningManagerComponent.h"
 #include "Player/GCFPlayerState.h"
-#include "Player/GCFSettingsShared.h"
 
 // System
 #include "System/Asset/GCFAssetManager.h"

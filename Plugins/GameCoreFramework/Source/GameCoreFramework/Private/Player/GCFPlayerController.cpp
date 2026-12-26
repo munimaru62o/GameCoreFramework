@@ -282,20 +282,6 @@ void AGCFPlayerController::OnRep_Pawn()
 }
 
 
-void AGCFPlayerController::SetPlayer(UPlayer* InPlayer)
-{
-	Super::SetPlayer(InPlayer);
-
-	// TODO: Implement user settings initialization (e.g., binding to OnSettingsChanged).
-	/*if (const UGCFLocalPlayer* GCFLocalPlayer = Cast<UGCFLocalPlayer>(InPlayer))
-	{
-		UGCFSettingsShared* UserSettings = GCFLocalPlayer->GetSharedSettings();
-		UserSettings->OnSettingChanged.AddUObject(this, &ThisClass::OnSettingsChanged);
-		OnSettingsChanged(UserSettings);
-	}*/
-}
-
-
 void AGCFPlayerController::PreProcessInput(const float DeltaTime, const bool bGamePaused)
 {
 	Super::PreProcessInput(DeltaTime, bGamePaused);
