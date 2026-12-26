@@ -1,0 +1,121 @@
+# Changelog
+
+Notable changes to GameCoreFramework are recorded in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+While the version is below 1.0.0, minor releases may contain breaking changes.
+
+Versions up to 0.10.2 were developed in a different repository. See [Previous Versions](README.md#previous-versions) for how to get them.
+
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** Unreal Engine 5.9 or later is now required.
+- The source code, the sample project and the documentation are now in this repository.
+- `LICENSE` and `NOTICE.md` now state which parts are under the MIT License and which are under the Unreal Engine EULA. A copy of the EULA is included.
+- The mannequin assets of the sample project were replaced with the ones from the Unreal Engine 5.9 templates and the Mover Examples plugin.
+
+### Added
+
+- `-GCFNonUnity` build option for the `GCF_SampleProject` target, which disables unity builds without recompiling everything each time.
+
+### Removed
+
+- `AI_POLICY.md`.
+- Unused assets in the sample project.
+
+### Fixed
+
+- Outdated class names in the architecture documents and diagrams.
+
+## [0.10.2] - 2026-12-26
+
+### Fixed
+
+- Ensure in `-game` runs when reloading a level with `RestartLevel()`.
+- Link errors when inheriting from GCF classes in C++ from another module.
+- Crash when starting the sample project with `-game`.
+
+### Removed
+
+- Unused dependency on the `AudioModulation` plugin.
+
+## [0.10.1] - 2026-11-17
+
+### Changed
+
+- **Breaking:** The `FGCFContextBinder` and `FGCFBooleanStateBinder` constructors require an `EGCFBinderLifetime` argument.
+- **Breaking:** Destroying or deactivating a binder inside its own callback triggers a `checkf` when `DO_CHECK` is enabled.
+- Interactions send their target to the server through GAS TargetData. The server validates the target and runs `OnInteract` once.
+
+### Fixed
+
+- Interactions running on both the client and the server without server validation.
+- Pressing Interact with no focused target blocking all later interactions.
+- Pawn ability input being lost depending on the initialization order.
+- Use-after-free when a binder was destroyed inside its own callback.
+- Build errors when using GameCoreFramework from another module.
+
+## [0.10.0] - 2026-09-09
+
+### Added
+
+- Combat system foundation: health attributes, damage and healing, death and respawn, corpse management, a health bar and a demo map.
+- `UGCFGameplayAbility_Possession` and `UGCFPossessableComponent` for possession driven by GAS.
+- `GCFAbilitySystemGlobals` for project-wide GAS configuration.
+
+### Changed
+
+- **Breaking:** Unreal Engine 5.8 or later is required.
+- Demo assets moved from the plugin to the `Content` folder of the project.
+
+### Removed
+
+- **Breaking:** Possession by calling `Controller->Possess()` directly from Blueprints. Use `UGCFGameplayAbility_Possession` instead.
+
+## [0.9.1] - 2026-04-21
+
+### Changed
+
+- The required Lyra plugins are bundled with the project (in the distribution published on 2026-04-26).
+- Interface pointers used by the locomotion input are cached.
+- `GCFUtils.h` was split into `GCFBitmaskUtils.h` and `GCFContextUtils.h`.
+
+### Fixed
+
+- Wrong argument order in `HasFlagsChanged` calls.
+
+## 0.9.0 - 2026-03-02
+
+### Added
+
+- Support for the Mover plugin through a pawn hierarchy based on `APawn` (`AGCFPawn`, `AGCFAvatarPawn`, `AGCFHumanoid`).
+- Locomotion interfaces `IGCFLocomotionInputHandler` and `IGCFLocomotionInputProvider`.
+- English documentation.
+
+### Changed
+
+- Many internal classes were renamed. Core Redirects are included in `DefaultEngine.ini`.
+- Internal components such as `UGCFAbilityInputRouterComponent` are marked `final`.
+
+## 0.8.2 - 2026-02-22
+
+### Fixed
+
+- Compile errors in standalone and non-unity builds, caused by a missing include and editor-only code.
+
+## 0.8.1 - 2026-02-20
+
+### Fixed
+
+- Compile errors in standalone and non-unity builds, caused by missing includes.
+
+## 0.8.0 - 2026-02-19
+
+- Initial release for Unreal Engine 5.7.
+
+[Unreleased]: https://github.com/munimaru62o/GameCoreFramework/commits/main
+[0.10.2]: https://github.com/munimaru62o/UnrealEngine/tree/v0.10.2
+[0.10.1]: https://github.com/munimaru62o/UnrealEngine/tree/v0.10.1
+[0.10.0]: https://github.com/munimaru62o/UnrealEngine/tree/v0.10.0
+[0.9.1]: https://github.com/munimaru62o/UnrealEngine/tree/v0.9.1
