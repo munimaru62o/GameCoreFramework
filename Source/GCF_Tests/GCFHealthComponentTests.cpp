@@ -63,6 +63,69 @@ bool FGCFDeathTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFMaxHealthTest, "GCF.Health.MaxHealth", GCFGameTestFlags)
+bool FGCFMaxHealthTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UAbilitySystemComponent* ASC = Pawns.GetASC(Pawns.Target);
+		const UGCFHealthAttributeSet* HealthSet = ASC->GetSet<UGCFHealthAttributeSet>();
+		if (!TestNotNull(TEXT("Health set"), HealthSet)) {
+			return;
+		}
+
+		TArray<TPair<float, float>> HealthChanges;
+		int32 NumMaxHealthChanges = 0;
+		const FDelegateHandle HealthHandle = HealthSet->OnHealthChanged.AddLambda([&HealthChanges](AActor*, AActor*, const FGameplayEffectSpec*, float, float OldValue, float NewValue) {
+			HealthChanges.Emplace(OldValue, NewValue);
+		});
+		const FDelegateHandle MaxHealthHandle = HealthSet->OnMaxHealthChanged.AddLambda([&NumMaxHealthChanges](AActor*, AActor*, const FGameplayEffectSpec*, float, float, float) {
+			++NumMaxHealthChanges;
+		});
+
+		constexpr float HalfHealth = FGCFTestPawns::MaxHealth * 0.5f;
+		ASC->SetNumericAttributeBase(UGCFHealthAttributeSet::GetMaxHealthAttribute(), HalfHealth);
+		TestEqual(TEXT("The health is lowered to the new maximum"), HealthSet->GetHealth(), HalfHealth);
+		TestEqual(TEXT("The change of the maximum health is reported once"), NumMaxHealthChanges, 1);
+		if (TestEqual(TEXT("The change of the health is reported once"), HealthChanges.Num(), 1)) {
+			TestEqual(TEXT("Old health"), HealthChanges[0].Key, FGCFTestPawns::MaxHealth);
+			TestEqual(TEXT("New health"), HealthChanges[0].Value, HalfHealth);
+		}
+
+		HealthChanges.Reset();
+		ASC->SetNumericAttributeBase(UGCFHealthAttributeSet::GetMaxHealthAttribute(), FGCFTestPawns::MaxHealth);
+		TestEqual(TEXT("The health stays when the maximum is raised"), HealthSet->GetHealth(), HalfHealth);
+		TestTrue(TEXT("No change of the health is reported when it stays"), HealthChanges.IsEmpty());
+
+		ASC->SetNumericAttributeBase(UGCFHealthAttributeSet::GetHealthAttribute(), 0.0f);
+		HealthChanges.Reset();
+		ASC->SetNumericAttributeBase(UGCFHealthAttributeSet::GetMaxHealthAttribute(), HalfHealth);
+		TestEqual(TEXT("A pawn without health is not healed"), HealthSet->GetHealth(), 0.0f);
+		TestTrue(TEXT("No change of the health is reported for a pawn without health"), HealthChanges.IsEmpty());
+
+		// Attributes are 0 until the first effect sets them.
+		UGCFHealthAttributeSet* MutableHealthSet = const_cast<UGCFHealthAttributeSet*>(HealthSet);
+		MutableHealthSet->InitHealth(0.0f);
+		MutableHealthSet->InitMaxHealth(0.0f);
+		HealthChanges.Reset();
+		ASC->SetNumericAttributeBase(UGCFHealthAttributeSet::GetMaxHealthAttribute(), FGCFTestPawns::MaxHealth);
+		TestEqual(TEXT("The health is full when the maximum is set for the first time"), HealthSet->GetHealth(), FGCFTestPawns::MaxHealth);
+		TestEqual(TEXT("The first health is reported once"), HealthChanges.Num(), 1);
+
+		const UClass* InitializeEffect = LoadClass<UGameplayEffect>(nullptr, TEXT("/Game/Blueprints/GAS/Effect/GE_InitializeAttributes.GE_InitializeAttributes_C"));
+		if (TestNotNull(TEXT("Initialization effect"), InitializeEffect)) {
+			MutableHealthSet->InitHealth(0.0f);
+			MutableHealthSet->InitMaxHealth(0.0f);
+			ASC->ApplyGameplayEffectToSelf(InitializeEffect->GetDefaultObject<UGameplayEffect>(), 1.0f, ASC->MakeEffectContext());
+			TestTrue(TEXT("The effect of the sample project sets the maximum health"), HealthSet->GetMaxHealth() > 0.0f);
+			TestEqual(TEXT("The health is full after the effect of the sample project"), HealthSet->GetHealth(), HealthSet->GetMaxHealth());
+		}
+
+		HealthSet->OnHealthChanged.Remove(HealthHandle);
+		HealthSet->OnMaxHealthChanged.Remove(MaxHealthHandle);
+	});
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFHealthBarTest, "GCF.Health.HealthBar", GCFGameTestFlags)
 bool FGCFHealthBarTest::RunTest(const FString& Parameters)
 {
