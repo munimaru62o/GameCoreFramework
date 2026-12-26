@@ -43,16 +43,6 @@ private:
 
 // checked
 UCLASS()
-class UGCFGameFeature_HotfixManager : public UObject, public IGameFeatureStateChangeObserver
-{
-	GENERATED_BODY()
-
-public:
-	virtual void OnGameFeatureLoading(const UGameFeatureData* GameFeatureData, const FString& PluginURL) override;
-};
-
-// checked
-UCLASS()
 class UGCFGameFeature_AddGameplayCuePaths : public UObject, public IGameFeatureStateChangeObserver
 {
 	GENERATED_BODY()

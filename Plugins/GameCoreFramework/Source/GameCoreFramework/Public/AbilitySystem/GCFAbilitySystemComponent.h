@@ -16,8 +16,6 @@ class UObject;
 struct FFrame;
 struct FGameplayAbilityTargetDataHandle;
 
-//UE_DECLARE_GAMEPLAY_TAG_EXTERN(TAG_Gameplay_AbilityInputBlocked);
-
 /**
  * UGCFAbilitySystemComponent
  *

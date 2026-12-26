@@ -72,12 +72,6 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 		{
 			GlobalAbilitySystem->RegisterASC(this);
 		}
-
-	/*	if (UGCFAnimInstance* GCFAnimInst = Cast<UGCFAnimInstance>(ActorInfo->GetAnimInstance()))
-		{
-			GCFAnimInst->InitializeWithAbilitySystem(this);
-		}*/
-
 		TryActivateAbilitiesOnSpawn();
 	}
 }

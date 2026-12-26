@@ -1,9 +1,12 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
+// Use of this file is governed by the Unreal Engine End User License Agreement in LICENSE.txt (https://www.unrealengine.com/eula), unless a custom license from Epic governs your use.
 #include "CommonUserBasicPresence.h"
 #include "CommonSessionSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "CommonUserTypes.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(CommonUserBasicPresence)
 
 
 #if COMMONUSER_OSSV1
@@ -42,18 +45,13 @@ FString UCommonUserBasicPresence::SessionStateToBackendKey(ECommonSessionInforma
 	{
 	case ECommonSessionInformationState::OutOfGame:
 		return PresenceStatusMainMenu;
-		break;
 	case ECommonSessionInformationState::Matchmaking:
 		return PresenceStatusMatchmaking;
-		break;
 	case ECommonSessionInformationState::InGame:
 		return PresenceStatusInGame;
-		break;
 	default:
 		UE_LOG(LogUserBasicPresence, Error, TEXT("UCommonUserBasicPresence::SessionStateToBackendKey: Found unknown enum value %d"), (uint8)SessionStatus);
 		return TEXT("Unknown");
-		break;
-
 	}
 }
 
@@ -107,8 +105,8 @@ void UCommonUserBasicPresence::OnNotifySessionInformationChanged(ECommonSessionI
 					UE::Online::FPartialUpdatePresence::Params UpdateParams;
 					UpdateParams.LocalAccountId = LocalPlayer->GetPreferredUniqueNetId().GetV2();
 					UpdateParams.Mutations.StatusString.Emplace(*SessionStateToBackendKey(SessionStatus));
-					UpdateParams.Mutations.UpdatedProperties.Emplace(PresenceKeyGameMode, GameMode);
-					UpdateParams.Mutations.UpdatedProperties.Emplace(PresenceKeyMapName, MapNameTruncated);
+					UpdateParams.Mutations.UpdatedProperties.AddVariant(PresenceKeyGameMode, GameMode);
+					UpdateParams.Mutations.UpdatedProperties.AddVariant(PresenceKeyMapName, MapNameTruncated);
 
 					Presence->PartialUpdatePresence(MoveTemp(UpdateParams));
 				}

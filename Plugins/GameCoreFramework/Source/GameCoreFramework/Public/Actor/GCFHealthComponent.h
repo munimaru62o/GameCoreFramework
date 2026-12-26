@@ -81,9 +81,6 @@ public:
 	// Ends the death sequence for the owner.
 	virtual void FinishDeath();
 
-	// Applies enough damage to kill the owner.
-	//virtual void DamageSelfDestruct(bool bFellOutOfWorld = false);
-
 public:
 
 	// Delegate fired when the health value has changed. This is called on the client but the instigator may not be valid

@@ -5,7 +5,6 @@
 
 #include "EnhancedInputSubsystems.h"
 #include "Player/GCFLocalPlayer.h"
-#include "Player/GCFSettingsLocal.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFInputComponent)
 

@@ -1,4 +1,5 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
+// Use of this file is governed by the Unreal Engine End User License Agreement in LICENSE.txt (https://www.unrealengine.com/eula), unless a custom license from Epic governs your use.
 
 #include "CommonSessionSubsystem.h"
 #include "AssetRegistry/AssetData.h"
@@ -14,6 +15,9 @@
 #include "OnlineSessionSettings.h"
 #include "Engine/World.h"
 #include "Engine/Engine.h"
+#include "IPAddress.h"
+#include "Sockets.h"
+#include "SocketSubsystem.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(CommonSessionSubsystem)
 
@@ -456,6 +460,52 @@ UCommonSession_SearchSessionRequest* UCommonSessionSubsystem::CreateOnlineSearch
 	return NewRequest;
 }
 
+bool UCommonSessionSubsystem::CanHostOnlineMode(ECommonSessionOnlineMode OnlineMode) const
+{
+	if (OnlineMode == ECommonSessionOnlineMode::Offline)
+	{
+		return true;
+	}
+
+	// Asks only whether the platform can listen at all, on a port the OS picks, so busy game ports and the net driver's own
+	// choice of transport don't matter. A stream socket, since a web browser binds datagram sockets (relayed) but has no
+	// stream sockets
+	static const bool bCanListen = []()
+	{
+		ISocketSubsystem* SocketSubsystem = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
+		FUniqueSocket Socket = (SocketSubsystem != nullptr) ? SocketSubsystem->CreateUniqueSocket(NAME_Stream, TEXT("CommonSessionListenProbe"), false) : FUniqueSocket();
+		bool bListened = false;
+		if (Socket.IsValid())
+		{
+			TSharedRef<FInternetAddr> Address = SocketSubsystem->CreateInternetAddr();
+			Address->SetAnyAddress();
+			Address->SetPort(0);
+			bListened = Socket->Bind(*Address) && Socket->Listen(1);
+		}
+		UE_LOG(LogCommonSession, Log, TEXT("Listening sockets %s on this platform"), bListened ? TEXT("are available") : TEXT("are unavailable: LAN and online sessions cannot be hosted"));
+		return bListened;
+	}();
+	return bCanListen;
+}
+
+bool UCommonSessionSubsystem::CanJoinOnlineMode(ECommonSessionOnlineMode OnlineMode) const
+{
+	if (OnlineMode == ECommonSessionOnlineMode::Offline)
+	{
+		return true;
+	}
+
+	// LAN and online clients need a datagram socket to reach the host; probe once, since it does not change at run time
+	static const bool bCanConnect = []()
+	{
+		ISocketSubsystem* SocketSubsystem = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
+		const bool bCreated = SocketSubsystem != nullptr && SocketSubsystem->CreateUniqueSocket(NAME_DGram, TEXT("CommonSessionClientProbe"), false).IsValid();
+		UE_LOG(LogCommonSession, Log, TEXT("Datagram sockets %s on this platform"), bCreated ? TEXT("are available") : TEXT("are unavailable: LAN and online sessions cannot be found or joined"));
+		return bCreated;
+	}();
+	return bCanConnect;
+}
+
 void UCommonSessionSubsystem::HostSession(APlayerController* HostingPlayer, UCommonSession_HostSessionRequest* Request)
 {
 	if (Request == nullptr)
@@ -477,6 +527,13 @@ void UCommonSessionSubsystem::HostSession(APlayerController* HostingPlayer, UCom
 	if (!Request->ValidateAndLogErrors(OutError))
 	{
 		SetCreateSessionError(OutError);
+		OnCreateSessionComplete(NAME_None, false);
+		return;
+	}
+
+	if (!CanHostOnlineMode(Request->OnlineMode))
+	{
+		SetCreateSessionError(NSLOCTEXT("NetworkErrors", "OnlineModeUnsupported", "This platform cannot host LAN or online games: it has no listening network sockets."));
 		OnCreateSessionComplete(NAME_None, false);
 		return;
 	}
@@ -634,6 +691,18 @@ void UCommonSessionSubsystem::CreateOnlineSessionInternalOSSv2(ULocalPlayer* Loc
 		CreateParams.Attributes.Emplace(SETTING_SESSION_TEMPLATE_NAME, FString(TEXT("GameSession")));
 		CreateParams.Attributes.Emplace(SETTING_ONLINESUBSYSTEM_VERSION, true);
 
+		// Forward the configured custom BucketId to the EOSGS lobby implementation via the bucket-id attribute key.
+		if (bUseCustomBucketId && CustomBucketId.IsEmpty())
+		{
+			UE_LOG(LogCommonSession, Warning, TEXT("[CreateOnlineSessionInternalOSSv2] bUseCustomBucketId is set but CustomBucketId is empty; using the default BucketId."));
+		}
+		else if (bUseCustomBucketId)
+		{
+			// Hardcoded key (not the OnlineServicesEOSGS constant) keeps this sample free of an EOS-module dependency; a getter on the lobby interface would remove the literal.
+			CreateParams.Attributes.Emplace(FName(TEXT("EOSGS_BUCKET_ID_ATTRIBUTE_KEY")), CustomBucketId);
+			UE_LOG(LogCommonSession, Log, TEXT("[CreateOnlineSessionInternalOSSv2] Using custom BucketId: %s"), *CustomBucketId);
+		}
+
 		CreateParams.UserAttributes.Emplace(SETTING_GAMEMODE, FString(TEXT("GameSession")));
 
 		// TODO: Add splitscreen players
@@ -761,6 +830,12 @@ void UCommonSessionSubsystem::FindSessions(APlayerController* SearchingPlayer, U
 		return;
 	}
 
+	if (!CanJoinOnlineMode(Request->OnlineMode))
+	{
+		Request->NotifySearchFinished(false, LOCTEXT("Error_FindSessionModeUnsupported", "This platform cannot find LAN or online games: it has no datagram network sockets."));
+		return;
+	}
+
 #if COMMONUSER_OSSV1
 	FindSessionsInternal(SearchingPlayer, MakeShared<FCommonOnlineSearchSettingsOSSv1>(Request));
 #else
@@ -824,6 +899,21 @@ void UCommonSessionSubsystem::FindSessionsInternalOSSv2(ULocalPlayer* LocalPlaye
 	FFindLobbies::Params FindLobbyParams = StaticCastSharedPtr<FCommonOnlineSearchSettingsOSSv2>(SearchSettings)->FindLobbyParams;
 	FindLobbyParams.LocalAccountId = LocalPlayer->GetPreferredUniqueNetId().GetV2();
 
+	// Restrict the search to lobbies advertising the configured custom BucketId.
+	if (bUseCustomBucketId && CustomBucketId.IsEmpty())
+	{
+		UE_LOG(LogCommonSession, Warning, TEXT("[FindSessionsInternalOSSv2] bUseCustomBucketId is set but CustomBucketId is empty; not filtering by BucketId."));
+	}
+	else if (bUseCustomBucketId)
+	{
+		FindLobbyParams.Filters.Emplace(FFindLobbySearchFilter{
+			FName(TEXT("EOSGS_BUCKET_ID_ATTRIBUTE_KEY")),
+			ESchemaAttributeComparisonOp::Equals,
+			CustomBucketId
+		});
+		UE_LOG(LogCommonSession, Log, TEXT("[FindSessionsInternalOSSv2] Filtering by custom BucketId: %s"), *CustomBucketId);
+	}
+
 	Lobbies->FindLobbies(MoveTemp(FindLobbyParams)).OnComplete(this, [this, LocalSearchSettings = SearchSettings](const TOnlineResult<FFindLobbies>& FindResult)
 	{
 		if (LocalSearchSettings != SearchSettings)
@@ -882,6 +972,24 @@ void UCommonSessionSubsystem::QuickPlaySession(APlayerController* JoiningOrHosti
 	if (HostRequest == nullptr)
 	{
 		UE_LOG(LogCommonSession, Error, TEXT("QuickPlaySession passed a null request"));
+		return;
+	}
+
+	// Quick play searches first and hosts only when nothing is found, so it needs both. Check hosting before searching: the
+	// LAN search binds a listening beacon socket too, and a failed quick play search reports no create or join completion
+	if (!CanJoinOnlineMode(HostRequest->OnlineMode))
+	{
+		UE_LOG(LogCommonSession, Warning, TEXT("QuickPlaySession: this platform cannot find sessions of the requested mode (no datagram network sockets)"));
+		SetCreateSessionError(NSLOCTEXT("NetworkErrors", "OnlineModeUnfindable", "This platform cannot find LAN or online games: it has no datagram network sockets."));
+		OnCreateSessionComplete(NAME_None, false);
+		return;
+	}
+
+	if (!CanHostOnlineMode(HostRequest->OnlineMode))
+	{
+		UE_LOG(LogCommonSession, Warning, TEXT("QuickPlaySession: this platform cannot host sessions of the requested mode (no listening network sockets)"));
+		SetCreateSessionError(NSLOCTEXT("NetworkErrors", "OnlineModeUnsupported", "This platform cannot host LAN or online games: it has no listening network sockets."));
+		OnCreateSessionComplete(NAME_None, false);
 		return;
 	}
 
@@ -966,11 +1074,9 @@ void UCommonSessionSubsystem::HandleQuickPlaySearchFinished(bool bSucceeded, con
 		if (ResultCount > 0)
 		{
 			//@TODO: We should probably look at ping?  maybe some other factors to find the best.  Idk if they come pre-sorted or not.
-			for (UCommonSession_SearchResult* Result : SearchSettings->SearchRequest->Results)
-			{
-				JoinSession(JoiningOrHostingPlayer.Get(), Result);
-				return;
-			}
+			JoinSession(JoiningOrHostingPlayer.Get(), SearchSettings->SearchRequest->Results[0]);
+
+			return;
 		}
 		else
 		{
@@ -1132,7 +1238,7 @@ void UCommonSessionSubsystem::OnFindSessionsComplete(bool bWasSuccessful)
 		SearchSettingsV1.SearchRequest->Results.Empty();
 	}
 
-	if (0)
+#if 0
 	{
 		// Fake Sessions OSSV1
 		for (int i = 0; i < 10; i++)
@@ -1148,6 +1254,7 @@ void UCommonSessionSubsystem::OnFindSessionsComplete(bool bWasSuccessful)
 			SearchSettingsV1.SearchRequest->Results.Add(Entry);
 		}
 	}
+#endif
 	
 	SearchSettingsV1.SearchRequest->NotifySearchFinished(bWasSuccessful, bWasSuccessful ? FText() : LOCTEXT("Error_FindSessionV1Failed", "Find session failed"));
 	SearchSettings.Reset();
@@ -1282,7 +1389,7 @@ void UCommonSessionSubsystem::ConnectToHostReservationBeacon()
 
 	ReservationBeaconClient->OnReservationRequestComplete().BindWeakLambda(this, [this](EPartyReservationResult::Type ReservationResponse)
 		{
-			if (ReservationResponse == EPartyReservationResult::ReservationAccepted)
+			if (ReservationResponse == EPartyReservationResult::ReservationAccepted || ReservationResponse == EPartyReservationResult::ReservationDuplicate)
 			{
 				FOnlineResultInformation JoinSessionResult;
 				JoinSessionResult.bWasSuccessful = true;

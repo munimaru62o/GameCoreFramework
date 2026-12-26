@@ -66,7 +66,6 @@ public class GameCoreFramework : ModuleRules
 				"CoreOnline",
 				"OnlineSubsystem",
 				"OnlineSubsystemUtils",
-				"AudioMixer",
 				"EngineSettings",
 				"GameplayTasks",
 				"ApplicationCore",
@@ -75,6 +74,9 @@ public class GameCoreFramework : ModuleRules
 			);
 		
 		
+		// FGCFGameplayEffectContext registers a NetSerializer for Iris replication.
+		SetupIrisSupport(Target);
+
 		DynamicallyLoadedModuleNames.AddRange(
 			new string[]
 			{

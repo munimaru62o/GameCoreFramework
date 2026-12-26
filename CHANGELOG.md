@@ -19,6 +19,9 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
   - Enable the plugin in your project, and add `GCFVehicles` to your `Build.cs` if you use the classes from C++. Core Redirects are included in the plugin.
   - In C++, `GCFGameplayTags::InputTag_Vehicle_HandBrake` and `InputTag_Vehicle_Light` are now in the `GCFVehiclesGameplayTags` namespace. The tag names are unchanged.
 - `UGCFCorpseManagerComponent` ticks only while there are corpses, and `UGCFPlayerSpawningManagerComponent` can no longer tick.
+- The plugins from Lyra are now unmodified copies of the Lyra 5.9 versions. The startup loading screen, which was a module of `CommonLoadingScreen`, is now the `CommonStartupLoadingScreen` plugin, as in Lyra.
+- `CommonUser` adds `CanHostOnlineMode` and `CanJoinOnlineMode`, custom bucket IDs for lobbies, and login refresh with Online Services (OSSv2).
+- `CommonLoadingScreen` shows the loading screen for each player when split-screen render targets are used, as in Lyra 5.9.
 
 ### Added
 
@@ -29,10 +32,17 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - `AI_POLICY.md`.
 - **Breaking:** Unused cheat code: `ServerCheat`, `ServerCheatAll` and the `AddCheats` override of `AGCFPlayerController`, `ECheatExecutionTime::OnCheatManagerCreated`, and the `Cheat.GodMode` and `Cheat.UnlimitedHealth` tags.
 - Unused DTLS code in `UGCFGameInstance`.
+- **Breaking:** `UGCFSettingsLocal` and `UGCFLocalPlayer::GetLocalSettings`, which always returned null, and the unused audio device code in `UGCFLocalPlayer`. GameCoreFramework no longer depends on the `AudioMixer` module.
+- **Breaking:** Unused controller disconnect code in `UGCFHUDLayout`. It never displayed a screen.
+- **Breaking:** `UGCFGameFeature_HotfixManager`, which did nothing.
+- Code that was commented out, and overrides in `AGCFGameMode` that only called the parent class.
 - Unused assets in the sample project.
 
 ### Fixed
 
+- `UGCFGameplayAbility::GetControllerFromActorInfo` returned null for pawns controlled by AI.
+- `FGCFGameplayEffectContext` had no NetSerializer for Iris replication.
+- Players whose reservation was already registered could not join a session (`CommonUser`, from Lyra 5.9).
 - Link errors when using the binder classes (such as `FGCFPawnReadyStateBinder`) from another module.
 - Duplicate `PawnInputBridgeComponent` in the sample vehicle (`BP_VehicleAdvSportsCar`).
 - Outdated class names in the architecture documents and diagrams.

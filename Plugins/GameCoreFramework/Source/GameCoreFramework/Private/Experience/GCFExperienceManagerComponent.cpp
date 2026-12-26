@@ -351,11 +351,6 @@ void UGCFExperienceManagerComponent::OnExperienceFullLoadCompleted()
 
 	OnExperienceLoaded_LowPriority.Broadcast(CurrentExperience);
 	OnExperienceLoaded_LowPriority.Clear();
-
-	// Apply any necessary scalability settings
-#if !UE_SERVER
-	//UGCFSettingsLocal::Get()->OnExperienceLoaded();
-#endif
 }
 
 void UGCFExperienceManagerComponent::OnActionDeactivationCompleted()

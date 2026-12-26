@@ -14,7 +14,4 @@ void UGCFMovementMode_Disabled::GenerateMove_Implementation(const FMoverSimConte
 
 void UGCFMovementMode_Disabled::SimulationTick_Implementation(const FSimulationTickParams& Params, UPARAM(ref) FMoverTickEndData& OutputState)
 {
-	//OutputState.Velocity = FVector::ZeroVector;
-	//OutputState.MoveDirection = FVector::ZeroVector;
-	//OutputState.Location = StartState.SyncState.Location;
 }

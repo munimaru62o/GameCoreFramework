@@ -1,4 +1,5 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
+// Use of this file is governed by the Unreal Engine End User License Agreement in LICENSE.txt (https://www.unrealengine.com/eula), unless a custom license from Epic governs your use.
 
 #include "CommonUserSubsystem.h"
 #include "Engine/GameInstance.h"
@@ -668,6 +669,8 @@ void UCommonUserSubsystem::BindOnlineDelegatesOSSv2()
 	check(ServiceContext && ServiceContext->OnlineServices && PlatformContext && PlatformContext->OnlineServices);
 
 	ServiceContext->LoginStatusChangedHandle = ServiceContext->AuthService->OnLoginStatusChanged().Add(this, &ThisClass::HandleAuthLoginStatusChanged, ServiceType);
+	// Only registered when CommonUser is built with bUseOnlineSubsystemV1=false (Lyra defaults to true). Service context only - FAuthOSSAdapter never broadcasts this event.
+	ServiceContext->PendingAuthExpirationHandle = ServiceContext->AuthService->OnPendingAuthExpiration().Add(this, &ThisClass::HandleAuthPendingAuthExpiration, ServiceType);
 	if (IConnectivityPtr ConnectivityInterface = ServiceContext->OnlineServices->GetConnectivityInterface())
 	{
 		ServiceContext->ConnectionStatusChangedHandle = ConnectivityInterface->OnConnectionStatusChanged().Add(this, &ThisClass::HandleNetworkConnectionStatusChanged, ServiceType);
@@ -2640,6 +2643,89 @@ void UCommonUserSubsystem::HandleAuthLoginStatusChanged(const UE::Online::FAuthL
 		(int)Context,
 		*ToLogString(EventParameters.AccountInfo->AccountId),
 		LexToString(EventParameters.LoginStatus));
+}
+
+// Active when bUseOnlineSubsystemV1=false; fires only on the non-EAS path (FAuthEOSGS arms a recovery timer when EpicAccountId is present).
+void UCommonUserSubsystem::HandleAuthPendingAuthExpiration(const UE::Online::FAuthPendingAuthExpiration& EventParameters, ECommonUserOnlineContext Context)
+{
+	const FPlatformUserId PlatformUserId = EventParameters.AccountInfo->PlatformUserId;
+	UE_LOG(LogCommonUser, Log, TEXT("Pending auth expiration - System:%d, UserId:%s. Refreshing via QueryExternalAuthToken + Login."),
+		(int)Context,
+		*ToLogString(EventParameters.AccountInfo->AccountId));
+
+	if (!HasSeparatePlatformContext())
+	{
+		UE_LOG(LogCommonUser, Warning, TEXT("HandleAuthPendingAuthExpiration: Service and Platform contexts are the same; no separate platform to source a refresh token from. Skipping."));
+		return;
+	}
+
+	FOnlineContextCache* ServiceContextCache = GetContextCache(Context);
+	if (ServiceContextCache && ServiceContextCache->bRefreshInFlight)
+	{
+		UE_LOG(LogCommonUser, Verbose, TEXT("HandleAuthPendingAuthExpiration: refresh already in flight for context %d, ignoring duplicate."), (int)Context);
+		return;
+	}
+
+	IAuthPtr PlatformAuth = GetOnlineAuth(ECommonUserOnlineContext::Platform);
+	if (!PlatformAuth)
+	{
+		UE_LOG(LogCommonUser, Warning, TEXT("HandleAuthPendingAuthExpiration: platform auth interface unavailable, cannot refresh."));
+		return;
+	}
+
+	TSharedPtr<FAccountInfo> PlatformAccountInfo = GetOnlineServiceAccountInfo(PlatformAuth, PlatformUserId);
+	if (!PlatformAccountInfo)
+	{
+		UE_LOG(LogCommonUser, Warning, TEXT("HandleAuthPendingAuthExpiration: no platform account info for user %d."), PlatformUserId.GetInternalId());
+		return;
+	}
+
+	if (ServiceContextCache)
+	{
+		ServiceContextCache->bRefreshInFlight = true;
+	}
+
+	FAuthQueryExternalAuthToken::Params QueryParams;
+	QueryParams.LocalAccountId = PlatformAccountInfo->AccountId;
+
+	PlatformAuth->QueryExternalAuthToken(MoveTemp(QueryParams))
+	.OnComplete(this, [this, PlatformUserId, Context](const TOnlineResult<FAuthQueryExternalAuthToken>& Result)
+	{
+		if (Result.IsError())
+		{
+			UE_LOG(LogCommonUser, Warning, TEXT("HandleAuthPendingAuthExpiration: QueryExternalAuthToken failed: %s"), *Result.GetErrorValue().GetLogString());
+			if (FOnlineContextCache* Cache = GetContextCache(Context)) { Cache->bRefreshInFlight = false; }
+			return;
+		}
+
+		UE_LOG(LogCommonUser, Log, TEXT("HandleAuthPendingAuthExpiration: QueryExternalAuthToken succeeded; refreshing Login on context %d."), (int)Context);
+
+		IAuthPtr ServiceAuth = GetOnlineAuth(Context);
+		if (!ServiceAuth)
+		{
+			UE_LOG(LogCommonUser, Warning, TEXT("HandleAuthPendingAuthExpiration: service auth interface unavailable on context %d, cannot complete refresh."), (int)Context);
+			if (FOnlineContextCache* Cache = GetContextCache(Context)) { Cache->bRefreshInFlight = false; }
+			return;
+		}
+
+		FAuthLogin::Params LoginParams;
+		LoginParams.PlatformUserId = PlatformUserId;
+		LoginParams.CredentialsType = LoginCredentialsType::ExternalAuth;
+		LoginParams.CredentialsToken.Emplace<FExternalAuthToken>(Result.GetOkValue().ExternalAuthToken);
+
+		ServiceAuth->Login(MoveTemp(LoginParams)).OnComplete(this, [this, Context](const TOnlineResult<FAuthLogin>& LoginResult)
+		{
+			if (LoginResult.IsError())
+			{
+				UE_LOG(LogCommonUser, Warning, TEXT("HandleAuthPendingAuthExpiration: refresh Login failed: %s"), *LoginResult.GetErrorValue().GetLogString());
+			}
+			else
+			{
+				UE_LOG(LogCommonUser, Log, TEXT("HandleAuthPendingAuthExpiration: refresh Login succeeded on context %d."), (int)Context);
+			}
+			if (FOnlineContextCache* Cache = GetContextCache(Context)) { Cache->bRefreshInFlight = false; }
+		});
+	});
 }
 
 void UCommonUserSubsystem::HandleNetworkConnectionStatusChanged(const UE::Online::FConnectionStatusChanged& EventParameters, ECommonUserOnlineContext Context)

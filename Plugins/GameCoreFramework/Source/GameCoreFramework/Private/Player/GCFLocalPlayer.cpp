@@ -2,10 +2,8 @@
 
 #include "Player/GCFLocalPlayer.h"
 
-#include "AudioMixerBlueprintLibrary.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
-#include "Player/GCFSettingsLocal.h"
 #include "Player/GCFSettingsShared.h"
 #include "CommonUserSubsystem.h"
 
@@ -15,15 +13,6 @@ class UObject;
 
 UGCFLocalPlayer::UGCFLocalPlayer()
 {}
-
-void UGCFLocalPlayer::PostInitProperties()
-{
-	Super::PostInitProperties();
-
-	if (UGCFSettingsLocal* LocalSettings = GetLocalSettings()) {
-		//LocalSettings->OnAudioOutputDeviceChanged.AddUObject(this, &UGCFLocalPlayer::OnAudioOutputDeviceChanged);
-	}
-}
 
 void UGCFLocalPlayer::SwitchController(class APlayerController* PC)
 {
@@ -87,17 +76,13 @@ FOnGCFTeamIndexChangedDelegate* UGCFLocalPlayer::GetOnTeamIndexChangedDelegate()
 	return &OnTeamChangedDelegate;
 }
 
-UGCFSettingsLocal* UGCFLocalPlayer::GetLocalSettings() const
-{
-	return UGCFSettingsLocal::Get();
-}
-
 UGCFSettingsShared* UGCFLocalPlayer::GetSharedSettings() const
 {
 	if (!SharedSettings) {
-		// On PC it's okay to use the sync load because it only checks the disk
+		// On PC it's okay to use the sync load because it only checks the disk; the same holds in a browser, where saves live in
+		// the page's local file system and no platform login gates them
 		// This could use a platform tag to check for proper save support instead
-		bool bCanLoadBeforeLogin = PLATFORM_DESKTOP;
+		bool bCanLoadBeforeLogin = PLATFORM_DESKTOP || PLATFORM_WASM;
 
 		if (bCanLoadBeforeLogin) {
 			SharedSettings = UGCFSettingsShared::LoadOrCreateSettings(this);
@@ -129,19 +114,6 @@ void UGCFLocalPlayer::OnSharedSettingsLoaded(UGCFSettingsShared* LoadedOrCreated
 		SharedSettings = LoadedOrCreatedSettings;
 
 		NetIdForSharedSettings = GetCachedUniqueNetId();
-	}
-}
-
-void UGCFLocalPlayer::OnAudioOutputDeviceChanged(const FString& InAudioOutputDeviceId)
-{
-	FOnCompletedDeviceSwap DevicesSwappedCallback;
-	DevicesSwappedCallback.BindUFunction(this, FName("OnCompletedAudioDeviceSwap"));
-	UAudioMixerBlueprintLibrary::SwapAudioOutputDevice(GetWorld(), InAudioOutputDeviceId, DevicesSwappedCallback);
-}
-
-void UGCFLocalPlayer::OnCompletedAudioDeviceSwap(const FSwapAudioOutputResult& SwapResult)
-{
-	if (SwapResult.Result == ESwapAudioOutputDeviceResultState::Failure) {
 	}
 }
 

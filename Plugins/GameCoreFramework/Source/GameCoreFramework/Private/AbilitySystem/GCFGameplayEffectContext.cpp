@@ -5,7 +5,7 @@
 #include "Engine/HitResult.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 
-//#include "Iris/ReplicationState/PropertyNetSerializerInfoRegistry.h"
+#include "Iris/ReplicationState/PropertyNetSerializerInfoRegistry.h"
 #include "Serialization/GameplayEffectContextNetSerializer.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFGameplayEffectContext)
@@ -33,12 +33,12 @@ bool FGCFGameplayEffectContext::NetSerialize(FArchive& Ar, class UPackageMap* Ma
 	return true;
 }
 
-//namespace UE::Net
-//{
-//// Forward to FGameplayEffectContextNetSerializer
-//// Note: If FGCFGameplayEffectContext::NetSerialize() is modified, a custom NetSerializer must be implemented as the current fallback will no longer be sufficient.
-//UE_NET_IMPLEMENT_FORWARDING_NETSERIALIZER_AND_REGISTRY_DELEGATES(GCFGameplayEffectContext, FGameplayEffectContextNetSerializer);
-//}
+namespace UE::Net
+{
+	// Forward to FGameplayEffectContextNetSerializer
+	// Note: If FGCFGameplayEffectContext::NetSerialize() is modified, a custom NetSerializer must be implemented as the current fallback will no longer be sufficient.
+	UE_NET_IMPLEMENT_FORWARDING_NETSERIALIZER_AND_REGISTRY_DELEGATES(GCFGameplayEffectContext, FGameplayEffectContextNetSerializer);
+}
 
 void FGCFGameplayEffectContext::SetAbilitySource(const IGCFAbilitySourceInterface* InObject, float InSourceLevel)
 {

@@ -84,7 +84,6 @@
 #include "Player/GCFPlayerController.h"
 #include "Player/GCFPlayerSpawningManagerComponent.h"
 #include "Player/GCFPlayerState.h"
-#include "Player/GCFSettingsLocal.h"
 #include "Player/GCFSettingsShared.h"
 #include "System/Asset/GCFAssetManager.h"
 #include "System/GCFDeveloperSettings.h"
@@ -199,7 +198,6 @@ UCLASS() class ULinkTest_GCFLocalPlayer : public UGCFLocalPlayer { GENERATED_BOD
 UCLASS() class ALinkTest_GCFPlayerController : public AGCFPlayerController { GENERATED_BODY() };
 UCLASS() class ULinkTest_GCFPlayerSpawningManagerComponent : public UGCFPlayerSpawningManagerComponent { GENERATED_BODY() };
 UCLASS() class ALinkTest_GCFPlayerState : public AGCFPlayerState { GENERATED_BODY() };
-UCLASS() class ULinkTest_GCFSettingsLocal : public UGCFSettingsLocal { GENERATED_BODY() };
 UCLASS() class ULinkTest_GCFSettingsShared : public UGCFSettingsShared { GENERATED_BODY() };
 
 
