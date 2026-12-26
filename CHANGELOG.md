@@ -33,6 +33,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 ### Added
 
 - `-GCFNonUnity` build option for the `GCF_SampleProject` target, which disables unity builds without recompiling everything each time.
+- Automation tests for the ability system of pawns, in the `GCF_Tests` module of the sample project. `Source/GCF_Tests/GCFTestPawns.h` describes how to run them.
 
 ### Removed
 
