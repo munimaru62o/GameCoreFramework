@@ -67,20 +67,31 @@ void UGCFHealthAttributeSet::PostAttributeChange(const FGameplayAttribute& Attri
 	Super::PostAttributeChange(Attribute, OldValue, NewValue);
 
 	if (Attribute == GetMaxHealthAttribute()) {
-		if (GetHealth() <= 0.0f) {
+		// Clients receive the adjusted health, and are told by OnRep_MaxHealth and OnRep_Health.
+		const AActor* OwningActor = GetOwningActor();
+		if (!OwningActor || !OwningActor->HasAuthority()) {
+			return;
+		}
+
+		const float OldHealth = GetHealth();
+		if (OldValue <= 0.0f && OldHealth <= 0.0f) {
+			// The maximum health was set for the first time. Do not check only the health, which is also 0 after the death.
 			SetHealth(NewValue);
 		}
-		else if (GetHealth() > NewValue) {
+		else if (OldHealth > NewValue) {
 			// Adjust health so that it does not exceed maxhealth.
 			UAbilitySystemComponent* ASC = GetOwningAbilitySystemComponent();
 			check(ASC);
 			ASC->ApplyModToAttribute(GetHealthAttribute(), EGameplayModOp::Override, NewValue);
 		}
 
-		// Clients are told by OnRep_MaxHealth.
-		const AActor* OwningActor = GetOwningActor();
-		if (NewValue != OldValue && OwningActor && OwningActor->HasAuthority()) {
+		if (NewValue != OldValue) {
 			OnMaxHealthChanged.Broadcast(nullptr, nullptr, nullptr, NewValue - OldValue, OldValue, NewValue);
+		}
+
+		const float CurrentHealth = GetHealth();
+		if (CurrentHealth != OldHealth) {
+			OnHealthChanged.Broadcast(nullptr, nullptr, nullptr, CurrentHealth - OldHealth, OldHealth, CurrentHealth);
 		}
 	}
 }
