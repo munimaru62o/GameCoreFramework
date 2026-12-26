@@ -49,6 +49,12 @@ void UGCFGameplayAbility_Possession::ActivateAbility(const FGameplayAbilitySpecH
 	TargetPawn->OnDestroyed.AddDynamic(this, &ThisClass::HandleTargetPawnDestroyed);
 	OriginalController->Possess(TargetPawn);
 
+	// EndAbility was already called if the target was destroyed during Possess (see HandleTargetPawnDestroyed).
+	// Do not run the Blueprint's ActivateAbility event on an ability that has ended.
+	if (!IsActive()) {
+		return;
+	}
+
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 }
 

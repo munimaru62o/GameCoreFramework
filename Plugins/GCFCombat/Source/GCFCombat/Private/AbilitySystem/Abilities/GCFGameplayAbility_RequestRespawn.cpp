@@ -64,6 +64,8 @@ void UGCFGameplayAbility_RequestRespawn::ActivateAbility(const FGameplayAbilityS
 		return;
 	}
 
+	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
+
 	UGameplayMessageSubsystem& MessageSubsystem = UGameplayMessageSubsystem::Get(World);
 	{
 		FGCFRespawnRequestMessage Message;
@@ -72,5 +74,4 @@ void UGCFGameplayAbility_RequestRespawn::ActivateAbility(const FGameplayAbilityS
 	}
 
 	EndAbility(Handle, ActorInfo, ActivationInfo, true, false);
-	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 }

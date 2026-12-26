@@ -134,7 +134,7 @@ void UGCFHealthComponent::InitializeWithAbilitySystem(UAbilitySystemComponent* I
 	ClearGameplayTags();
 
 	OnHealthChanged.Broadcast(this, HealthSet->GetHealth(), HealthSet->GetHealth(), nullptr);
-	OnMaxHealthChanged.Broadcast(this, HealthSet->GetHealth(), HealthSet->GetHealth(), nullptr);
+	OnMaxHealthChanged.Broadcast(this, HealthSet->GetMaxHealth(), HealthSet->GetMaxHealth(), nullptr);
 }
 
 void UGCFHealthComponent::UninitializeFromAbilitySystem()

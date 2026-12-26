@@ -76,6 +76,12 @@ void UGCFHealthAttributeSet::PostAttributeChange(const FGameplayAttribute& Attri
 			check(ASC);
 			ASC->ApplyModToAttribute(GetHealthAttribute(), EGameplayModOp::Override, NewValue);
 		}
+
+		// Clients are told by OnRep_MaxHealth.
+		const AActor* OwningActor = GetOwningActor();
+		if (NewValue != OldValue && OwningActor && OwningActor->HasAuthority()) {
+			OnMaxHealthChanged.Broadcast(nullptr, nullptr, nullptr, NewValue - OldValue, OldValue, NewValue);
+		}
 	}
 }
 

@@ -10,9 +10,13 @@
 #include "AbilitySystemComponent.h"
 #include "Actor/Character/GCFCharacterWithAbilities.h"
 #include "Actor/GCFHealthComponent.h"
+#include "Blueprint/UserWidget.h"
 #include "Common/GCFGameplayTags.h"
+#include "Components/ProgressBar.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "GameplayEffect.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFHealthAttributeSetsTest, "GCF.Health.AttributeSets", GCFGameTestFlags)
 bool FGCFHealthAttributeSetsTest::RunTest(const FString& Parameters)
@@ -55,6 +59,46 @@ bool FGCFDeathTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("The death state has started"), Health->GetDeathState() == EDeathState::DeathStarted);
 		TestTrue(TEXT("The pawn has the dying tag"), Pawns.GetASC(Pawns.Target)->HasMatchingGameplayTag(GCFGameplayTags::Status_Death_Dying));
 		TestFalse(TEXT("The pawn was told about its death and disabled its collision"), Pawns.Target->GetRootComponent()->IsCollisionEnabled());
+	});
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFHealthBarTest, "GCF.Health.HealthBar", GCFGameTestFlags)
+bool FGCFHealthBarTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFHealthComponent* Health = UGCFHealthComponent::FindGCFHealthComponent(Pawns.Target);
+		UClass* WidgetClass = LoadClass<UUserWidget>(nullptr, TEXT("/Game/UI/Health/WBP_HealthBar.WBP_HealthBar_C"));
+		if (!TestNotNull(TEXT("Health component"), Health) || !TestNotNull(TEXT("Widget class"), WidgetClass)) {
+			return;
+		}
+
+		// The widget can be created before the health component is ready. Its maximum health is still 0 then.
+		Health->UninitializeFromAbilitySystem();
+		UUserWidget* Widget = CreateWidget<UUserWidget>(Pawns.PlayerController, WidgetClass);
+		struct { UGCFHealthComponent* HealthComponent; } InitializeTargetParameters{ Health };
+		Widget->ProcessEvent(Widget->FindFunctionChecked(TEXT("InitializeTarget")), &InitializeTargetParameters);
+		Health->InitializeWithAbilitySystem(Pawns.GetASC(Pawns.Target));
+
+		const UProgressBar* Bar = Cast<UProgressBar>(Widget->GetWidgetFromName(TEXT("ProgressBar")));
+		if (!TestNotNull(TEXT("Progress bar"), Bar)) {
+			return;
+		}
+		TestTrue(TEXT("The bar is visible"), Widget->GetVisibility() != ESlateVisibility::Hidden);
+		TestEqual(TEXT("The bar is full"), Bar->GetPercent(), 1.0f);
+
+		FGameplayEffectSpec Damage = Pawns.MakeDamage(*Pawns.GetASC(Pawns.Attacker));
+		const float Lost = Pawns.ApplyToTarget(Damage);
+		TestEqual(TEXT("The bar shows the damage"), Bar->GetPercent(), 1.0f - Lost / FGCFTestPawns::MaxHealth, 0.001f);
+
+		UUserWidget* LateWidget = CreateWidget<UUserWidget>(Pawns.PlayerController, WidgetClass);
+		LateWidget->ProcessEvent(LateWidget->FindFunctionChecked(TEXT("InitializeTarget")), &InitializeTargetParameters);
+		const UProgressBar* LateBar = Cast<UProgressBar>(LateWidget->GetWidgetFromName(TEXT("ProgressBar")));
+		TestEqual(TEXT("A bar created later shows the current health"), LateBar->GetPercent(), Bar->GetPercent());
+
+		// The maximum health can change without a change of the health.
+		Pawns.GetASC(Pawns.Target)->SetNumericAttributeBase(UGCFHealthAttributeSet::GetMaxHealthAttribute(), FGCFTestPawns::MaxHealth * 2.0f);
+		TestEqual(TEXT("The bar shows the new maximum health"), Bar->GetPercent(), (1.0f - Lost / FGCFTestPawns::MaxHealth) * 0.5f, 0.001f);
 	});
 	return true;
 }

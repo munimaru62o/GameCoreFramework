@@ -24,6 +24,7 @@ public class GCF_Tests : ModuleRules
 			"GameplayTags",
 			"ModularGameplay",
 			"Mover",
+			"UMG",
 		});
 	}
 }
