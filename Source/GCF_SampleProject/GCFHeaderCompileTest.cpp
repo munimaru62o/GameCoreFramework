@@ -134,7 +134,6 @@
 
 // Player
 #include "Player/GCFControllerPossessionComponent.h"
-#include "Player/GCFLocalPlayer.h"
 #include "Player/GCFPlayerController.h"
 #include "Player/GCFPlayerSpawningManagerComponent.h"
 #include "Player/GCFPlayerState.h"

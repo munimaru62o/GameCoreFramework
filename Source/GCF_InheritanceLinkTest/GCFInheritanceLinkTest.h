@@ -80,7 +80,6 @@
 #include "Movement/Mover/GCFMoverComponent.h"
 #include "Movement/Mover/Producer/GCFHumanoidInputProducer.h"
 #include "Movement/Mover/Producer/GCFLocomotionInputProducer.h"
-#include "Player/GCFLocalPlayer.h"
 #include "Player/GCFPlayerController.h"
 #include "Player/GCFPlayerSpawningManagerComponent.h"
 #include "Player/GCFPlayerState.h"
@@ -193,7 +192,6 @@ UCLASS() class ULinkTest_GCFLocomotionInputProducer : public UGCFLocomotionInput
 
 
 // Player
-UCLASS() class ULinkTest_GCFLocalPlayer : public UGCFLocalPlayer { GENERATED_BODY() };
 UCLASS() class ALinkTest_GCFPlayerController : public AGCFPlayerController { GENERATED_BODY() };
 UCLASS() class ULinkTest_GCFPlayerSpawningManagerComponent : public UGCFPlayerSpawningManagerComponent { GENERATED_BODY() };
 UCLASS() class ALinkTest_GCFPlayerState : public AGCFPlayerState { GENERATED_BODY() };

@@ -5,7 +5,7 @@
 
 #include "GCFShared.h"
 #include "Player/GCFPlayerState.h"
-#include "Player/GCFLocalPlayer.h"
+#include "CommonLocalPlayer.h"
 #include "Actor/Pawn/GCFPawn.h"
 #include "Actor/Data/GCFPawnData.h"
 #include "Components/PrimitiveComponent.h"
@@ -76,7 +76,7 @@ void AGCFPlayerController::SetPawn(APawn* InPawn)
 {
 	Super::SetPawn(InPawn);
 
-	if (UGCFLocalPlayer* LocalPlayer = Cast<UGCFLocalPlayer>(Player)) {
+	if (UCommonLocalPlayer* LocalPlayer = Cast<UCommonLocalPlayer>(Player)) {
 		LocalPlayer->OnPlayerPawnSet.Broadcast(LocalPlayer, InPawn);
 	}
 }
@@ -118,7 +118,7 @@ void AGCFPlayerController::ReceivedPlayer()
 {
 	Super::ReceivedPlayer();
 
-	if (UGCFLocalPlayer* LocalPlayer = Cast<UGCFLocalPlayer>(Player)) {
+	if (UCommonLocalPlayer* LocalPlayer = Cast<UCommonLocalPlayer>(Player)) {
 		LocalPlayer->OnPlayerControllerSet.Broadcast(LocalPlayer, this);
 
 		if (PlayerState) {
@@ -255,7 +255,7 @@ void AGCFPlayerController::OnRep_PlayerState()
 	}
 
 	if (PlayerState) {
-		if (UGCFLocalPlayer* LocalPlayer = Cast<UGCFLocalPlayer>(Player)) {
+		if (UCommonLocalPlayer* LocalPlayer = Cast<UCommonLocalPlayer>(Player)) {
 			LocalPlayer->OnPlayerStateSet.Broadcast(LocalPlayer, PlayerState);
 		}
 	}
@@ -310,7 +310,7 @@ void AGCFPlayerController::OnPossess(APawn* APawn)
 	// Set the ViewTarget on the Server side.
 	UpdateViewTargetForLocalPlayer(APawn);
 
-	if (UGCFLocalPlayer* LocalPlayer = Cast<UGCFLocalPlayer>(Player)) {
+	if (UCommonLocalPlayer* LocalPlayer = Cast<UCommonLocalPlayer>(Player)) {
 		LocalPlayer->OnPlayerPawnSet.Broadcast(LocalPlayer, APawn);
 	}
 
@@ -339,7 +339,7 @@ void AGCFPlayerController::OnUnPossess()
 
 	Super::OnUnPossess();
 
-	if (UGCFLocalPlayer* LocalPlayer = Cast<UGCFLocalPlayer>(Player)) {
+	if (UCommonLocalPlayer* LocalPlayer = Cast<UCommonLocalPlayer>(Player)) {
 		LocalPlayer->OnPlayerPawnSet.Broadcast(LocalPlayer, nullptr);
 	}
 }

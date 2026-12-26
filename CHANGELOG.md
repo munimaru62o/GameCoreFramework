@@ -53,10 +53,13 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - `AI_POLICY.md`.
 - **Breaking:** Unused cheat code: `ServerCheat`, `ServerCheatAll` and the `AddCheats` override of `AGCFPlayerController`, `ECheatExecutionTime::OnCheatManagerCreated`, and the `Cheat.GodMode` and `Cheat.UnlimitedHealth` tags.
 - Unused DTLS code in `UGCFGameInstance`.
-- **Breaking:** `UGCFSettingsLocal` and `UGCFLocalPlayer::GetLocalSettings`, which always returned null, and the unused audio device code in `UGCFLocalPlayer`. GameCoreFramework no longer depends on the `AudioMixer` module.
+- **Breaking:** `UGCFLocalPlayer`. It only forwarded team changes of the player controller, which nothing used. Use `UCommonLocalPlayer` of the `CommonGame` plugin, or your own class derived from it.
+  - Set `LocalPlayerClassName=/Script/CommonGame.CommonLocalPlayer` in the `[/Script/Engine.Engine]` section of your `DefaultEngine.ini`. A Core Redirect is included in the plugin, so projects with the old name still start.
+  - To follow the team of the local player, use `IGCFTeamAgentInterface` of its player controller.
+- **Breaking:** `UGCFSettingsLocal`, which was never used, and the unused audio device code of the local player. GameCoreFramework no longer depends on the `AudioMixer` module.
 - **Breaking:** Unused controller disconnect code in `UGCFHUDLayout`. It never displayed a screen.
 - **Breaking:** `UGCFGameFeature_HotfixManager`, which did nothing.
-- **Breaking:** `UGCFSettingsShared`, its enums, and `GetSharedSettings` and `LoadSharedSettingsFromDisk` of `UGCFLocalPlayer`. There was no settings screen, and most of the settings had no effect. The overrides of `UGCFGameInstance::HandlerUserInitialized` and `AGCFPlayerController::SetPlayer` that served them are also removed.
+- **Breaking:** `UGCFSettingsShared`, its enums, and the code that loaded it. There was no settings screen, and most of the settings had no effect. The overrides of `UGCFGameInstance::HandlerUserInitialized` and `AGCFPlayerController::SetPlayer` that served them are also removed.
   - Settings depend on the project, so create your own class for them. `ULocalPlayerSaveGame` saves settings for each player, `UGameUserSettings` covers graphics, and `UEnhancedInputUserSettings` covers key bindings.
   - The console variables `gpad.DefaultLeftStickInnerDeadZone` and `gpad.DefaultRightStickInnerDeadZone` are removed. They had no effect.
 - **Breaking:** The bundled `GameSubtitles` plugin, which nothing used. If you need it, copy it from Lyra Starter Game.
@@ -95,6 +98,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - A dead pawn got full health back when its maximum health changed.
 - `UGCFGameplayAbility_RequestRespawn` ran the `ActivateAbility` event of a child Blueprint after the ability had ended. `UGCFGameplayAbility_Possession` did so if the possession ended the ability at once.
 - The health bar of the sample project divided by zero and stayed hidden if it was created before the health was ready, and did not show the current health if it was created later.
+- `AGCFPlayerController` told the UI about its pawn and player state only if the local player was a `UGCFLocalPlayer`. It now works with every `UCommonLocalPlayer`.
 
 ## [0.10.2] - 2026-12-26
 
