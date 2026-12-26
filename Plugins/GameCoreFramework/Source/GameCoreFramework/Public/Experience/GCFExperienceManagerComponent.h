@@ -3,7 +3,6 @@
 #pragma once
 
 #include "Components/GameStateComponent.h"
-#include "LoadingProcessInterface.h"
 
 #include "GCFExperienceManagerComponent.generated.h"
 
@@ -27,7 +26,7 @@ enum class EGCFExperienceLoadState
 };
 
 UCLASS(MinimalAPI)
-class UGCFExperienceManagerComponent final : public UGameStateComponent, public ILoadingProcessInterface
+class UGCFExperienceManagerComponent final : public UGameStateComponent
 {
 	GENERATED_BODY()
 
@@ -38,10 +37,6 @@ public:
 	//~UActorComponent interface
 	UE_API virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	//~End of UActorComponent interface
-
-	//~ILoadingProcessInterface interface
-	UE_API virtual bool ShouldShowLoadingScreen(FString& OutReason) const override;
-	//~End of ILoadingProcessInterface
 
 	// Tries to set the current experience, either a UI or gameplay one
 	UE_API void SetCurrentExperience(FPrimaryAssetId ExperienceId);

@@ -43,8 +43,6 @@ public class GameCoreFramework : ModuleRules
 				"AIModule",
 				"CommonUI",
 				"CommonGame",
-				"CommonLoadingScreen",
-				"GameSubtitles",
 				"UIExtension",
 				"GameplayMessageRuntime",
 				"PhysicsCore",

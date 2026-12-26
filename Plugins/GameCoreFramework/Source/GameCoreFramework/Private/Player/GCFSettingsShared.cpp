@@ -9,7 +9,6 @@
 #include "Misc/ConfigCacheIni.h"
 #include "Player/GCFLocalPlayer.h"
 #include "Rendering/SlateRenderer.h"
-#include "SubtitleDisplaySubsystem.h"
 #include "EnhancedInputSubsystems.h"
 #include "UserSettings/EnhancedInputUserSettings.h"
 
@@ -101,7 +100,6 @@ void UGCFSettingsShared::SaveSettings()
 
 void UGCFSettingsShared::ApplySettings()
 {
-	ApplySubtitleOptions();
 	ApplyBackgroundAudioSettings();
 	ApplyCultureSettings();
 
@@ -143,20 +141,6 @@ void UGCFSettingsShared::SetColorBlindMode(EColorBlindMode InMode)
 EColorBlindMode UGCFSettingsShared::GetColorBlindMode() const
 {
 	return ColorBlindMode;
-}
-
-void UGCFSettingsShared::ApplySubtitleOptions()
-{
-	if (USubtitleDisplaySubsystem* SubtitleSystem = USubtitleDisplaySubsystem::Get(OwningPlayer))
-	{
-		FSubtitleFormat SubtitleFormat;
-		SubtitleFormat.SubtitleTextSize = SubtitleTextSize;
-		SubtitleFormat.SubtitleTextColor = SubtitleTextColor;
-		SubtitleFormat.SubtitleTextBorder = SubtitleTextBorder;
-		SubtitleFormat.SubtitleBackgroundOpacity = SubtitleBackgroundOpacity;
-
-		SubtitleSystem->SetSubtitleDisplayOptions(SubtitleFormat);
-	}
 }
 
 //////////////////////////////////////////////////////////////////////

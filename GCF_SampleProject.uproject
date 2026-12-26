@@ -19,6 +19,10 @@
 			]
 		},
 		{
+			"Name": "GCFLoadingScreen",
+			"Enabled": true
+		},
+		{
 			"Name": "GCFVehicles",
 			"Enabled": true
 		},
