@@ -11,6 +11,22 @@ It aims to provide an architectural answer to questions like "Why does it break?
 
 ---
 
+## Where GCF Fits
+
+GCF assumes that a game is built from four layers, and provides the second one:
+
+1. **Engine**: Unreal Engine.
+2. **Core framework**: GCF. The parts that games of different genres share, such as input routing and the interfaces of pawns.
+3. **Features**: Concrete features that follow the rules of the second layer, such as firearms or magic. They can be Game Feature plugins.
+4. **Project and Experiences**: The combination of features that each map uses.
+
+### Differences from Lyra
+
+Lyra Starter Game is a good example of this design, but its core contains parts of a shooter, such as weapons, which have to be removed for a game of another genre.
+GCF uses its approach and parts of its code without those parts. [NOTICE.md](../../../NOTICE.md) describes which code comes from Lyra.
+
+---
+
 ## 🛑 Problems Solved and Objectives
 
 In game development involving multiplayer and complex player behaviors, the following problems frequently occur:
