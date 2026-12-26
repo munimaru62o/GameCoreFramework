@@ -19,6 +19,7 @@ public class GCF_InheritanceLinkTest : ModuleRules
 			"Engine",
 			"GameCoreFramework",
 			"GCFCombat",
+			"GCFInteraction",
 			"GCFMover",
 			"GCFVehicles",
 			"AIModule",

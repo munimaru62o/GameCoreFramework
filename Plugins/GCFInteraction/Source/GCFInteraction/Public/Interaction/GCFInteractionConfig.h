@@ -40,7 +40,7 @@ struct FGCFInteractionModeSetting
  * - TopDown Mode     -> Uses "Sphere Overlap around Character"
  */
 UCLASS(BlueprintType)
-class GAMECOREFRAMEWORK_API UGCFInteractionConfig : public UDataAsset
+class GCFINTERACTION_API UGCFInteractionConfig : public UDataAsset
 {
 	GENERATED_BODY()
 

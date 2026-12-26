@@ -7,7 +7,7 @@
 #include "GameplayTagContainer.h"
 #include "GCFInteractable.generated.h"
 
-#define UE_API GAMECOREFRAMEWORK_API
+#define UE_API GCFINTERACTION_API
 
 class APawn;
 
@@ -25,7 +25,7 @@ class UGCFInteractable : public UInterface
  * - Visual feedback (Focus/Hover)
  * - Metadata for Gameplay Abilities (Interaction Type/Duration)
  */
-class GAMECOREFRAMEWORK_API IGCFInteractable
+class GCFINTERACTION_API IGCFInteractable
 {
 	GENERATED_BODY()
 

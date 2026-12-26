@@ -12,7 +12,7 @@
  * Also validates that the target is roughly in front of the Pawn to prevent weird backward interactions.
  */
 UCLASS()
-class GAMECOREFRAMEWORK_API UGCFInteractionMode_Proximity : public UGCFInteractionMode
+class GCFINTERACTION_API UGCFInteractionMode_Proximity : public UGCFInteractionMode
 {
 	GENERATED_BODY()
 public:

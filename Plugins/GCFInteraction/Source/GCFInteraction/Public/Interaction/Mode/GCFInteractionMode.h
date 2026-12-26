@@ -30,7 +30,7 @@ struct FGCFInteractionSearchParams
  * Marked as EditInlineNew to allow property editing directly within DataAssets.
  */
 UCLASS(Abstract, Blueprintable, EditInlineNew, DefaultToInstanced)
-class GAMECOREFRAMEWORK_API UGCFInteractionMode : public UObject
+class GCFINTERACTION_API UGCFInteractionMode : public UObject
 {
 	GENERATED_BODY()
 

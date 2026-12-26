@@ -32,6 +32,7 @@ Copy the optional plugins that you need as well:
 | Plugin | Adds | Also needs |
 | :--- | :--- | :--- |
 | `GCFCombat` | Health, damage and healing, death, corpse cleanup and respawning | - |
+| `GCFInteraction` | Finding objects in front of the camera or under the cursor, and an ability that interacts with them | - |
 | `GCFMover` | Movement with the engine's `Mover` plugin: `AGCFAvatarPawn`, `AGCFHumanoid` and their components. Not needed for characters that use the `CharacterMovementComponent` | The engine's `Mover` plugin. It is experimental, and enables other plugins such as `NetworkPrediction` and `PoseSearch` |
 | `GCFVehicles` | Vehicles | The engine's `ChaosVehiclesPlugin` |
 | `GCFLoadingScreen` | A loading screen that stays until the Experience is loaded | `CommonLoadingScreen` and `CommonStartupLoadingScreen` |
@@ -198,7 +199,7 @@ DefaultUIPolicyClass=/Game/UI/BP_UIPolicy.BP_UIPolicy_C
 
 ### Interaction
 
-`UGCFInteractionComponent` finds its targets with the first custom trace channel. If you use it, add the channel to `DefaultEngine.ini`:
+`UGCFInteractionComponent` of the `GCFInteraction` plugin finds its targets with the first custom trace channel. If you use it, add the channel to `DefaultEngine.ini`:
 
 ```ini
 [/Script/Engine.CollisionProfile]

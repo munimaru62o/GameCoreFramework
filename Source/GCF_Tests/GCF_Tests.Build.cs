@@ -18,6 +18,7 @@ public class GCF_Tests : ModuleRules
 			"EnhancedInput",
 			"GameCoreFramework",
 			"GCFCombat",
+			"GCFInteraction",
 			"GCFMover",
 			"GameplayAbilities",
 			"GameplayMessageRuntime",

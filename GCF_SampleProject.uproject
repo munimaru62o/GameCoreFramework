@@ -32,6 +32,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GCFInteraction",
+			"Enabled": true
+		},
+		{
 			"Name": "GCFMover",
 			"Enabled": true
 		},
