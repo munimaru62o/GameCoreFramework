@@ -1,5 +1,7 @@
 # Add a Pawn
 
+English | [日本語](../../ja/guides/add_pawn.md)
+
 This page adds another pawn, and lets the player change to it.
 For the design, see [Movement and Camera](../architecture.md#movement-and-camera).
 

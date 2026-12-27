@@ -1,5 +1,7 @@
 # Getting Started
 
+English | [日本語](../ja/getting_started.md)
+
 This page adds GCF to your own project and creates a character that you can move.
 To only try GCF, [run the sample project](../../README.md#run-the-sample-project) instead.
 
@@ -46,7 +48,26 @@ Add `GameCoreFramework` and the optional plugins to your `.uproject`. The plugin
 ]
 ```
 
-If you use the classes from C++, also add the names of the plugins to the dependencies in your `Build.cs`.
+If you use the classes from C++, also add modules to the dependencies in your `Build.cs`. This list is enough to derive from the pawns, controllers, player state, game mode and abilities of GCF:
+
+```csharp
+PrivateDependencyModuleNames.AddRange(new string[]
+{
+	"GameCoreFramework",
+	"AIModule",
+	"EnhancedInput",
+	"GameplayAbilities",
+	"GameplayTags",
+	"GameplayTasks",
+	"ModularGameplay",
+	"ModularGameplayActors",
+});
+```
+
+- Add the names of the optional plugins that you use, such as `GCFCombat`.
+- To derive from `UGCFGameInstance` or `UGCFActivatableWidget`, also add `CommonGame`, `CommonUI`, `CommonUser` and `UMG`.
+
+If a module is missing, the editor build fails with `unresolved external symbol`, but the game build succeeds. Build the editor to check the list.
 
 Build the project and open the editor.
 
@@ -214,4 +235,5 @@ If your project already uses this channel, set another one in **Interact Trace C
 | :--- | :--- |
 | `Failed to load GameData asset` in the log, and the game stops at startup | The asset in `GCFGameDataPath` does not exist. The editor still starts, so you can create it there |
 | `EXPERIENCE: Cannot use ...` in the log, and no pawn is spawned | The Experience is a data asset instead of a Blueprint class, or it is not in a folder listed in `PrimaryAssetTypesToScan` |
+| The editor build fails with `unresolved external symbol` | A module is missing in your `Build.cs`. See [Copy the Plugins](#1-copy-the-plugins) |
 | The game stops with `Cast of LocalPlayer ... to CommonLocalPlayer failed` | `LocalPlayerClassName` is missing |

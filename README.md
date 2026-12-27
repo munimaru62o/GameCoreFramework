@@ -4,6 +4,8 @@
 ![Version](https://img.shields.io/badge/Version-0.10.2_Beta-blue.svg)
 ![License](https://img.shields.io/badge/License-MIT_%2B_UE_EULA-green.svg)
 
+English | [日本語](README_ja.md)
+
 GameCoreFramework is a C++ gameplay framework for Unreal Engine 5, provided as plugins.
 It handles the parts that many games share: possession, input, abilities, movement, cameras and the order in which they are initialized, in single-player and multiplayer games.
 Genre-specific features, such as weapons, are not included.
@@ -12,16 +14,16 @@ It is based on the design of Lyra Starter Game and on parts of its code, without
 
 ## Demo
 
-https://github.com/user-attachments/assets/4acb12b9-a0ea-425b-9c0f-9894a5bd1f55
+https://github.com/user-attachments/assets/76183742-7c5f-4241-a3cd-a558fdf1612a
 
 The player takes control of characters, a sphere and a car. Input, abilities, camera and movement change with each pawn.
-For the controls, and for a second video with network lag, see [Sample Project](Document/en/sample.md).
+For the controls, and for a second video with network lag, see [Sample Project](docs/en/sample.md).
 
 ## Features
 
 - **Possession**: Players can switch between pawns that use different movement systems. The input and abilities of the old pawn are removed, and those of the new pawn are added.
 - **Abilities**: The `PlayerState` and the pawn each have an ability system component. Input is sent to one of them based on its gameplay tag.
-- **Input**: Actions are bound when the pawn, its data and the controller are ready, whichever comes first.
+- **Input**: Actions are bound when the pawn, its data and the controller are all ready, in whatever order they become ready.
 - **Movement**: Controllers pass the input to pawns through an interface, so the same controller works with characters, vehicles and your own pawns.
 - **Experiences**: The default pawn, input, abilities and components of a map are defined in assets, as in Lyra.
 - **Optional plugins**: Combat (health, damage, death and respawn), the engine's Mover plugin, vehicles and loading screens are separate plugins.
@@ -40,19 +42,19 @@ You need Unreal Engine 5.9 or later, and Visual Studio with the C++ workloads fo
 3. Open the solution, build the **Development Editor** configuration, and start the editor.
 4. Play the map that opens, `L_GCF_Showcase`.
 
-To use GCF in your own project, see [Getting Started](Document/en/getting_started.md).
+To use GCF in your own project, see [Getting Started](docs/en/getting_started.md).
 
 ## Documentation
 
 | Document | Content |
 | :--- | :--- |
-| [Getting Started](Document/en/getting_started.md) | Add GCF to your own project |
-| [Sample Project](Document/en/sample.md) | Controls, maps, pawns and the debug display |
-| [Add an Ability](Document/en/guides/add_ability.md) | An ability that is activated with a key |
-| [Add a Pawn](Document/en/guides/add_pawn.md) | A pawn with its own input, camera and movement |
-| [Add Health to a Pawn](Document/en/guides/add_health.md) | Health, damage, death and respawning |
-| [Bind Input in a Component](Document/en/guides/bind_input.md) | Input that a C++ component handles |
-| [Architecture](Document/en/architecture.md) | The design, its reasons, and the projects it suits |
+| [Getting Started](docs/en/getting_started.md) | Add GCF to your own project |
+| [Sample Project](docs/en/sample.md) | Controls, maps, pawns and the debug display |
+| [Add an Ability](docs/en/guides/add_ability.md) | An ability that is activated with a key |
+| [Add a Pawn](docs/en/guides/add_pawn.md) | A pawn with its own input, camera and movement |
+| [Add Health to a Pawn](docs/en/guides/add_health.md) | Health, damage, death and respawning |
+| [Bind Input in a Component](docs/en/guides/bind_input.md) | Input that a C++ component handles |
+| [Architecture](docs/en/architecture.md) | The design, its reasons, and the projects it suits |
 | [Changelog](CHANGELOG.md) | Changes in each version, and how to get older versions |
 
 The background of the design is described in [an article on Zenn](https://zenn.dev/munimaru62o/articles/c6ed730c6e4c61?locale=en) (originally in Japanese).
@@ -61,7 +63,7 @@ The background of the design is described in [an article on Zenn](https://zenn.d
 
 GCF is in beta. While the version is below 1.0.0, minor releases may contain breaking changes.
 
-This is a personal project, published for learning and reference. Pull requests that add features or change the core design are generally not accepted.
+This is a personal project, published for learning and reference. Pull requests that add features or change the core design are generally not accepted. Bug reports are welcome as issues.
 You are free to use the code and ideas in your own projects under the [licenses](#license) below.
 
 ## License

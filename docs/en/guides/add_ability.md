@@ -1,5 +1,7 @@
 # Add an Ability
 
+English | [日本語](../../ja/guides/add_ability.md)
+
 This page adds an ability that is activated with a key. It continues from the project of [Getting Started](../getting_started.md), but the steps are the same in other projects.
 For the design, see [Abilities](../architecture.md#abilities).
 
