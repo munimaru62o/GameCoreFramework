@@ -42,7 +42,9 @@ void FGCFContextBinder::Activate()
 
 void FGCFContextBinder::Deactivate()
 {
+#if DO_CHECK
 	checkf(!bIsResolving, TEXT("FGCFContextBinder was destroyed or deactivated inside its own callback. This is not supported; defer the release instead."));
+#endif
 
 	ExtensionHandle.Reset();
 	bCompleted = false;

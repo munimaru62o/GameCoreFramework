@@ -50,6 +50,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 - `-GCFNonUnity` build option for the `GCF_SampleProject` target, which disables unity builds without recompiling everything each time.
 - Automation tests for the ability system, health and input bindings of pawns, for interaction, and for the Core Redirects and Experiences of the project, in the `GCF_Tests` module of the sample project. `Source/GCF_Tests/GCFTestPawns.h` describes how to run them.
+- **Exclude From Shipping** of `UGCFExperienceActionSet`, which ignores the action set in Shipping builds. The debug display of the sample project uses it.
 - `IGCFDeathHandler`, an interface for actors that react to their own death. `AGCFCharacter`, `AGCFPawn` and `AGCFWheeledVehiclePawn` implement it.
 
 ### Removed
@@ -107,6 +108,8 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - `AGCFPlayerController` told the UI about its pawn and player state only if the local player was a `UGCFLocalPlayer`. It now works with every `UCommonLocalPlayer`.
 - The game stopped without a clear reason if an Experience could not be used, for example because it was a data asset instead of a Blueprint class. The reason is now in the log, and the game keeps running without an Experience.
 - The editor did not start if the game data asset was missing, so the asset could not be created. It now starts and logs an error. Games and commandlets still stop.
+- Projects with GameCoreFramework could not be built in the Shipping configuration.
+- The packaged sample project did not contain `L_GCF_CombatDemo`.
 - The sample project crashed on maps without an Experience in their World Settings.
 - A player who respawned got the dead pawn back instead of a new one, unless a corpse manager removed it first.
 - The combat sample created a corpse manager for each player. It now has one in the GameState.
