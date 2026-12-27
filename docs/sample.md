@@ -1,6 +1,6 @@
 # Sample Project
 
-The sample project shows how the parts of GCF work together. To build and start it, see the [README](../../README.md#run-the-sample-project).
+The sample project shows how the parts of GCF work together. To build and start it, see the [README](../README.md#run-the-sample-project).
 
 ## Maps
 
