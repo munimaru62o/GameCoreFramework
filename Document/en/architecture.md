@@ -1,7 +1,5 @@
 # Architecture
 
-[日本語](../ja/Architecture/overview.md)
-
 This page describes the design of GCF and its reasons. For step-by-step instructions, see the guides:
 
 - [Add an ability](guides/add_ability.md)
