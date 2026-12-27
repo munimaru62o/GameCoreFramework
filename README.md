@@ -4,8 +4,6 @@
 ![Version](https://img.shields.io/badge/Version-0.10.2_Beta-blue.svg)
 ![License](https://img.shields.io/badge/License-MIT_%2B_UE_EULA-green.svg)
 
-[English](README.md) | [日本語](README_ja.md)
-
 GameCoreFramework is a C++ gameplay framework for Unreal Engine 5, provided as plugins.
 It handles the parts that many games share: possession, input, abilities, movement, cameras and the order in which they are initialized, in single-player and multiplayer games.
 Genre-specific features, such as weapons, are not included.
