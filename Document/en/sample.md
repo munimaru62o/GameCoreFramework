@@ -62,7 +62,7 @@ There is no menu to change the Experience while playing.
 
 ## Network Test
 
-https://github.com/user-attachments/assets/7a6cf746-329a-4140-8461-0b7f703d57c6
+https://github.com/user-attachments/assets/02d8277e-fecb-44cf-9352-5dcf10f7930d
 
-This video shows a client connected to a listen server, with a latency of 200 ms and a packet loss of 10%.
+This video shows a client connected to a listen server, with a round-trip latency of 200 ms and a packet loss of 10% in each direction.
 The client switches between pawns, and the input and abilities change with them.

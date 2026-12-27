@@ -12,7 +12,7 @@ It is based on the design of Lyra Starter Game and on parts of its code, without
 
 ## Demo
 
-https://github.com/user-attachments/assets/4acb12b9-a0ea-425b-9c0f-9894a5bd1f55
+https://github.com/user-attachments/assets/76183742-7c5f-4241-a3cd-a558fdf1612a
 
 The player takes control of characters, a sphere and a car. Input, abilities, camera and movement change with each pawn.
 For the controls, and for a second video with network lag, see [Sample Project](Document/en/sample.md).
