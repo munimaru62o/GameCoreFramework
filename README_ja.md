@@ -1,7 +1,7 @@
 # GameCoreFramework (GCF)
 
 ![Unreal Engine](https://img.shields.io/badge/Unreal_Engine-5.9+-white.svg?logo=unrealengine&logoColor=white&color=0E1128)
-![Version](https://img.shields.io/badge/Version-0.10.2_Beta-blue.svg)
+![Version](https://img.shields.io/badge/Version-0.11.0_Beta-blue.svg)
 ![License](https://img.shields.io/badge/License-MIT_%2B_UE_EULA-green.svg)
 
 [English](README.md) | 日本語
@@ -42,7 +42,8 @@ Unreal Engine 5.9 以降、および Unreal Engine 向けの C++ ワークロー
 3. ソリューションを開き、**Development Editor** 構成でビルドしてエディタを起動します。
 4. 開いたマップ `L_GCF_Showcase` をプレイします。
 
-ご自身のプロジェクトで GCF を使用する方法については、[Getting Started](docs/ja/getting_started.md) を参照してください。
+ご自身のプロジェクトで GCF を使用する方法については、[Getting Started](docs/ja/getting_started.md) を参照してください。[最新のリリース](https://github.com/munimaru62o/GameCoreFramework/releases/latest)では、プラグインだけをまとめた zip を配布しています。
+`main` ブランチには、まだリリースされていない変更が含まれる場合があります。
 
 ## ドキュメント
 

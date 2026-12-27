@@ -1,7 +1,7 @@
 # GameCoreFramework (GCF)
 
 ![Unreal Engine](https://img.shields.io/badge/Unreal_Engine-5.9+-white.svg?logo=unrealengine&logoColor=white&color=0E1128)
-![Version](https://img.shields.io/badge/Version-0.10.2_Beta-blue.svg)
+![Version](https://img.shields.io/badge/Version-0.11.0_Beta-blue.svg)
 ![License](https://img.shields.io/badge/License-MIT_%2B_UE_EULA-green.svg)
 
 English | [日本語](README_ja.md)
@@ -42,7 +42,8 @@ You need Unreal Engine 5.9 or later, and Visual Studio with the C++ workloads fo
 3. Open the solution, build the **Development Editor** configuration, and start the editor.
 4. Play the map that opens, `L_GCF_Showcase`.
 
-To use GCF in your own project, see [Getting Started](docs/en/getting_started.md).
+To use GCF in your own project, see [Getting Started](docs/en/getting_started.md). The [latest release](https://github.com/munimaru62o/GameCoreFramework/releases/latest) has a zip with only the plugins.
+The `main` branch can contain changes that are not released yet.
 
 ## Documentation
 

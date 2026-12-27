@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "0.10.2",
+	"VersionName": "0.11.0",
 	"FriendlyName": "GCF Combat",
 	"Description": "Health, damage, healing, death and corpse management for GameCoreFramework.",
 	"Category": "Other",
