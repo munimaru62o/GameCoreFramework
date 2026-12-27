@@ -24,6 +24,18 @@
 			]
 		},
 		{
+			"Name": "GameplayAbilities",
+			"Enabled": true
+		},
+		{
+			"Name": "ModularGameplay",
+			"Enabled": true
+		},
+		{
+			"Name": "Mover",
+			"Enabled": true
+		},
+		{
 			"Name": "GCFLoadingScreen",
 			"Enabled": true
 		},
