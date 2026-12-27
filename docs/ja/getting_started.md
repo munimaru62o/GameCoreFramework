@@ -20,7 +20,7 @@ GCF を試すだけであれば、代わりに[サンプルプロジェクトを
 
 ## 1. プラグインのコピー
 
-本リポジトリの `Plugins` フォルダから、以下のフォルダをプロジェクトの `Plugins` フォルダにコピーします。
+[最新のリリース](https://github.com/munimaru62o/GameCoreFramework/releases/latest)から `GameCoreFramework-<version>.zip` をダウンロードし、その中の `Plugins` フォルダから、以下のフォルダをプロジェクトの `Plugins` フォルダにコピーします。
 
 - `GameCoreFramework`
 - `CommonGame`

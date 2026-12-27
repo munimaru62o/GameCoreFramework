@@ -8,6 +8,11 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
+This is the first release in this repository. The optional features are now separate plugins, and many problems with multiplayer and with switching pawns are fixed.
+To update a project from 0.10.2, start with the entries marked **Breaking**.
+
 ### Changed
 
 - **Breaking:** Unreal Engine 5.9 or later is now required.
@@ -48,6 +53,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 ### Added
 
+- Each release has a zip with only the plugins, which is much smaller than the repository.
 - `-GCFNonUnity` build option for the `GCF_SampleProject` target, which disables unity builds without recompiling everything each time.
 - Automation tests for the ability system, health and input bindings of pawns, for interaction, and for the Core Redirects and Experiences of the project, in the `GCF_Tests` module of the sample project. `Source/GCF_Tests/GCFTestPawns.h` describes how to run them.
 - **Exclude From Shipping** of `UGCFExperienceActionSet`, which ignores the action set in Shipping builds. The debug display of the sample project uses it.
@@ -201,7 +207,8 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 - Initial release for Unreal Engine 5.7.
 
-[Unreleased]: https://github.com/munimaru62o/GameCoreFramework/commits/main
+[Unreleased]: https://github.com/munimaru62o/GameCoreFramework/compare/v0.11.0...main
+[0.11.0]: https://github.com/munimaru62o/GameCoreFramework/releases/tag/v0.11.0
 [0.10.2]: https://github.com/munimaru62o/UnrealEngine/tree/v0.10.2
 [0.10.1]: https://github.com/munimaru62o/UnrealEngine/tree/v0.10.1
 [0.10.0]: https://github.com/munimaru62o/UnrealEngine/tree/v0.10.0

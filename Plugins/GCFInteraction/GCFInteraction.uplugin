@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "0.10.2",
+	"VersionName": "0.11.0",
 	"FriendlyName": "GCF Interaction",
 	"Description": "Interaction for GameCoreFramework: finding targets, focus, and an ability that interacts with them.",
 	"Category": "Other",

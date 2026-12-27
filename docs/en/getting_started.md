@@ -20,7 +20,7 @@ To only try GCF, [run the sample project](../../README.md#run-the-sample-project
 
 ## 1. Copy the Plugins
 
-Copy these folders from `Plugins` of this repository to `Plugins` of your project:
+Download `GameCoreFramework-<version>.zip` from the [latest release](https://github.com/munimaru62o/GameCoreFramework/releases/latest), and copy these folders from its `Plugins` folder to `Plugins` of your project:
 
 - `GameCoreFramework`
 - `CommonGame`
