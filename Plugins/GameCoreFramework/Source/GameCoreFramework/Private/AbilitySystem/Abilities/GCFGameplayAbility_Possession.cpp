@@ -73,20 +73,27 @@ void UGCFGameplayAbility_Possession::HandleTargetPawnDestroyed(AActor* Destroyed
 void UGCFGameplayAbility_Possession::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
 	if (HasAuthority(&ActivationInfo) && SwapState.bIsValid) {
-		if (APawn* Target = SwapState.TargetPawn.Get()) {
+		APawn* Target = SwapState.TargetPawn.Get();
+		if (Target) {
 			Target->OnDestroyed.RemoveAll(this);
 		}
 
+		// The possession may have changed since the takeover. Restore each side only if nobody else would lose a pawn.
 		if (AController* OriginalController = SwapState.InstigatorController.Get()) {
-			if (APawn* OriginalPawn = SwapState.InstigatorOriginalPawn.Get()) {
-				OriginalController->Possess(OriginalPawn);
-			} else {
-				OriginalController->UnPossess();
+			// The controller has no pawn if the target was destroyed. Another pawn means that the player has moved on.
+			const APawn* CurrentPawn = OriginalController->GetPawn();
+			if (!CurrentPawn || CurrentPawn == Target) {
+				APawn* OriginalPawn = SwapState.InstigatorOriginalPawn.Get();
+				if (OriginalPawn && !OriginalPawn->GetController()) {
+					OriginalController->Possess(OriginalPawn);
+				} else {
+					OriginalController->UnPossess();
+				}
 			}
 		}
 
 		if (AController* OriginalController = SwapState.TargetOriginalController.Get()) {
-			if (APawn* Target = SwapState.TargetPawn.Get()) {
+			if (Target && !Target->IsActorBeingDestroyed() && !Target->GetController()) {
 				OriginalController->Possess(Target);
 			}
 		}

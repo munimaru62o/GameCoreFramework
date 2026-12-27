@@ -79,6 +79,7 @@ void UGCFPlayerSpawningManagerComponent::ExecuteRespawn(TWeakObjectPtr<APlayerCo
 
 	if (APlayerController* PC = WeakPC.Get()) {
 		if (AGameModeBase* GameMode = GetWorld()->GetAuthGameMode()) {
+			const APawn* OldPawn = PC->GetPawn();
 			UGameplayMessageSubsystem& MessageSubsystem = UGameplayMessageSubsystem::Get(this);
 			{
 				FGCFPlayerRespawningMessage Message;
@@ -86,9 +87,13 @@ void UGCFPlayerSpawningManagerComponent::ExecuteRespawn(TWeakObjectPtr<APlayerCo
 				MessageSubsystem.BroadcastMessage(GCFGameplayTags::Message_PlayerRespawning, Message);
 			}
 
-			// A listener may have destroyed the old pawn (see UGCFCorpseManagerComponent). If not, leave it:
-			// RestartPlayer does not spawn a pawn while the player still has one.
-			if (PC->GetPawn()) {
+			// A listener may have destroyed the old pawn (see UGCFCorpseManagerComponent).
+			if (const APawn* CurrentPawn = PC->GetPawn()) {
+				if (CurrentPawn != OldPawn) {
+					// That ended a takeover, and the player is back in the original pawn (see UGCFGameplayAbility_Possession).
+					return;
+				}
+				// Leave the old pawn: RestartPlayer does not spawn a pawn while the player still has one.
 				PC->UnPossess();
 			}
 			GameMode->RestartPlayer(PC);
