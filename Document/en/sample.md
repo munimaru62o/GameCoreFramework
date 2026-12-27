@@ -42,6 +42,8 @@ The target is the pawn at the center of the screen, or at the mouse cursor when 
 - **State**: the initialization states of the components, and the current possession
 - **Log**: possession changes, and the tags sent to abilities
 
+It comes from the action set `DA_ActionSet_DebugHUD`, which is not used in Shipping builds, because **Exclude From Shipping** is turned on.
+
 ## Content
 
 ```text

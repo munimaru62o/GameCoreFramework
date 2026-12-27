@@ -145,7 +145,7 @@ void UGCFExperienceManagerComponent::StartExperienceLoad()
 	BundleAssetList.Add(CurrentExperience->GetPrimaryAssetId());
 	for (const TObjectPtr<UGCFExperienceActionSet>& ActionSet : CurrentExperience->ActionSets)
 	{
-		if (ActionSet != nullptr)
+		if (ActionSet != nullptr && ActionSet->IsUsedInThisBuild())
 		{
 			BundleAssetList.Add(ActionSet->GetPrimaryAssetId());
 		}
@@ -257,7 +257,7 @@ void UGCFExperienceManagerComponent::OnExperienceLoadComplete()
 	CollectGameFeaturePluginURLs(CurrentExperience, CurrentExperience->GameFeaturesToEnable);
 	for (const TObjectPtr<UGCFExperienceActionSet>& ActionSet : CurrentExperience->ActionSets)
 	{
-		if (ActionSet != nullptr)
+		if (ActionSet != nullptr && ActionSet->IsUsedInThisBuild())
 		{
 			CollectGameFeaturePluginURLs(ActionSet, ActionSet->GameFeaturesToEnable);
 		}
@@ -341,7 +341,7 @@ void UGCFExperienceManagerComponent::OnExperienceFullLoadCompleted()
 	ActivateListOfActions(CurrentExperience->Actions);
 	for (const TObjectPtr<UGCFExperienceActionSet>& ActionSet : CurrentExperience->ActionSets)
 	{
-		if (ActionSet != nullptr)
+		if (ActionSet != nullptr && ActionSet->IsUsedInThisBuild())
 		{
 			ActivateListOfActions(ActionSet->Actions);
 		}
@@ -424,7 +424,7 @@ void UGCFExperienceManagerComponent::EndPlay(const EEndPlayReason::Type EndPlayR
 		DeactivateListOfActions(CurrentExperience->Actions);
 		for (const TObjectPtr<UGCFExperienceActionSet>& ActionSet : CurrentExperience->ActionSets)
 		{
-			if (ActionSet != nullptr)
+			if (ActionSet != nullptr && ActionSet->IsUsedInThisBuild())
 			{
 				DeactivateListOfActions(ActionSet->Actions);
 			}

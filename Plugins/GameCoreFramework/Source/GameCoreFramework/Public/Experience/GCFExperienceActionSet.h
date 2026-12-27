@@ -30,7 +30,21 @@ public:
 #endif
 	//~End of UPrimaryDataAsset interface
 
+	/** Returns false if this build has to ignore the set. */
+	bool IsUsedInThisBuild() const
+	{
+#if UE_BUILD_SHIPPING
+		return !bExcludeFromShipping;
+#else
+		return true;
+#endif
+	}
+
 public:
+	/** Ignores the whole set in Shipping builds. Use it for sets that only contain debug features. */
+	UPROPERTY(EditAnywhere, Category="Build")
+	bool bExcludeFromShipping = false;
+
 	// List of actions to perform as this experience is loaded/activated/deactivated/unloaded
 	UPROPERTY(EditAnywhere, Instanced, Category="Actions to Perform")
 	TArray<TObjectPtr<UGameFeatureAction>> Actions;

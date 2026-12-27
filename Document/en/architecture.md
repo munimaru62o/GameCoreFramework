@@ -89,7 +89,7 @@ Most of the setup is in assets, not in C++:
 | Asset | Content |
 | :--- | :--- |
 | `UGCFExperienceDefinition` | What a map uses: the default pawn, and actions that add components, abilities, input and widgets |
-| `UGCFExperienceActionSet` | Actions that several Experiences share |
+| `UGCFExperienceActionSet` | Actions that several Experiences share, or debug features that Shipping builds leave out |
 | `UGCFPawnData` | The class, abilities, input, camera, movement and AI of a pawn |
 | `UGCFAbilitySet` | Abilities, effects and attribute sets that are granted together |
 | `UGCFInputConfig` | Which gameplay tag each Input Action has |
