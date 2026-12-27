@@ -42,9 +42,7 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Move, "InputTag.Move", "Move input.");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_MoveUp, "InputTag.MoveUp", "MoveUp input.");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Look_Mouse, "InputTag.Look.Mouse", "Look (mouse) input.");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Look_Stick, "InputTag.Look.Stick", "Look (stick) input.");
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_AutoRun, "InputTag.AutoRun", "Auto-run input.");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Camera_Zoom, "InputTag.Camera.Zoom", "Camera Zoom input.");
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Interact, "InputTag.Interact", "Interact input.");
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Crouch, "InputTag.Crouch", "Crouch input.");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Jump, "InputTag.Jump", "Jump input.");
@@ -55,13 +53,7 @@ UE_DEFINE_GAMEPLAY_TAG_COMMENT(InputTag_Ability_Pawn, "InputTag.Ability.Pawn", "
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(Camera_Mode_TopDown, "Camera.Mode.TopDown", "Camera Mode TopDown");
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(Camera_Mode_ThirdPerson, "Camera.Mode.ThirdPerson", "Camera Mode ThirdPerson");
 
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(GameplayEvent_Reset, "GameplayEvent.Reset", "Event that fires once a player reset is executed.");
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(GameplayEvent_RequestReset, "GameplayEvent.RequestReset", "Event to request a player's pawn to be instantly replaced with a new one at a valid spawn location.");
-
-
-
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_Crouching, "Status.Crouching", "Target is crouching.");
-UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_AutoRunning, "Status.AutoRunning", "Target is auto-running.");
 
 UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_JumpBlocked, "State.JumpBlocked", "Jump is blocking.");
 

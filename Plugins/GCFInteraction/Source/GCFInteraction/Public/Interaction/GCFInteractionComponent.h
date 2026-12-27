@@ -68,7 +68,7 @@ protected:
 
 	/** Whether to draw debug lines for traces. */
 	UPROPERTY(EditAnywhere, Category = "GCF|Interaction|Debug")
-	bool bShowDebugTrace = true;
+	bool bShowDebugTrace = false;
 
 private:
 	/** Current active camera mode tag. */
