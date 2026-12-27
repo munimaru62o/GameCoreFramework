@@ -35,6 +35,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
   - Enable the plugin in your project, and add `GCFInteraction` to your `Build.cs` if you use the classes from C++. Core Redirects are included in the plugin, so assets that use the classes do not load correctly without it.
   - `Common/GCFChannles.h`, which defines `GCF_TRACE_CHANNEL_INTERACTION`, is now `Common/GCFInteractionChannels.h` in the plugin, and `GCFShared.h` no longer includes it.
   - `UGCFPossessableComponent` and `UGCFGameplayAbility_Possession` stay in GameCoreFramework.
+- `UGCFInteractionComponent` no longer draws its traces by default. Turn on **Show Debug Trace** of the component to see them.
 - **Breaking:** Mover support moved to a new plugin, `GCFMover`, so GameCoreFramework no longer requires the engine's `Mover` plugin: the Mover components, movement modes, inputs and input producers, `AGCFAvatarPawn`, `AGCFHumanoid` and their versions with abilities, and `UGCFAvatarAnimInstance`.
   - Enable the plugin in your project, and add `GCFMover` to your `Build.cs` if you use the classes from C++. Core Redirects are included in the plugin, so assets that use the classes do not load correctly without it.
   - If your own code uses Mover directly, also add `Mover` to your `Build.cs`, because `GameCoreFramework` no longer adds it.
@@ -60,6 +61,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
   - Set `LocalPlayerClassName=/Script/CommonGame.CommonLocalPlayer` in the `[/Script/Engine.Engine]` section of your `DefaultEngine.ini`. A Core Redirect is included in the plugin, so projects with the old name still start.
   - To follow the team of the local player, use `IGCFTeamAgentInterface` of its player controller.
 - **Breaking:** `UGCFSettingsLocal`, which was never used, and the unused audio device code of the local player. GameCoreFramework no longer depends on the `AudioMixer` module.
+- **Breaking:** The unused tags `InputTag.AutoRun`, `Status.AutoRunning`, `GameplayEvent.Reset`, `GameplayEvent.RequestReset` and `InputTag.Interact`. Input for the interact ability uses a tag that starts with `InputTag.Ability.Player`, such as `InputTag.Ability.Player.Interact`.
 - **Breaking:** Unused controller disconnect code in `UGCFHUDLayout`. It never displayed a screen.
 - **Breaking:** `UGCFGameFeature_HotfixManager`, which did nothing.
 - **Breaking:** `UGCFSettingsShared`, its enums, and the code that loaded it. There was no settings screen, and most of the settings had no effect. The overrides of `UGCFGameInstance::HandlerUserInitialized` and `AGCFPlayerController::SetPlayer` that served them are also removed.
