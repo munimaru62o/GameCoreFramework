@@ -1,6 +1,8 @@
 # Sample Project
 
-The sample project shows how the parts of GCF work together. To build and start it, see the [README](../README.md#run-the-sample-project).
+English | [日本語](../ja/sample.md)
+
+The sample project shows how the parts of GCF work together. To build and start it, see the [README](../../README.md#run-the-sample-project).
 
 ## Maps
 

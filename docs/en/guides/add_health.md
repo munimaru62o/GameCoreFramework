@@ -1,5 +1,7 @@
 # Add Health to a Pawn
 
+English | [日本語](../../ja/guides/add_health.md)
+
 This page adds health, damage and death to a pawn. It needs the `GCFCombat` plugin, and a pawn with an ability system, such as `GCFCharacterWithAbilities`.
 
 - [1. Add the Component](#1-add-the-component)

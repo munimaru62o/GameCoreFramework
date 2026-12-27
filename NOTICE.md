@@ -44,7 +44,7 @@ The header at the top of each source file (`.h`, `.cpp`, `.cs`) determines its l
 
 ## 3. Documentation and Configuration
 
-The documentation (`README.md`, `docs/`) and the project configuration are original work under the MIT License, except for any excerpts of Epic material they contain.
+The documentation (`README*.md`, `docs/`) and the project configuration are original work under the MIT License, except for any excerpts of Epic material they contain.
 
 ## 4. Attribution
 

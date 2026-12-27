@@ -1,7 +1,9 @@
 # Getting Started
 
+English | [日本語](../ja/getting_started.md)
+
 This page adds GCF to your own project and creates a character that you can move.
-To only try GCF, [run the sample project](../README.md#run-the-sample-project) instead.
+To only try GCF, [run the sample project](../../README.md#run-the-sample-project) instead.
 
 - [Requirements](#requirements)
 - [1. Copy the Plugins](#1-copy-the-plugins)

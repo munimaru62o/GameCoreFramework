@@ -1,5 +1,7 @@
 # Architecture
 
+English | [日本語](../ja/architecture.md)
+
 This page describes the design of GCF and its reasons. For step-by-step instructions, see the guides:
 
 - [Add an ability](guides/add_ability.md)
@@ -52,7 +54,7 @@ It is probably too much for:
 ### Differences from Lyra
 
 Lyra Starter Game is a good example of this design, but its core contains parts of a shooter, such as weapons, which have to be removed for a game of another genre.
-GCF uses its approach and parts of its code without those parts. [NOTICE.md](../NOTICE.md) describes which code comes from Lyra.
+GCF uses its approach and parts of its code without those parts. [NOTICE.md](../../NOTICE.md) describes which code comes from Lyra.
 
 ## Player and Pawn
 

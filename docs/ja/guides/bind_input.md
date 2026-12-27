@@ -1,19 +1,21 @@
 # Bind Input in a Component
 
-This page binds a key in a C++ component of a pawn. The example turns on a light.
-For the design, see [Input](../architecture.md#input).
+[English](../../en/guides/bind_input.md) | 日本語
 
-To activate an ability with a key, no code is needed. See [Add an Ability](add_ability.md).
+このページでは、ポーンの C++ コンポーネントでキー入力をバインドする方法を説明します。例としてライトのオン／オフを切り替えます。
+設計の背景については、[入力](../architecture.md#入力)を参照してください。
 
-- [1. Write the Component](#1-write-the-component)
-- [2. Assign a Key](#2-assign-a-key)
-- [Components of the Controller](#components-of-the-controller)
+キー入力でアビリティを発動するだけであればコードは不要です。[アビリティを追加する](add_ability.md)を参照してください。
 
-## 1. Write the Component
+- [1. コンポーネントの作成](#1-コンポーネントの作成)
+- [2. キーの割り当て](#2-キーの割り当て)
+- [コントローラー上のコンポーネント](#コントローラー上のコンポーネント)
 
-The component waits until the pawn is possessed and ready, and then sends a binding request. A request is ignored if there is no controller.
+## 1. コンポーネントの作成
 
-The example needs these modules in your `Build.cs`: `GameCoreFramework`, `EnhancedInput`, `GameplayTags` and `ModularGameplay`.
+コンポーネントはポーンが憑依され、準備が整うまで待機してからバインド要求を送信します。コントローラーが存在しない場合、要求は無視されます。
+
+この例では、プロジェクトの `Build.cs` に `GameCoreFramework`、`EnhancedInput`、`GameplayTags`、`ModularGameplay` の各モジュールが必要です。
 
 ```cpp
 // MyLightComponent.h
@@ -67,7 +69,7 @@ void UMyLightComponent::BeginPlay()
 
 	if (UGameFrameworkComponentManager* Manager = UGameFrameworkComponentManager::GetForActor(GetOwner()))
 	{
-		// Calls the function with the current state, and again on every change.
+		// 現在のステートで即座に呼ばれ、以降ステートが変化するたびに呼ばれます。
 		ReadyStateBinder = FGCFPawnReadyStateBinder::CreateBinder(Manager, GetPawn<APawn>(),
 			FGCFOnPawnReadyStateChangedNative::FDelegate::CreateUObject(this, &ThisClass::HandlePawnReadyStateChanged));
 	}
@@ -102,18 +104,18 @@ TArray<FGCFBindingReceipt> UMyLightComponent::BindInput(UGCFInputComponent* Inpu
 
 void UMyLightComponent::ToggleLight()
 {
-	// Turn the light on or off.
+	// ライトのオン／オフを切り替えます。
 }
 ```
 
-The bindings are removed automatically when the player leaves the pawn.
+プレイヤーがポーンから離れると、バインドは自動的に解除されます。
 
-## 2. Assign a Key
+## 2. キーの割り当て
 
-1. Add the component to the pawn.
-2. Create an Input Action of the type **Digital (bool)**, and add it with a key to a mapping context of the pawn data.
-3. Add an entry with the action and the tag `InputTag.Light` to **Native Input Actions** of the pawn's input config. Without it, nothing is bound.
+1. ポーンにこのコンポーネントを追加します。
+2. 値型が **Digital (bool)** の Input Action を作成し、キーとあわせて Pawn Data の Mapping Context に追加します。
+3. ポーンの Input Config にある **Native Input Actions** に、作成したアクションと `InputTag.Light` タグのエントリを追加します。これがないとバインドされません。
 
-## Components of the Controller
+## コントローラー上のコンポーネント
 
-A component of the PlayerController does not have to wait. It can send the request in `BeginPlay`, like `UGCFLocomotionDirectionComponent`. It receives the input configs of the player, which the **Add Input Binds** action of the Experience adds.
+PlayerController 上のコンポーネントは待機する必要はありません。`UGCFLocomotionDirectionComponent` のように `BeginPlay` 内で要求を送信できます。受け取る Input Config は、Experience の **Add Input Binds** アクションによって追加されたプレイヤー側のものになります。
