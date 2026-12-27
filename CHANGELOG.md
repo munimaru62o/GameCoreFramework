@@ -108,6 +108,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - The sample project crashed on maps without an Experience in their World Settings.
 - A player who respawned got the dead pawn back instead of a new one, unless a corpse manager removed it first.
 - The combat sample created a corpse manager for each player. It now has one in the GameState.
+- `UGCFGameplayAbility_Possession` pulled the player back to the original pawn when it ended, even if the player had moved on to another pawn. It also took pawns away from other controllers that had possessed them in the meantime.
 
 ## [0.10.2] - 2026-12-26
 
