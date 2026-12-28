@@ -25,6 +25,7 @@
 #include "System/Binder/GCFPawnReadyStateBinder.h"
 #include "System/Binder/GCFPossessedPawnReadyStateBinder.h"
 #include "System/Lifecycle/GCFGameFeatureFunctionLibrary.h"
+#include "System/Lifecycle/GCFStateFunctionLibrary.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFPossessionHandoverTest, "GCF.Possession.Handover", GCFGameTestFlags)
 bool FGCFPossessionHandoverTest::RunTest(const FString& Parameters)
@@ -315,6 +316,58 @@ bool FGCFReleaseDuringHandoverTest::RunTest(const FString& Parameters)
 		SetReplicatedPawn(OldController, nullptr);
 		TestEqual(TEXT("Events of the pawn after the old controller lost it"), PawnEvents, TEXT("-"));
 		NewController->Destroy();
+	});
+	return true;
+}
+
+/** Checks that an outdated notification does not clear the state of a pawn that another local player has taken in the meantime. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFTakenWhileReportedTest, "GCF.Possession.TakenWhileReported", GCFGameTestFlags)
+bool FGCFTakenWhileReportedTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APawn* Pawn = Pawns.Other;
+		APlayerController* FirstController = Pawns.PlayerController;
+		APlayerController* SecondController = FirstController->GetWorld()->SpawnActor<APlayerController>(FirstController->GetClass());
+		if (!TestNotNull(TEXT("Second controller"), SecondController)) {
+			return;
+		}
+
+		// Bound last, so it is called before the component that notifies the pawn.
+		const TUniquePtr<FGCFDelegateHandle> Handle = UGCFStateFunctionLibrary::BindPossessionScoped(
+			FirstController, FOnPossessedPawnChangedNative::FDelegate::CreateLambda([=](APawn*, APawn* NewPawn) {
+				if (NewPawn == Pawn) {
+					SetReplicatedPawn(FirstController, nullptr);
+					SetReplicatedPawn(SecondController, Pawn);
+				}
+			}));
+
+		SetReplicatedPawn(FirstController, Pawn);
+		TestTrue(TEXT("The second controller has the pawn"), SecondController->GetPawn() == Pawn);
+		TestTrue(TEXT("The pawn is possessed"), UGCFGameFeatureFunctionLibrary::IsFeatureReady(Pawn, GCF::Names::Feature_Pawn_Possessed));
+		SecondController->Destroy();
+	});
+	return true;
+}
+
+/** Checks that a pawn stays possessed if a listener takes it back as soon as the controller loses it. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFTakenBackTest, "GCF.Possession.TakenBack", GCFGameTestFlags)
+bool FGCFTakenBackTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APawn* Pawn = Pawns.Attacker;
+		APlayerController* Controller = Pawns.PlayerController;
+
+		// Bound last, so it is called before the component that notifies the pawn.
+		const TUniquePtr<FGCFDelegateHandle> Handle = UGCFStateFunctionLibrary::BindPossessionScoped(
+			Controller, FOnPossessedPawnChangedNative::FDelegate::CreateLambda([=](APawn* OldPawn, APawn* NewPawn) {
+				if (OldPawn == Pawn && !NewPawn) {
+					Controller->Possess(Pawn);
+				}
+			}));
+
+		Controller->UnPossess();
+		TestTrue(TEXT("The controller has the pawn"), Controller->GetPawn() == Pawn);
+		TestTrue(TEXT("The pawn is possessed"), UGCFGameFeatureFunctionLibrary::IsFeatureReady(Pawn, GCF::Names::Feature_Pawn_Possessed));
 	});
 	return true;
 }

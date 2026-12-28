@@ -47,7 +47,8 @@ void UGCFPossessionContextComponent::HandlePawnChanged(APawn* OldPawn, APawn* Ne
 	// [Order matters] Always notify "Unpossess" first.
 	// This ensures that systems monitoring the old Pawn clean up before the new Pawn starts logic.
 	// On clients, the new controller can be notified before this one. It notifies the pawn then.
-	if (OldPawn && !IsPossessedByAnotherPlayer(OldPawn)) {
+	// Another listener can also have switched pawns already, so this controller may have the old pawn again.
+	if (OldPawn && !IsCurrentPawn(OldPawn) && !IsPossessedByAnotherPlayer(OldPawn)) {
 		NotifyUnPossessed(OldPawn);
 	}
 
@@ -80,13 +81,17 @@ void UGCFPossessionContextComponent::CheckAndUpdatePlayerPossessionState()
 
 void UGCFPossessionContextComponent::NotifyPossessed(APawn* Pawn)
 {
+	// Another listener can have switched pawns already. The state of the pawn may belong to another player then.
+	if (!IsCurrentPawn(Pawn)) {
+		return;
+	}
+
 	// The pawn is still possessed if its previous controller has not been notified yet. Do not skip the notification then:
 	// the components of the pawn register their input for the new controller when the pawn becomes possessed.
 	NotifyUnPossessed(Pawn);
 
 	// A listener can switch pawns while the old state is being reported. The newer change has been reported then.
-	const UGCFControllerPossessionComponent* Tracker = UGCFControllerPossessionComponent::FindGCFControllerPossessionComponent(GetOwner());
-	if (!Tracker || Tracker->GetCurrentPawn() != Pawn) {
+	if (!IsCurrentPawn(Pawn)) {
 		return;
 	}
 
@@ -107,6 +112,13 @@ void UGCFPossessionContextComponent::NotifyUnPossessed(APawn* Pawn)
 
 	UGCFGameFeatureFunctionLibrary::InitFeature(this, Pawn, GCF::Names::Feature_Pawn_Possessed);
 	BroadcastEvent(Pawn, GCF::Names::Event_Pawn_OnUnPossessed);
+}
+
+
+bool UGCFPossessionContextComponent::IsCurrentPawn(const APawn* Pawn) const
+{
+	const UGCFControllerPossessionComponent* Tracker = UGCFControllerPossessionComponent::FindGCFControllerPossessionComponent(GetOwner());
+	return Tracker && Tracker->GetCurrentPawn() == Pawn;
 }
 
 
