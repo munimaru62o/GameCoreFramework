@@ -79,6 +79,11 @@ struct FGCFCameraPolicyData
 	/** How movement input and character rotation should be handled (e.g., FreeLook vs Locked). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	EGCFMovementRotationPolicy RotationPolicy = EGCFMovementRotationPolicy::CameraDriven;
+
+	bool operator==(const FGCFCameraPolicyData& Other) const
+	{
+		return CameraTypeTag == Other.CameraTypeTag && bShowCursor == Other.bShowCursor && RotationPolicy == Other.RotationPolicy;
+	}
 };
 
 
@@ -88,7 +93,7 @@ struct FGCFCameraPolicyData
  * A CameraMode calculates the 'View' (Location, Rotation, FOV) for a frame.
  * Modes are stacked in the CameraComponent and blended together.
  */
-UCLASS(Abstract, NotBlueprintable)
+UCLASS(Abstract, BlueprintType, NotBlueprintable)
 class GAMECOREFRAMEWORK_API UGCFCameraMode : public UObject
 {
 	GENERATED_BODY()
@@ -101,7 +106,14 @@ public:
 
 	virtual UWorld* GetWorld() const override;
 
+	/** Returns the actor that this mode looks at. Null if it was destroyed. */
 	AActor* GetTargetActor() const;
+
+	/** Sets the actor that this mode looks at. If null, it looks at the target of the camera component. */
+	void SetTargetActor(AActor* InTargetActor) { TargetActor = InTargetActor; }
+
+	/** True if this is the actor passed to SetTargetActor. */
+	bool HasTargetActor(const AActor* InTargetActor) const { return InTargetActor ? TargetActor.Get() == InTargetActor : TargetActor.IsExplicitlyNull(); }
 
 	const FGCFCameraModeView& GetCameraModeView() const { return View; }
 
@@ -151,11 +163,15 @@ protected:
 	FVector CalculateOffsetFromCurves(float Pitch) const;
 
 protected:
+	/** The same for all instances. The camera reads it from the defaults of the class, so changes at runtime have no effect. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	FGCFCameraPolicyData PolicyData;
 
 	// View output produced by the camera mode.
 	FGCFCameraModeView View;
+
+	/** Each mode has its own target, so that a mode that is blended out keeps looking at the old one. */
+	TWeakObjectPtr<AActor> TargetActor;
 
 	// The horizontal field of view (in degrees).
 	UPROPERTY(EditDefaultsOnly, Category = "View", Meta = (UIMin = "5.0", UIMax = "170", ClampMin = "5.0", ClampMax = "170.0"))

@@ -40,19 +40,19 @@ void UGCFCameraModeStack::DeactivateStack()
 	}
 }
 
-void UGCFCameraModeStack::PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeClass)
+void UGCFCameraModeStack::PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeClass, AActor* TargetActor)
 {
 	if (!CameraModeClass) {
 		return;
 	}
 
-	UGCFCameraMode* CameraMode = GetCameraModeInstance(CameraModeClass);
+	UGCFCameraMode* CameraMode = GetCameraModeInstance(CameraModeClass, TargetActor);
 	check(CameraMode);
 
 	int32 StackSize = CameraModeStack.Num();
 
-	// If already at the top (Index 0), do nothing.
-	if ((StackSize > 0) && (CameraModeStack[0] == CameraMode)) {
+	// If already at the top, do nothing.
+	if (GetTopStackMode() == CameraMode) {
 		return;
 	}
 
@@ -121,21 +121,32 @@ bool UGCFCameraModeStack::EvaluateStack(float DeltaTime, FGCFCameraModeView& Out
 	return true;
 }
 
-UGCFCameraMode* UGCFCameraModeStack::GetCameraModeInstance(TSubclassOf<UGCFCameraMode> CameraModeClass)
+UGCFCameraMode* UGCFCameraModeStack::GetCameraModeInstance(TSubclassOf<UGCFCameraMode> CameraModeClass, AActor* TargetActor)
 {
 	check(CameraModeClass);
 
-	// Reuse existing instance from pool
+	// Reuse existing instance from pool. One that is still in the stack keeps its target, so that it can be blended out.
+	UGCFCameraMode* UnusedCameraMode = nullptr;
 	for (UGCFCameraMode* CameraMode : CameraModeInstances) {
 		if ((CameraMode != nullptr) && (CameraMode->GetClass() == CameraModeClass)) {
-			return CameraMode;
+			if (CameraMode->HasTargetActor(TargetActor)) {
+				return CameraMode;
+			}
+			if (!CameraModeStack.Contains(CameraMode)) {
+				UnusedCameraMode = CameraMode;
+			}
 		}
+	}
+	if (UnusedCameraMode) {
+		UnusedCameraMode->SetTargetActor(TargetActor);
+		return UnusedCameraMode;
 	}
 
 	// Create new instance if not found
 	UGCFCameraMode* NewCameraMode = NewObject<UGCFCameraMode>(GetOuter(), CameraModeClass, NAME_None, RF_NoFlags);
 	check(NewCameraMode);
 
+	NewCameraMode->SetTargetActor(TargetActor);
 	CameraModeInstances.Add(NewCameraMode);
 
 	return NewCameraMode;

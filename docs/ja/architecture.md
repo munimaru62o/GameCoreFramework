@@ -253,6 +253,24 @@ Mover を使うポーンと `CharacterMovementComponent` を使うポーンを�
 
 カメラモードが切り替わると、`UGCFCameraComponent` がポリシーをゲームプレイメッセージとして送信し、`UGCFLocomotionDirectionComponent` が次の入力からそれを反映します。両者は互いに直接参照しません。
 
+カメラは Pawn Data の **Default Camera Mode** を使用します。エイム時や別のアクターを注視するときなど、一時的に別のモードを追加することもできます。
+
+```cpp
+FGCFCameraModeRequest Request;
+Request.CameraMode = AimCameraMode;
+Request.Priority = 10;
+CameraHandle = CameraComponent->AddCameraModeScoped(Request);
+
+CameraHandle.Reset(); // 元のモードへブレンドして戻る
+```
+
+- 最も優先度（Priority）が高いモードが使用されます。同じ優先度のモードが複数ある場合は、最後に追加されたものが使用されます。
+- モードは任意の順序で削除できます。削除すると次のモード、またはデフォルトモードへブレンドして戻ります。
+- `TargetActor` を指定すると、そのモードで別のアクターを注視します。対象のアクターが破棄されると、そのモードは削除されます。
+- `bApplyPolicy` が `false` の場合、視点のみが切り替わります。カーソルや移動方向はそのまま維持されます。
+
+Blueprint では、`AddCameraMode` と `RemoveCameraMode` を使用します。追加したモードは、ポーンを操作しているプレイヤーのマシン上でのみ影響します。
+
 ### 移動パラメータ（Movement Values）
 
 Pawn Data には、速度や加速度を指定する `UGCFMovementConfig` を設定できます。移動コンポーネントは `IGCFMovementConfigReceiver` を通じてこれを受け取るため、同じアセットを Mover と `CharacterMovementComponent` の両方で使い回せます。

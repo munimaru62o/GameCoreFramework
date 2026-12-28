@@ -8,8 +8,15 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 ## [Unreleased]
 
+### Added
+
+- `UGCFCameraComponent` can use other camera modes for a while, for example to aim or to look at another actor. Use `AddCameraModeScoped` in C++, or `AddCameraMode` and `RemoveCameraMode` in Blueprint. A request can have a target, a priority, and can keep the cursor and the direction of the movement. See [Camera](docs/en/architecture.md#camera).
+
 ### Changed
 
+- `UGCFCameraComponent` now chooses the mode at the top of its stack when modes are added or removed, and when a player gets the pawn. A subclass that calls `PushCameraMode` on the stack itself should use `AddCameraMode` instead.
+  - `PolicyData` is now read from the defaults of the camera mode class. Changing it on an instance at runtime has no effect.
+  - `HandleCameraModeStackChanged` was removed.
 - `FGCFControllerPossessionBinder` and `FGCFPossessedPawnReadyStateBinder` now follow the controller itself instead of the possession events of the pawns. The controller needs a `UGCFControllerPossessionComponent`, which `AGCFPlayerController` has. Without it, a warning is logged.
   - `FGCFPossessedPawnReadyStateBinder` now always reports `EGCFPawnReadyState::None` when the controller loses its pawn.
 - `UGCFControllerPossessionComponent` now reports the changes of all controllers in order:
@@ -19,6 +26,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 ### Fixed
 
+- The cursor and the direction of the movement did not change if the new camera mode had the same tag as the old one.
 - On clients with split screen, a pawn that moved to another player could be reported while it still had its old controller, so its input was registered for the old player.
 - A development build could stop with a failed check if a listener changed the pawn of a controller while a client received that pawn.
 

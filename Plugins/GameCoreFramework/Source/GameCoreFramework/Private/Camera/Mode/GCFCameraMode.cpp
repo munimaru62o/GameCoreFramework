@@ -93,6 +93,10 @@ UWorld* UGCFCameraMode::GetWorld() const
 
 AActor* UGCFCameraMode::GetTargetActor() const
 {
+	if (!TargetActor.IsExplicitlyNull()) {
+		return TargetActor.Get();
+	}
+
 	const UGCFCameraComponent* GCFCameraComponent = GetGCFCameraComponent();
 
 	return GCFCameraComponent->GetTargetActor();
@@ -100,13 +104,13 @@ AActor* UGCFCameraMode::GetTargetActor() const
 
 FVector UGCFCameraMode::GetPivotLocation() const
 {
-	const AActor* TargetActor = GetTargetActor();
-	check(TargetActor);
+	const AActor* Target = GetTargetActor();
+	check(Target);
 
-	if (const APawn* TargetPawn = Cast<APawn>(TargetActor)) {
+	if (const APawn* TargetPawn = Cast<APawn>(Target)) {
 		return TargetPawn->GetPawnViewLocation();
 	}
-	return TargetActor->GetActorLocation();
+	return Target->GetActorLocation();
 }
 
 FVector UGCFCameraMode::GetSmoothedPivotLocation(float DeltaTime)
@@ -135,15 +139,15 @@ FVector UGCFCameraMode::GetSmoothedPivotLocation(float DeltaTime)
 
 FRotator UGCFCameraMode::GetPivotRotation() const
 {
-	const AActor* TargetActor = GetTargetActor();
-	check(TargetActor);
+	const AActor* Target = GetTargetActor();
+	check(Target);
 
-	if (const APawn* TargetPawn = Cast<APawn>(TargetActor))
+	if (const APawn* TargetPawn = Cast<APawn>(Target))
 	{
 		return TargetPawn->GetViewRotation();
 	}
 
-	return TargetActor->GetActorRotation();
+	return Target->GetActorRotation();
 }
 
 
@@ -168,7 +172,11 @@ FVector UGCFCameraMode::CalculateOffsetFromCurves(float Pitch) const
 
 void UGCFCameraMode::UpdateCameraMode(float DeltaTime)
 {
-	UpdateView(DeltaTime);
+	// Keep the last view if the target was destroyed, so that the camera can blend from there.
+	const bool bLostTarget = !TargetActor.IsExplicitlyNull() && !TargetActor.IsValid();
+	if (!bLostTarget) {
+		UpdateView(DeltaTime);
+	}
 	UpdateBlending(DeltaTime);
 
 	bIsFirstUpdate = false;
@@ -267,5 +275,5 @@ void UGCFCameraMode::DrawDebug(UCanvas* Canvas) const
 	FDisplayDebugManager& DisplayDebugManager = Canvas->DisplayDebugManager;
 
 	DisplayDebugManager.SetDrawColor(FColor::White);
-	DisplayDebugManager.DrawString(FString::Printf(TEXT("      GCFCameraMode: %s (%f)"), *GetName(), BlendWeight));
+	DisplayDebugManager.DrawString(FString::Printf(TEXT("      GCFCameraMode: %s (%f) Target: %s"), *GetName(), BlendWeight, *GetNameSafe(GetTargetActor())));
 }
