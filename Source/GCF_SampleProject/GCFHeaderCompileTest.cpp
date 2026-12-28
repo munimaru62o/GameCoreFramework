@@ -53,6 +53,7 @@
 #include "Camera/GCFCameraComponent.h"
 #include "Camera/GCFCameraControlComponent.h"
 #include "Camera/GCFCameraFunctionLibrary.h"
+#include "Camera/GCFCameraModeRequest.h"
 #include "Camera/GCFCameraModeStack.h"
 #include "Camera/Mode/GCFCameraMode.h"
 #include "Camera/Mode/GCFCameraMode_Orbit.h"

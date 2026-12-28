@@ -7,6 +7,15 @@
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFCameraModeStack)
 
+namespace
+{
+/** True if the modes below this one are not visible. */
+bool IsFullyOpaque(const UGCFCameraMode* CameraMode)
+{
+	return CameraMode->GetBlendWeight() >= (1.0f - KINDA_SMALL_NUMBER);
+}
+}
+
 
 UGCFCameraModeStack::UGCFCameraModeStack()
 {
@@ -40,50 +49,27 @@ void UGCFCameraModeStack::DeactivateStack()
 	}
 }
 
-void UGCFCameraModeStack::PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeClass)
+void UGCFCameraModeStack::PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeClass, AActor* TargetActor)
 {
 	if (!CameraModeClass) {
 		return;
 	}
 
-	UGCFCameraMode* CameraMode = GetCameraModeInstance(CameraModeClass);
+	UGCFCameraMode* CameraMode = GetCameraModeInstance(CameraModeClass, TargetActor);
 	check(CameraMode);
 
-	int32 StackSize = CameraModeStack.Num();
-
-	// If already at the top (Index 0), do nothing.
-	if ((StackSize > 0) && (CameraModeStack[0] == CameraMode)) {
+	// If already at the top, do nothing.
+	if (GetTopStackMode() == CameraMode) {
 		return;
 	}
 
-	// Check if it already exists in the stack. If so, capture its current contribution and remove it temporarily.
-	int32 ExistingStackIndex = INDEX_NONE;
-	float ExistingStackContribution = 1.0f;
+	// A mode that is in the stack already continues from its current share of the view, so that the view does not jump.
+	const int32 ExistingIndex = CameraModeStack.Find(CameraMode);
+	const bool bIsNew = ExistingIndex == INDEX_NONE;
+	const float StartWeight = bIsNew ? 0.0f : TakeOutOfStack(ExistingIndex);
 
-	for (int32 StackIndex = 0; StackIndex < StackSize; ++StackIndex) {
-		if (CameraModeStack[StackIndex] == CameraMode) {
-			ExistingStackIndex = StackIndex;
-			ExistingStackContribution *= CameraMode->GetBlendWeight();
-			break;
-		} else {
-			// Accumulate the inverse weight of modes covering it.
-			ExistingStackContribution *= (1.0f - CameraModeStack[StackIndex]->GetBlendWeight());
-		}
-	}
-
-	if (ExistingStackIndex != INDEX_NONE) {
-		CameraModeStack.RemoveAt(ExistingStackIndex);
-		StackSize--;
-	} else {
-		ExistingStackContribution = 0.0f;
-	}
-
-	// Determine initial blend weight.
-	// If it was already in the stack, start from its current visual contribution to avoid popping.
-	const bool bShouldBlend = ((CameraMode->GetBlendTime() > 0.0f) && (StackSize > 0));
-	const float NewBlendWeight = (bShouldBlend ? ExistingStackContribution : 1.0f);
-
-	CameraMode->SetBlendWeight(NewBlendWeight);
+	const bool bShouldBlend = CameraMode->GetBlendTime() > 0.0f && !CameraModeStack.IsEmpty();
+	CameraMode->SetBlendWeight(bShouldBlend ? StartWeight : 1.0f);
 
 	// Insert at the Top (Index 0)
 	CameraModeStack.Insert(CameraMode, 0);
@@ -92,13 +78,37 @@ void UGCFCameraModeStack::PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeC
 	CameraModeStack.Last()->SetBlendWeight(1.0f);
 
 	// Only trigger activation if it wasn't already in the stack.
-	if (ExistingStackIndex == INDEX_NONE) {
+	if (bIsNew) {
 		CameraMode->ResetInterpolation();
 		CameraMode->OnActivation();
 	}
 
 	// The top mode changed in both cases.
 	OnStackChanged.Broadcast();
+}
+
+float UGCFCameraModeStack::TakeOutOfStack(int32 StackIndex)
+{
+	// Each mode covers the ones below it, so its share of the view is its weight in the part that the modes above it leave.
+	float TakenShare = CameraModeStack[StackIndex]->GetBlendWeight();
+	for (int32 Index = 0; Index < StackIndex; ++Index) {
+		TakenShare *= 1.0f - CameraModeStack[Index]->GetBlendWeight();
+	}
+
+	// When the mode returns to the top, it leaves less to the modes that were above it. Raise their weights to keep their shares.
+	// The modes below are covered by the same modes as before, so their shares stay the same.
+	float OldRest = 1.0f;
+	float NewRest = 1.0f - TakenShare;
+	for (int32 Index = 0; Index < StackIndex && NewRest > KINDA_SMALL_NUMBER; ++Index) {
+		UGCFCameraMode* CoveringMode = CameraModeStack[Index];
+		const float Share = OldRest * CoveringMode->GetBlendWeight();
+		CoveringMode->SetBlendWeight(Share / NewRest);
+		OldRest -= Share;
+		NewRest -= Share;
+	}
+
+	CameraModeStack.RemoveAt(StackIndex);
+	return TakenShare;
 }
 
 void UGCFCameraModeStack::ResetInterpolation()
@@ -121,21 +131,32 @@ bool UGCFCameraModeStack::EvaluateStack(float DeltaTime, FGCFCameraModeView& Out
 	return true;
 }
 
-UGCFCameraMode* UGCFCameraModeStack::GetCameraModeInstance(TSubclassOf<UGCFCameraMode> CameraModeClass)
+UGCFCameraMode* UGCFCameraModeStack::GetCameraModeInstance(TSubclassOf<UGCFCameraMode> CameraModeClass, AActor* TargetActor)
 {
 	check(CameraModeClass);
 
-	// Reuse existing instance from pool
+	// Reuse existing instance from pool. One that is still in the stack keeps its target, so that it can be blended out.
+	UGCFCameraMode* UnusedCameraMode = nullptr;
 	for (UGCFCameraMode* CameraMode : CameraModeInstances) {
 		if ((CameraMode != nullptr) && (CameraMode->GetClass() == CameraModeClass)) {
-			return CameraMode;
+			if (CameraMode->HasTargetActor(TargetActor)) {
+				return CameraMode;
+			}
+			if (!CameraModeStack.Contains(CameraMode)) {
+				UnusedCameraMode = CameraMode;
+			}
 		}
+	}
+	if (UnusedCameraMode) {
+		UnusedCameraMode->SetTargetActor(TargetActor);
+		return UnusedCameraMode;
 	}
 
 	// Create new instance if not found
 	UGCFCameraMode* NewCameraMode = NewObject<UGCFCameraMode>(GetOuter(), CameraModeClass, NAME_None, RF_NoFlags);
 	check(NewCameraMode);
 
+	NewCameraMode->SetTargetActor(TargetActor);
 	CameraModeInstances.Add(NewCameraMode);
 
 	return NewCameraMode;
@@ -144,38 +165,41 @@ UGCFCameraMode* UGCFCameraModeStack::GetCameraModeInstance(TSubclassOf<UGCFCamer
 void UGCFCameraModeStack::UpdateStack(float DeltaTime)
 {
 	const int32 StackSize = CameraModeStack.Num();
-	if (StackSize <= 0) {
-		return;
-	}
-
-	int32 RemoveCount = 0;
-	int32 RemoveIndex = INDEX_NONE;
-
 	for (int32 StackIndex = 0; StackIndex < StackSize; ++StackIndex) {
 		UGCFCameraMode* CameraMode = CameraModeStack[StackIndex];
 		check(CameraMode);
 
 		CameraMode->UpdateCameraMode(DeltaTime);
 
-		// If a layer becomes fully opaque (Weight >= 1.0), 
-		// any layers below it are completely obscured and can be removed.
-		if (CameraMode->GetBlendWeight() >= (1.0f - KINDA_SMALL_NUMBER) ) {
-			RemoveIndex = (StackIndex + 1);
-			RemoveCount = (StackSize - RemoveIndex);
-			break;
+		if (IsFullyOpaque(CameraMode)) {
+			break; // The modes below are hidden.
 		}
 	}
 
-	if (RemoveCount > 0) {
-		for (int32 StackIndex = RemoveIndex; StackIndex < StackSize; ++StackIndex) {
-			UGCFCameraMode* CameraMode = CameraModeStack[StackIndex];
-			check(CameraMode);
-			CameraMode->OnDeactivation();
-		}
+	RemoveHiddenModes();
+}
 
-		CameraModeStack.RemoveAt(RemoveIndex, RemoveCount);
-		OnStackChanged.Broadcast();
+int32 UGCFCameraModeStack::GetNumHiddenModes() const
+{
+	const int32 OpaqueIndex = CameraModeStack.IndexOfByPredicate(&IsFullyOpaque);
+	return OpaqueIndex != INDEX_NONE ? CameraModeStack.Num() - (OpaqueIndex + 1) : 0;
+}
+
+void UGCFCameraModeStack::RemoveHiddenModes()
+{
+	const int32 NumModesToRemove = GetNumHiddenModes();
+	if (NumModesToRemove == 0) {
+		return;
 	}
+
+	// OnDeactivation can add other modes, so check the stack again before each removal.
+	// Modes that are hidden by these are removed in the next update. Otherwise, modes that add each other would freeze the game.
+	for (int32 NumRemoved = 0; NumRemoved < NumModesToRemove && GetNumHiddenModes() > 0; ++NumRemoved) {
+		UGCFCameraMode* HiddenMode = CameraModeStack.Pop();
+		HiddenMode->OnDeactivation();
+	}
+
+	OnStackChanged.Broadcast();
 }
 
 void UGCFCameraModeStack::BlendStack(FGCFCameraModeView& OutCameraModeView) const

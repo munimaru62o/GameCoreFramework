@@ -56,7 +56,7 @@ void UGCFCameraComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		CameraModeStack->DeactivateStack();
 	}
 	BinderList.Empty();
-	StackChangeHandle.Reset();
+	Requests.Empty();
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -68,18 +68,6 @@ void UGCFCameraComponent::OnRegister()
 	if (!CameraModeStack) {
 		CameraModeStack = NewObject<UGCFCameraModeStack>(this);
 		check(CameraModeStack);
-
-		// Subscribe to Stack Changes
-		FDelegateHandle RawHandle = CameraModeStack->OnStackChanged.AddUObject(this, &ThisClass::HandleCameraModeStackChanged);
-
-		// [Note] Using FGCFDelegateHandle manually here because CameraModeStack is a UObject, not a Component/Actor with standard bind methods.
-		// If you standardize CameraModeStack, you could make a helper for this too.
-		TWeakObjectPtr<UGCFCameraModeStack> WeakStack(CameraModeStack);
-		StackChangeHandle = MakeUnique<FGCFDelegateHandle>([WeakStack, RawHandle]() {
-			if (WeakStack.IsValid()) {
-				WeakStack->OnStackChanged.Remove(RawHandle);
-			}
-		});
 	}
 }
 
@@ -90,25 +78,141 @@ void UGCFCameraComponent::HandlePawnReadyStateChanged(const FGCFPawnReadyStateSn
 	if (GCF::Bitmask::HasFlagsChanged(CachedPawnReadyState, Snapshot.State, Required)) {
 		if (GCF::Bitmask::AreFlagsSet(Snapshot.State, Required)) {
 			AttemptInitialize();
-			AttemptCameraModeChanged();
+			UpdatePolicy(true);
 		}
 	}
 	CachedPawnReadyState = Snapshot.State;
 }
 
 
-void UGCFCameraComponent::HandleCameraModeStackChanged()
+FGCFCameraModeHandle UGCFCameraComponent::AddCameraMode(const FGCFCameraModeRequest& Request)
 {
-	if (!CameraModeStack) {
+	FGCFCameraModeHandle Handle;
+	if (!Request.CameraMode || (Request.TargetActor && !IsValid(Request.TargetActor))) {
+		UE_LOG(LogGCFSystem, Warning, TEXT("GCFCamera: [%s] ignored a request without a camera mode, or with a target that is being destroyed."), *GetNameSafe(GetOwner()));
+		return Handle;
+	}
+
+	// Unique for all cameras, so that a handle cannot remove the mode of another one.
+	static int32 LastId = 0;
+	Handle.Id = ++LastId;
+
+	FGCFActiveCameraModeRequest NewRequest;
+	NewRequest.CameraMode = Request.CameraMode;
+	NewRequest.TargetActor = Request.TargetActor.Get();
+	NewRequest.Id = Handle.Id;
+	NewRequest.Priority = Request.Priority;
+	NewRequest.bApplyPolicy = Request.bApplyPolicy;
+
+	// Highest priority first, then newest first.
+	const int32 Index = Requests.IndexOfByPredicate([&NewRequest](const FGCFActiveCameraModeRequest& Other) { return Other.Priority <= NewRequest.Priority; });
+	Requests.Insert(NewRequest, Index != INDEX_NONE ? Index : Requests.Num());
+
+	RefreshCameraMode();
+	return Handle;
+}
+
+
+void UGCFCameraComponent::RemoveCameraMode(FGCFCameraModeHandle Handle)
+{
+	if (Handle.IsValid()) {
+		if (Requests.RemoveAll([Handle](const FGCFActiveCameraModeRequest& Request) { return Request.Id == Handle.Id; }) > 0) {
+			RefreshCameraMode();
+		}
+	}
+}
+
+
+TUniquePtr<FGCFDelegateHandle> UGCFCameraComponent::AddCameraModeScoped(const FGCFCameraModeRequest& Request)
+{
+	const FGCFCameraModeHandle Handle = AddCameraMode(Request);
+	if (!Handle.IsValid()) {
+		return nullptr;
+	}
+	return MakeUnique<FGCFDelegateHandle>([WeakThis = TWeakObjectPtr<ThisClass>(this), Handle]() {
+		if (WeakThis.IsValid()) {
+			WeakThis->RemoveCameraMode(Handle);
+		}
+	});
+}
+
+
+void UGCFCameraComponent::RefreshCameraMode()
+{
+	if (const APawn* Pawn = GetPawn<APawn>(); !Pawn || !Pawn->IsLocallyControlled()) {
+		return;
+	}
+	if ((!CameraModeStack || !CameraModeStack->IsStackActive())) {
 		return;
 	}
 
-	if (UGCFCameraMode* TopMode = CameraModeStack->GetTopStackMode()) {
-		const FGameplayTag NewTag = TopMode->GetCameraTypeTag();
-		if (NewTag != LastActiveCameraModeTag) {
-			NotifyCameraModeChanged(TopMode->GetPolicyData());
-			LastActiveCameraModeTag = NewTag;
+	RemoveLostRequests();
+
+	// The previous mode stays below until the blend is finished. Then, the stack removes it.
+	const FGCFActiveCameraModeRequest& CurrentRequest = GetCurrentRequest();
+	CameraModeStack->PushCameraMode(CurrentRequest.CameraMode, CurrentRequest.TargetActor.Get());
+
+	// The mode at the top can stay the same while the policy changes.
+	UpdatePolicy();
+}
+
+
+bool UGCFCameraComponent::RemoveLostRequests()
+{
+	return Requests.RemoveAll([](const FGCFActiveCameraModeRequest& Request) { return !Request.TargetActor.IsExplicitlyNull() && !Request.TargetActor.IsValid(); }) > 0;
+}
+
+
+const FGCFActiveCameraModeRequest& UGCFCameraComponent::GetCurrentRequest() const
+{
+	return Requests.IsEmpty() ? DefaultRequest : Requests[0];
+}
+
+
+const FGCFActiveCameraModeRequest& UGCFCameraComponent::GetPolicyRequest() const
+{
+	const FGCFActiveCameraModeRequest* Request = Requests.FindByPredicate([](const FGCFActiveCameraModeRequest& Item) { return Item.bApplyPolicy; });
+	return Request ? *Request : DefaultRequest;
+}
+
+
+const FGCFCameraPolicyData* UGCFCameraComponent::GetDesiredPolicy() const
+{
+	// Nothing to notify while the camera is not used, for example on a server.
+	if (!CameraModeStack || !CameraModeStack->GetTopStackMode()) {
+		return nullptr;
+	}
+
+	// The mode may not be in the stack, so read the defaults of its class.
+	const TSubclassOf<UGCFCameraMode> PolicyMode = GetPolicyRequest().CameraMode;
+	return PolicyMode ? &PolicyMode.GetDefaultObject()->GetPolicyData() : nullptr;
+}
+
+
+void UGCFCameraComponent::UpdatePolicy(bool bForce)
+{
+	bForcePolicyNotification |= bForce;
+	if (bIsNotifyingPolicy) {
+		return; // Notified by the outer call. Otherwise, listeners would receive the older policy last.
+	}
+	TGuardValue<bool> NotifyingGuard(bIsNotifyingPolicy, true);
+
+	// Usually notifies once. Repeats only if a listener added or removed a mode during the notification.
+	constexpr int32 MaxNotifications = 8;
+	int32 NumNotifications = 0;
+	while (const FGCFCameraPolicyData* Policy = GetDesiredPolicy()) {
+		if (!bForcePolicyNotification && *Policy == LastPolicy) {
+			break;
 		}
+		if (NumNotifications == MaxNotifications) {
+			// Without this limit, the game would freeze.
+			UE_LOG(LogGCFSystem, Error, TEXT("GCFCamera: [%s] stopped notifying the policy, because listeners change the camera mode on every notification."), *GetNameSafe(GetOwner()));
+			break;
+		}
+		++NumNotifications;
+		bForcePolicyNotification = false;
+		LastPolicy = *Policy;
+		NotifyCameraModeChanged(FGCFCameraPolicyData(LastPolicy));
 	}
 }
 
@@ -127,9 +231,9 @@ void UGCFCameraComponent::AttemptInitialize()
 	if (CameraModeStack->IsStackActive()) {
 		// Possessed again. The pawn may have moved far while the camera was not updated.
 		CameraModeStack->ResetInterpolation();
+		RefreshCameraMode();
 		return;
 	}
-
 
 	UE_LOG(LogGCFSystem, Log,
 		   TEXT("ActivateStack: CameraComp=%p World=%s Pawn=%s NetRole=%s"),
@@ -142,23 +246,10 @@ void UGCFCameraComponent::AttemptInitialize()
 	CameraModeStack->ActivateStack();
 	if (TScriptInterface<IGCFPawnDataProvider> DataProvider = UGCFActorFunctionLibrary::ResolvePawnDataProvider(this)) {
 		if (const UGCFPawnData* PawnData = DataProvider->GetPawnData<UGCFPawnData>()) {
-			if (PawnData->DefaultCameraMode) {
-				CameraModeStack->PushCameraMode(PawnData->DefaultCameraMode);
-			}
+			DefaultRequest.CameraMode = PawnData->DefaultCameraMode;
 		}
 	}
-}
-
-
-void UGCFCameraComponent::AttemptCameraModeChanged()
-{
-	if (!CameraModeStack) {
-		return;
-	}
-
-	if (UGCFCameraMode* TopMode = CameraModeStack->GetTopStackMode()) {
-		NotifyCameraModeChanged(TopMode->GetPolicyData());
-	}
+	RefreshCameraMode();
 }
 
 
@@ -173,6 +264,10 @@ void UGCFCameraComponent::GetCameraView(float DeltaTime, FMinimalViewInfo& Desir
 			Super::GetCameraView(DeltaTime, DesiredView);
 			return;
 		}
+	}
+
+	if (RemoveLostRequests()) {
+		RefreshCameraMode();
 	}
 
 	FGCFCameraModeView CameraModeView;

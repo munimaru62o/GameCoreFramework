@@ -253,6 +253,24 @@ The camera decides which direction "forward" is. Each camera mode has a **Rotati
 
 When the camera mode changes, `UGCFCameraComponent` sends the policy as a gameplay message, and `UGCFLocomotionDirectionComponent` uses it for the next input. The two do not refer to each other.
 
+The camera uses the **Default Camera Mode** of the pawn data. Other modes can be added for a while, for example to aim or to look at another actor:
+
+```cpp
+FGCFCameraModeRequest Request;
+Request.CameraMode = AimCameraMode;
+Request.Priority = 10;
+CameraHandle = CameraComponent->AddCameraModeScoped(Request);
+
+CameraHandle.Reset(); // Blends back
+```
+
+- The mode with the highest priority is used. If several have the same priority, the last one is used.
+- Modes can be removed in any order. The camera blends to the next one, or back to the default mode.
+- `TargetActor` makes the mode look at another actor. If that actor is destroyed, the mode is removed.
+- If `bApplyPolicy` is false, only the view changes. The cursor and the direction of the movement stay as they are.
+
+In Blueprint, use `AddCameraMode` and `RemoveCameraMode`. Added modes only affect the machine of the player who controls the pawn.
+
 ### Movement Values
 
 The pawn data can have a `UGCFMovementConfig` with the speed and the acceleration. A movement component receives it through `IGCFMovementConfigReceiver`, so the same asset works with Mover and with the `CharacterMovementComponent`.
