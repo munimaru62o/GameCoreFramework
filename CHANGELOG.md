@@ -31,6 +31,7 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 - A camera mode that added another one in `OnDeactivation` could remove the visible mode from the stack.
 - On clients with split screen, a pawn that moved to another player could be reported while it still had its old controller, so its input was registered for the old player.
 - A development build could stop with a failed check if a listener changed the pawn of a controller while a client received that pawn.
+- The game froze if a listener switched the pawn of a controller every time a new pawn was reported. Now an error is logged after 8 pawns, and the controller is reported without a pawn until the next change of any controller.
 
 ## [0.11.0] - 2026-12-27
 

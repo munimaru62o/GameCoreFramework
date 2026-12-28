@@ -24,6 +24,8 @@ class AController;
  * - **Ordered**: A switch is always reported as a loss (Old, null) followed by a gain (null, New).
  *   If a listener changes the pawn of any controller, that change is reported after all listeners know the current one.
  *   Intermediate changes are skipped then.
+ * - **Limited**: If listeners switch pawns endlessly, an error is logged and the controller is reported without a pawn.
+ *   The next change of any controller reports its pawn again.
  */
 UCLASS(ClassGroup = (GCF), Within = Controller, HideCategories = (Tags, Activation, Cooking, AssetUserData, Collision, Networking, Replication), meta = (BlueprintSpawnableComponent, CollapseCategories))
 class GAMECOREFRAMEWORK_API UGCFControllerPossessionComponent final : public UControllerComponent
@@ -86,6 +88,12 @@ private:
 	/** True if the latest pawn has to be reported. */
 	bool HasGainedPawn() const;
 
+	/**
+	 * True if the controller must not gain another pawn before the current reports are finished. Without this limit, listeners could freeze the game.
+	 * Losses are not limited, so the controller never keeps a pawn that another one has to report.
+	 */
+	bool HasReachedGainLimit() const;
+
 	/** Finds another controller that has not reported the loss of the latest pawn yet. */
 	UGCFControllerPossessionComponent* FindPreviousHolder() const;
 
@@ -96,6 +104,9 @@ private:
 
 	/** Reports a single loss or gain, or adds a loss that has to be reported first. Returns false if there is nothing left to report. */
 	static bool ReportNextChange();
+
+	/** Resets the counters, and keeps only the controllers that were stopped by the limit. */
+	static void FinishReporting();
 
 	/** Commits the pawn and broadcasts the change. */
 	void SetCurrentPawn(const FObservedPawn& NewPawn);
@@ -109,6 +120,9 @@ private:
 
 	/** The current pawn was lost, but this has not been reported yet. */
 	bool bLostPawn = false;
+
+	/** Number of pawns gained since the outer call of ReportChanges started. */
+	int32 NumReportedGains = 0;
 
 	/** Shared by all controllers, because a pawn can move from one to another. */
 	static TArray<TWeakObjectPtr<UGCFControllerPossessionComponent>> ChangedComponents;

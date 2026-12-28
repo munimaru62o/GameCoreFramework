@@ -162,6 +162,14 @@ bool UGCFControllerPossessionComponent::HasGainedPawn() const
 }
 
 
+bool UGCFControllerPossessionComponent::HasReachedGainLimit() const
+{
+	// Usually a controller gains one pawn. It gains more only if listeners switch its pawn again after each gain.
+	constexpr int32 MaxGains = 8;
+	return NumReportedGains >= MaxGains;
+}
+
+
 UGCFControllerPossessionComponent* UGCFControllerPossessionComponent::FindPreviousHolder() const
 {
 	const APawn* Pawn = LatestPawn.Pawn.Get();
@@ -191,7 +199,26 @@ void UGCFControllerPossessionComponent::ReportChanges()
 	TGuardValue<bool> ReportingGuard(bIsReporting, true);
 
 	while (ReportNextChange()) {}
-	ChangedComponents.Reset();
+	FinishReporting();
+}
+
+
+void UGCFControllerPossessionComponent::FinishReporting()
+{
+	for (auto It = ChangedComponents.CreateIterator(); It; ++It) {
+		ThisClass* Component = It->Get();
+		if (Component) {
+			Component->NumReportedGains = 0;
+		}
+
+		// Only a controller that reached the limit can still have a gain. Keep it, so that the next change of any controller reports it.
+		if (Component && Component->HasGainedPawn()) {
+			UE_LOG(LogGCFSystem, Error, TEXT("[%s] UGCFControllerPossessionComponent: [%s] stopped reporting its pawn, because listeners switch pawns endlessly. It is reported with the next change."),
+				   *GetClientServerContextString(Component), *GetNameSafe(Component->GetOwner()));
+		} else {
+			It.RemoveCurrent();
+		}
+	}
 }
 
 
@@ -210,11 +237,12 @@ bool UGCFControllerPossessionComponent::ReportNextChange()
 
 	for (const TWeakObjectPtr<ThisClass>& Item : ChangedComponents) {
 		ThisClass* Component = Item.Get();
-		if (Component && Component->HasGainedPawn()) {
+		if (Component && Component->HasGainedPawn() && !Component->HasReachedGainLimit()) {
 			// The previous controller may not have been told yet, because the order in which a delegate calls its listeners is not defined.
 			if (ThisClass* PreviousHolder = Component->FindPreviousHolder()) {
 				PreviousHolder->MarkChanged();
 			} else {
+				++Component->NumReportedGains;
 				Component->SetCurrentPawn(Component->LatestPawn);
 			}
 			return true;
