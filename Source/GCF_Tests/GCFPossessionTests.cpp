@@ -22,6 +22,8 @@
 #include "Player/GCFPlayerSpawningManagerComponent.h"
 #include "System/Binder/GCFControllerPossessionBinder.h"
 #include "System/Binder/GCFPawnPossessionBinder.h"
+#include "System/Binder/GCFPawnReadyStateBinder.h"
+#include "System/Binder/GCFPossessedPawnReadyStateBinder.h"
 #include "System/Lifecycle/GCFGameFeatureFunctionLibrary.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFPossessionHandoverTest, "GCF.Possession.Handover", GCFGameTestFlags)
@@ -60,6 +62,204 @@ bool FGCFPossessionHandoverTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("The pawn is no longer possessed"), UGCFGameFeatureFunctionLibrary::IsFeatureReady(Pawn, GCF::Names::Feature_Pawn_Possessed));
 		TestFalse(TEXT("The new controller lost the pawn"), bNewControllerHasPawn);
 		NewController->Destroy();
+	});
+	return true;
+}
+
+/** Checks what the pawn and both controllers are told when a pawn moves from one local player to another on a client. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFPossessionHandoverNotificationsTest, "GCF.Possession.HandoverNotifications", GCFGameTestFlags)
+bool FGCFPossessionHandoverNotificationsTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APlayerController* OldController = Pawns.PlayerController;
+		APawn* Pawn = Pawns.Attacker;
+		APlayerController* NewController = OldController->GetWorld()->SpawnActor<APlayerController>(OldController->GetClass());
+		if (!TestNotNull(TEXT("Second controller"), NewController)) {
+			return;
+		}
+		UGameFrameworkComponentManager* Manager = UGameFrameworkComponentManager::GetForActor(Pawn);
+
+		FString PawnEvents;
+		const TUniquePtr<FGCFPawnPossessionBinder> PawnEventBinder = FGCFPawnPossessionBinder::CreateBinder(Manager, Pawn,
+			FGCFBooleanStateSignature::CreateLambda([&PawnEvents](AActor*, bool bPossessed) { PawnEvents += bPossessed ? TEXT("+") : TEXT("-"); }));
+
+		// Components of the pawn register their input when the pawn becomes possessed, with the controller it has then.
+		bool bWasPossessed = true;
+		AController* RegisteredController = OldController;
+		const TUniquePtr<FGCFPawnReadyStateBinder> PawnStateBinder = FGCFPawnReadyStateBinder::CreateBinder(Manager, Pawn,
+			FGCFOnPawnReadyStateChangedNative::FDelegate::CreateLambda([&](const FGCFPawnReadyStateSnapshot& Snapshot) {
+				const bool bPossessed = EnumHasAnyFlags(Snapshot.State, EGCFPawnReadyState::Possessed);
+				if (bPossessed && !bWasPossessed) {
+					RegisteredController = Pawn->GetController();
+				}
+				bWasPossessed = bPossessed;
+			}));
+
+		bool bOldHasPawn = false;
+		const TUniquePtr<FGCFPossessedPawnReadyStateBinder> OldBinder = FGCFPossessedPawnReadyStateBinder::CreateBinder(Manager, OldController,
+			FGCFOnPawnReadyStateChangedNative::FDelegate::CreateLambda([&bOldHasPawn](const FGCFPawnReadyStateSnapshot& Snapshot) {
+				bOldHasPawn = EnumHasAnyFlags(Snapshot.State, EGCFPawnReadyState::Possessed);
+			}));
+		bool bNewHasPawn = false;
+		const TUniquePtr<FGCFPossessedPawnReadyStateBinder> NewBinder = FGCFPossessedPawnReadyStateBinder::CreateBinder(Manager, NewController,
+			FGCFOnPawnReadyStateChangedNative::FDelegate::CreateLambda([&bNewHasPawn](const FGCFPawnReadyStateSnapshot& Snapshot) {
+				bNewHasPawn = EnumHasAnyFlags(Snapshot.State, EGCFPawnReadyState::Possessed);
+			}));
+		TestTrue(TEXT("The old controller has the pawn at first"), bOldHasPawn);
+
+		// The new controller is notified first, as in GCF.Possession.Handover.
+		Pawn->Controller = NewController;
+		NewController->SetPawn(Pawn);
+		NewController->FindComponentByClass<UGCFControllerPossessionComponent>()->HandleNewPawn(Pawn);
+		TestEqual(TEXT("Events of the pawn when the new controller gets it"), PawnEvents, TEXT("-+"));
+
+		OldController->SetPawn(nullptr);
+		OldController->FindComponentByClass<UGCFControllerPossessionComponent>()->HandleNewPawn(nullptr);
+		TestEqual(TEXT("Events of the pawn after the old controller lost it"), PawnEvents, TEXT("-+"));
+		TestTrue(TEXT("The pawn registered its input for the new controller"), RegisteredController == NewController);
+		TestFalse(TEXT("The old controller has the pawn"), bOldHasPawn);
+		TestTrue(TEXT("The new controller has the pawn"), bNewHasPawn);
+
+		NewController->UnPossess();
+		TestFalse(TEXT("The new controller has the pawn after leaving it"), bNewHasPawn);
+		TestEqual(TEXT("Events of the pawn after the new controller left it"), PawnEvents, TEXT("-+-"));
+
+		// The new controller gets the pawn and leaves it before the old controller is notified.
+		const auto SetReplicatedPawn = [Pawn](APlayerController* Controller, bool bHasPawn) {
+			Pawn->Controller = bHasPawn ? Controller : nullptr;
+			Controller->SetPawn(bHasPawn ? Pawn : nullptr);
+			Controller->FindComponentByClass<UGCFControllerPossessionComponent>()->HandleNewPawn(bHasPawn ? Pawn : nullptr);
+		};
+		SetReplicatedPawn(OldController, true);
+		PawnEvents.Reset();
+		SetReplicatedPawn(NewController, true);
+		SetReplicatedPawn(NewController, false);
+		SetReplicatedPawn(OldController, false);
+		TestEqual(TEXT("The pawn is reported as unpossessed only once"), PawnEvents, TEXT("-+-"));
+		NewController->Destroy();
+	});
+	return true;
+}
+
+/** Checks the binders of a controller when it switches pawns. They are created late, so they are notified before the components of the controller. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFControllerBindersSwitchTest, "GCF.Possession.ControllerBindersSwitch", GCFGameTestFlags)
+bool FGCFControllerBindersSwitchTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APlayerController* Controller = Pawns.PlayerController;
+		UGameFrameworkComponentManager* Manager = UGameFrameworkComponentManager::GetForActor(Controller);
+
+		FString Events;
+		const auto Name = [&Pawns](const AActor* Actor) {
+			return Actor == Pawns.Attacker ? TEXT("Attacker ") : Actor == Pawns.Other ? TEXT("Other ") : TEXT("? ");
+		};
+		const TUniquePtr<FGCFControllerPossessionBinder> PossessionBinder = FGCFControllerPossessionBinder::CreateBinder(Manager, Controller,
+			FGCFBooleanStateSignature::CreateLambda([&Events, &Name](AActor* Actor, bool bPossessed) {
+				Events += (bPossessed ? TEXT("+") : TEXT("-"));
+				Events += Name(Actor);
+			}));
+
+		// The pawn that the controller has, from the point of view of the listener.
+		const APawn* ReadyPawn = nullptr;
+		const TUniquePtr<FGCFPossessedPawnReadyStateBinder> ReadyBinder = FGCFPossessedPawnReadyStateBinder::CreateBinder(Manager, Controller,
+			FGCFOnPawnReadyStateChangedNative::FDelegate::CreateLambda([&ReadyPawn](const FGCFPawnReadyStateSnapshot& Snapshot) {
+				ReadyPawn = EnumHasAnyFlags(Snapshot.State, EGCFPawnReadyState::Possessed) ? Snapshot.Pawn.Get() : nullptr;
+			}));
+		TestEqual(TEXT("Events for the current pawn"), Events, TEXT("+Attacker "));
+		TestTrue(TEXT("The current pawn is ready"), ReadyPawn == Pawns.Attacker);
+
+		Events.Reset();
+		Controller->Possess(Pawns.Other);
+		TestEqual(TEXT("Events when switching"), Events, TEXT("-Attacker +Other "));
+		TestTrue(TEXT("The new pawn is ready"), ReadyPawn == Pawns.Other);
+
+		Events.Reset();
+		Controller->UnPossess();
+		TestEqual(TEXT("Events when leaving"), Events, TEXT("-Other "));
+		TestNull(TEXT("Pawn after leaving"), ReadyPawn);
+
+		Events.Reset();
+		Controller->Possess(Pawns.Other);
+		Pawns.Other->Destroy();
+		TestEqual(TEXT("Events when the pawn is destroyed"), Events, TEXT("+Other -Other "));
+		TestNull(TEXT("Pawn after it was destroyed"), ReadyPawn);
+	});
+	return true;
+}
+
+/** Checks that the binders of a controller end with the right pawn if a listener switches pawns while the controller is being notified. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFNestedPossessionTest, "GCF.Possession.Nested", GCFGameTestFlags)
+bool FGCFNestedPossessionTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APlayerController* Controller = Pawns.PlayerController;
+		UGameFrameworkComponentManager* Manager = UGameFrameworkComponentManager::GetForActor(Controller);
+
+		const AActor* CurrentPawn = nullptr;
+		const auto Follow = [&CurrentPawn](AActor* Actor, bool bPossessed) { CurrentPawn = bPossessed ? Actor : nullptr; };
+		const TUniquePtr<FGCFControllerPossessionBinder> First = FGCFControllerPossessionBinder::CreateBinder(Manager, Controller, FGCFBooleanStateSignature::CreateLambda(Follow));
+
+		const TUniquePtr<FGCFPawnPossessionBinder> Redirect = FGCFPawnPossessionBinder::CreateBinder(Manager, Pawns.Other,
+			FGCFBooleanStateSignature::CreateLambda([&Pawns, Controller](AActor*, bool bPossessed) {
+				if (bPossessed) {
+					Controller->Possess(Pawns.Target);
+				}
+			}));
+
+		Controller->Possess(Pawns.Other);
+		TestTrue(TEXT("The controller has the last pawn"), Controller->GetPawn() == Pawns.Target);
+		TestTrue(TEXT("The binder has the last pawn"), CurrentPawn == Pawns.Target);
+	});
+	return true;
+}
+
+/**
+ * Checks that only the pawn of the controller stays possessed if a listener switches to a third pawn when the old pawn is unpossessed.
+ * The engine reports the loss of the old pawn first, and then finishes the original switch. The third pawn is lost again.
+ */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFNestedUnpossessionTest, "GCF.Possession.NestedUnpossession", GCFGameTestFlags)
+bool FGCFNestedUnpossessionTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APlayerController* Controller = Pawns.PlayerController;
+		UGameFrameworkComponentManager* Manager = UGameFrameworkComponentManager::GetForActor(Controller);
+
+		const AActor* CurrentPawn = nullptr;
+		const TUniquePtr<FGCFControllerPossessionBinder> Binder = FGCFControllerPossessionBinder::CreateBinder(Manager, Controller,
+			FGCFBooleanStateSignature::CreateLambda([&CurrentPawn](AActor* Actor, bool bPossessed) { CurrentPawn = bPossessed ? Actor : nullptr; }));
+		const TUniquePtr<FGCFPawnPossessionBinder> Redirect = FGCFPawnPossessionBinder::CreateBinder(Manager, Pawns.Attacker,
+			FGCFBooleanStateSignature::CreateLambda([&Pawns, Controller](AActor*, bool bPossessed) {
+				if (!bPossessed) {
+					Controller->Possess(Pawns.Target);
+				}
+			}));
+
+		Controller->Possess(Pawns.Other);
+		TestTrue(TEXT("The controller has the requested pawn"), Controller->GetPawn() == Pawns.Other);
+		TestTrue(TEXT("The binder has the requested pawn"), CurrentPawn == Pawns.Other);
+
+		const auto IsPossessed = [](APawn* Pawn) { return UGCFGameFeatureFunctionLibrary::IsFeatureReady(Pawn, GCF::Names::Feature_Pawn_Possessed); };
+		TestFalse(TEXT("The old pawn is possessed"), IsPossessed(Pawns.Attacker));
+		TestFalse(TEXT("The third pawn is possessed"), IsPossessed(Pawns.Target));
+		TestTrue(TEXT("The requested pawn is possessed"), IsPossessed(Pawns.Other));
+	});
+	return true;
+}
+
+/** Checks that the binders of a controller warn if it cannot report its pawn. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFControllerWithoutTrackerTest, "GCF.Possession.ControllerWithoutTracker", GCFGameTestFlags)
+bool FGCFControllerWithoutTrackerTest::RunTest(const FString& Parameters)
+{
+	AddExpectedMessagePlain(TEXT("has no UGCFControllerPossessionComponent"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, 2);
+
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		AAIController* AI = Pawns.Other->GetWorld()->SpawnActor<AAIController>();
+		AI->Possess(Pawns.Other);
+
+		UGameFrameworkComponentManager* Manager = UGameFrameworkComponentManager::GetForActor(AI);
+		FGCFControllerPossessionBinder::CreateBinder(Manager, AI, FGCFBooleanStateSignature());
+		FGCFPossessedPawnReadyStateBinder::CreateBinder(Manager, AI, FGCFOnPawnReadyStateChangedNative::FDelegate());
+		AI->Destroy();
 	});
 	return true;
 }

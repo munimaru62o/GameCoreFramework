@@ -4,19 +4,22 @@
 #pragma once
 
 #include "System/Binder/GCFContextBinder.h"
+#include "System/Binder/GCFControllerPossessionBinder.h"
 #include "System/Lifecycle/GCFStateTypes.h"
 
 class UGameFrameworkComponentManager;
 class FGCFDelegateHandle;
 class AController;
+class APawn;
 
 /**
  * A dynamic binder that tracks the "Ready State" of whatever Pawn is currently possessed by a specific Controller.
  *
  * Mechanism (Chain Reaction):
- * 1. Monitors the Controller for possession events (Possessed / Unpossessed).
+ * 1. Follows the pawn of the controller with an FGCFControllerPossessionBinder. See there for what the controller needs.
  * 2. When a Pawn is possessed, it automatically creates a scoped binding to that Pawn's Ready State.
- * 3. When unpossessed (or swapped), it releases the old binding and waits for the new one.
+ * 3. When unpossessed (or swapped), it releases the old binding and reports the old pawn with EGCFPawnReadyState::None.
+ *    The state of the pawn itself is not enough, because another player can already have the pawn.
  * - Persistent: keeps listening after resolving to follow later possession changes (e.g., respawn).
  *
  * Use Case:
@@ -45,26 +48,28 @@ public:
 private:
 	FGCFPossessedPawnReadyStateBinder(UGameFrameworkComponentManager* InGFCM, AController* InController, FGCFOnPawnReadyStateChangedNative::FDelegate&& InDelegate);
 
-	/** Resets the tracker handle. */
-	void Deactivate() override;
+	/** Stops listening to the controller and its pawn. */
+	virtual void Deactivate() override;
 
 	/**
-	 * Checks if the controller already possesses a pawn and binds to it.
+	 * Starts listening to the controller. If it already has a pawn, binds to it.
 	 * @return true if bound to the current pawn's ready state.
 	 */
 	virtual bool TryResolveImmediate() override;
 
-	/**
-	 * Handles dynamic possession/unpossession events to swap the internal binding.
-	 */
-	virtual bool TryResolveEvent(AActor* Actor, FName EventName) override;
+	void HandlePossessionChanged(AActor* Actor, bool bPossessed);
 
 private:
 	TWeakObjectPtr<AController> Controller;
+
+	/** The pawn whose ready state is followed. */
 	TWeakObjectPtr<APawn> Pawn;
 
 	/** RAII handle for the currently possessed pawn's ready state delegate. */
 	TUniquePtr<FGCFDelegateHandle> TrackerHandle;
 
 	FGCFOnPawnReadyStateChangedNative::FDelegate Delegate;
+
+	/** Follows which pawn the controller has. */
+	TUniquePtr<FGCFControllerPossessionBinder> PossessionBinder;
 };

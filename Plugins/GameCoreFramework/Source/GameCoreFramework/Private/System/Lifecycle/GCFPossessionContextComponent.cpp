@@ -41,18 +41,15 @@ void UGCFPossessionContextComponent::EndPlay(const EEndPlayReason::Type EndPlayR
 
 void UGCFPossessionContextComponent::HandlePawnChanged(APawn* OldPawn, APawn* NewPawn)
 {
+	// These notifications describe the pawn. Listeners that follow a controller use UGCFControllerPossessionComponent instead.
+
 	// [Order matters] Always notify "Unpossess" first.
 	// This ensures that systems monitoring the old Pawn clean up before the new Pawn starts logic.
-	if (OldPawn) {
+	// On clients, the new controller can be notified before this one. It notifies the pawn then.
+	if (OldPawn && !IsPossessedByAnotherPlayer(OldPawn)) {
 		NotifyUnPossessed(OldPawn);
-
-		// On clients, the new controller can be notified before this one. The pawn is still possessed then.
-		if (IsPossessedByAnotherPlayer(OldPawn)) {
-			NotifyPossessed(OldPawn);
-		}
 	}
 
-	// Notify "Possess" for the new Pawn.
 	if (NewPawn) {
 		NotifyPossessed(NewPawn);
 	}
@@ -82,6 +79,10 @@ void UGCFPossessionContextComponent::CheckAndUpdatePlayerPossessionState()
 
 void UGCFPossessionContextComponent::NotifyPossessed(APawn* Pawn)
 {
+	// The pawn is still possessed if its previous controller has not been notified yet. Do not skip the notification then:
+	// the components of the pawn register their input for the new controller when the pawn becomes possessed.
+	NotifyUnPossessed(Pawn);
+
 	UGCFGameFeatureFunctionLibrary::ReadyFeature(this, Pawn, GCF::Names::Feature_Pawn_Possessed);
 	BroadcastEvent(Pawn, GCF::Names::Event_Pawn_OnPossessed);
 }
@@ -89,6 +90,10 @@ void UGCFPossessionContextComponent::NotifyPossessed(APawn* Pawn)
 
 void UGCFPossessionContextComponent::NotifyUnPossessed(APawn* Pawn)
 {
+	if (!UGCFGameFeatureFunctionLibrary::IsFeatureReady(Pawn, GCF::Names::Feature_Pawn_Possessed)) {
+		return;
+	}
+
 	UGCFGameFeatureFunctionLibrary::InitFeature(this, Pawn, GCF::Names::Feature_Pawn_Possessed);
 	BroadcastEvent(Pawn, GCF::Names::Event_Pawn_OnUnPossessed);
 }

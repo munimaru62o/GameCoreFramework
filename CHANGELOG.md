@@ -8,6 +8,12 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 ## [Unreleased]
 
+### Changed
+
+- `FGCFControllerPossessionBinder` and `FGCFPossessedPawnReadyStateBinder` now follow the controller itself instead of the possession events of the pawns. The controller needs a `UGCFControllerPossessionComponent`, which `AGCFPlayerController` has. Without it, a warning is logged.
+  - `FGCFPossessedPawnReadyStateBinder` now always reports `EGCFPawnReadyState::None` when the controller loses its pawn.
+- When a pawn moves from one local player to another on a client, it is now told once that it was unpossessed and possessed again, when the new player gets it. Before, this happened when the old player lost it, after the new player had already been reported.
+
 ## [0.11.0] - 2026-12-27
 
 This is the first release in this repository. The optional features are now separate plugins, and many problems with multiplayer and with switching pawns are fixed.
