@@ -508,6 +508,143 @@ bool FGCFSwitchWhileBindingTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+/** Checks that listeners that never stop switching pawns cannot freeze the game, and that the next change of any controller repairs the reported state. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFEndlessSwitchTest, "GCF.Possession.EndlessSwitch", GCFGameTestFlags)
+bool FGCFEndlessSwitchTest::RunTest(const FString& Parameters)
+{
+	// The engine notifies the controller twice per call of Possess. The second notification tries again and is stopped, too.
+	AddExpectedMessagePlain(TEXT("switch pawns endlessly"), ELogVerbosity::Error, EAutomationExpectedMessageFlags::Contains, 2);
+
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APlayerController* Controller = Pawns.PlayerController;
+		APlayerController* Bystander = Controller->GetWorld()->SpawnActor<APlayerController>(Controller->GetClass());
+		if (!TestNotNull(TEXT("Second controller"), Bystander)) {
+			return;
+		}
+		const UGCFControllerPossessionComponent* Component = Controller->FindComponentByClass<UGCFControllerPossessionComponent>();
+
+		// The listener stops by itself, so that the test fails instead of freezing.
+		constexpr int32 MaxReports = 100;
+		int32 NumReports = 0;
+		TUniquePtr<FGCFDelegateHandle> Handle = UGCFStateFunctionLibrary::BindPossessionScoped(
+			Controller, FOnPossessedPawnChangedNative::FDelegate::CreateLambda([&](APawn*, APawn* NewPawn) {
+				if (++NumReports < MaxReports && NewPawn) {
+					Controller->Possess(NewPawn == Pawns.Other ? Pawns.Target : Pawns.Other);
+				}
+			}), false);
+
+		Controller->Possess(Pawns.Other);
+		TestTrue(TEXT("The reports ended before the listener stopped"), NumReports < MaxReports);
+		TestNull(TEXT("Reported pawn after the reports were stopped"), Component->GetCurrentPawn());
+
+		Handle.Reset();
+		SetReplicatedPawn(Bystander, Pawns.Attacker);
+		APawn* CurrentPawn = Controller->GetPawn();
+		TestNotNull(TEXT("Pawn of the controller"), CurrentPawn);
+		TestTrue(TEXT("The pawn is reported with the next change of another controller"), Component->GetCurrentPawn() == CurrentPawn);
+		TestTrue(TEXT("The pawn is possessed"), UGCFGameFeatureFunctionLibrary::IsFeatureReady(CurrentPawn, GCF::Names::Feature_Pawn_Possessed));
+
+		Controller->UnPossess();
+		TestNull(TEXT("Reported pawn after leaving it"), Component->GetCurrentPawn());
+		Bystander->Destroy();
+	});
+	return true;
+}
+
+/** Checks the order of the reports if two controllers take a pawn from each other endlessly. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFEndlessHandoverTest, "GCF.Possession.EndlessHandover", GCFGameTestFlags)
+bool FGCFEndlessHandoverTest::RunTest(const FString& Parameters)
+{
+	AddExpectedMessagePlain(TEXT("switch pawns endlessly"), ELogVerbosity::Error, EAutomationExpectedMessageFlags::Contains, 1);
+
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APawn* Pawn = Pawns.Other;
+		APlayerController* First = Pawns.PlayerController;
+		APlayerController* Second = First->GetWorld()->SpawnActor<APlayerController>(First->GetClass());
+		if (!TestNotNull(TEXT("Second controller"), Second)) {
+			return;
+		}
+		First->UnPossess();
+
+		constexpr int32 MaxReports = 100;
+		int32 NumReports = 0;
+		bool bHandOver = true;
+		bool bInOrder = true;
+		const APlayerController* Holder = nullptr;
+		const auto Follow = [&](APlayerController* Controller, APlayerController* NextController) {
+			return UGCFStateFunctionLibrary::BindPossessionScoped(
+				Controller, FOnPossessedPawnChangedNative::FDelegate::CreateLambda([&, Controller, NextController](APawn*, APawn* NewPawn) {
+					// A gain needs a free pawn, and a loss has to come from the holder.
+					bInOrder &= Holder == (NewPawn ? nullptr : Controller);
+					Holder = NewPawn ? Controller : nullptr;
+					if (++NumReports < MaxReports && NewPawn && bHandOver) {
+						SetReplicatedPawn(Controller, nullptr);
+						SetReplicatedPawn(NextController, NewPawn);
+					}
+				}), false);
+		};
+		const TUniquePtr<FGCFDelegateHandle> FirstHandle = Follow(First, Second);
+		const TUniquePtr<FGCFDelegateHandle> SecondHandle = Follow(Second, First);
+
+		SetReplicatedPawn(First, Pawn);
+		TestTrue(TEXT("The reports ended before the listeners stopped"), NumReports < MaxReports);
+		TestNull(TEXT("Reported holder after the reports were stopped"), Holder);
+
+		bHandOver = false;
+		SetReplicatedPawn(First, nullptr);
+		SetReplicatedPawn(Second, Pawn);
+		TestTrue(TEXT("The next holder is reported"), Holder == Second);
+		TestTrue(TEXT("The pawn was never reported by two controllers, and every gain followed a loss"), bInOrder);
+		Second->Destroy();
+	});
+	return true;
+}
+
+/** Checks that the protection against endless switching does not affect a pawn that passes through many controllers in one call. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFManyControllersTest, "GCF.Possession.ManyControllers", GCFGameTestFlags)
+bool FGCFManyControllersTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APawn* Pawn = Pawns.Attacker;
+		UWorld* World = Pawns.PlayerController->GetWorld();
+
+		constexpr int32 NumControllers = 40;
+		TArray<APlayerController*> Controllers;
+		for (int32 Index = 0; Index < NumControllers; ++Index) {
+			Controllers.Add(World->SpawnActor<APlayerController>(Pawns.PlayerController->GetClass()));
+		}
+		if (!TestFalse(TEXT("A controller is missing"), Controllers.Contains(nullptr))) {
+			return;
+		}
+
+		int32 NumGains = 0;
+		TArray<TUniquePtr<FGCFDelegateHandle>> Handles;
+		for (int32 Index = 0; Index < NumControllers; ++Index) {
+			APlayerController* Controller = Controllers[Index];
+			APlayerController* NextController = Controllers.IsValidIndex(Index + 1) ? Controllers[Index + 1] : nullptr;
+			Handles.Add(UGCFStateFunctionLibrary::BindPossessionScoped(
+				Controller, FOnPossessedPawnChangedNative::FDelegate::CreateLambda([&NumGains, Controller, NextController](APawn*, APawn* NewPawn) {
+					NumGains += NewPawn ? 1 : 0;
+					if (NewPawn && NextController) {
+						SetReplicatedPawn(Controller, nullptr);
+						SetReplicatedPawn(NextController, NewPawn);
+					}
+				}), false));
+		}
+
+		SetReplicatedPawn(Controllers[0], Pawn);
+		TestEqual(TEXT("Number of controllers that reported the pawn"), NumGains, NumControllers);
+		TestTrue(TEXT("The last controller reports the pawn"),
+			Controllers.Last()->FindComponentByClass<UGCFControllerPossessionComponent>()->GetCurrentPawn() == Pawn);
+
+		Handles.Reset();
+		for (APlayerController* Controller : Controllers) {
+			Controller->Destroy();
+		}
+	});
+	return true;
+}
+
 /** Checks that the binders of a controller warn if it cannot report its pawn. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFControllerWithoutTrackerTest, "GCF.Possession.ControllerWithoutTracker", GCFGameTestFlags)
 bool FGCFControllerWithoutTrackerTest::RunTest(const FString& Parameters)
