@@ -3,6 +3,7 @@
 
 #include "Player/GCFControllerPossessionComponent.h"
 
+#include "Engine/World.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 
@@ -161,6 +162,19 @@ bool UGCFControllerPossessionComponent::HasGainedPawn() const
 }
 
 
+UGCFControllerPossessionComponent* UGCFControllerPossessionComponent::FindPreviousHolder() const
+{
+	const APawn* Pawn = LatestPawn.Pawn.Get();
+	for (FConstControllerIterator It = GetWorld()->GetControllerIterator(); It; ++It) {
+		ThisClass* Component = FindGCFControllerPossessionComponent(It->Get());
+		if (Component && Component != this && Component->GetCurrentPawn() == Pawn) {
+			return Component;
+		}
+	}
+	return nullptr;
+}
+
+
 void UGCFControllerPossessionComponent::MarkChanged()
 {
 	// Remember the loss, because the controller can have the pawn again when the change is reported.
@@ -197,7 +211,12 @@ bool UGCFControllerPossessionComponent::ReportNextChange()
 	for (const TWeakObjectPtr<ThisClass>& Item : ChangedComponents) {
 		ThisClass* Component = Item.Get();
 		if (Component && Component->HasGainedPawn()) {
-			Component->SetCurrentPawn(Component->LatestPawn);
+			// The previous controller may not have been told yet, because the order in which a delegate calls its listeners is not defined.
+			if (ThisClass* PreviousHolder = Component->FindPreviousHolder()) {
+				PreviousHolder->MarkChanged();
+			} else {
+				Component->SetCurrentPawn(Component->LatestPawn);
+			}
 			return true;
 		}
 	}

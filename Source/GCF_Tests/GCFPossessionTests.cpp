@@ -410,6 +410,38 @@ bool FGCFLinkedBothWaysTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+/** Checks that the old player loses a pawn first, even if the new player had it before and is therefore told about the change first. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFHandedBackTest, "GCF.Possession.HandedBack", GCFGameTestFlags)
+bool FGCFHandedBackTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APawn* Pawn = Pawns.Other;
+		APlayerController* First = Pawns.PlayerController;
+		APlayerController* Second = First->GetWorld()->SpawnActor<APlayerController>(First->GetClass());
+		if (!TestNotNull(TEXT("Second controller"), Second)) {
+			return;
+		}
+
+		// The pawn of the second controller is not replicated as null in between if the pawn moves there and back quickly.
+		SetReplicatedPawn(Second, Pawn);
+		SetReplicatedPawn(First, Pawn);
+
+		FString Events;
+		const TUniquePtr<FGCFPawnPossessionBinder> Binder = FGCFPawnPossessionBinder::CreateBinder(
+			UGameFrameworkComponentManager::GetForActor(Pawn), Pawn,
+			FGCFBooleanStateSignature::CreateLambda([&Events](AActor*, bool bPossessed) { Events += bPossessed ? TEXT("+") : TEXT("-"); }));
+
+		SetReplicatedController(Pawn, Second);
+		TestEqual(TEXT("Events of the pawn"), Events, TEXT("-+"));
+		TestTrue(TEXT("The pawn is possessed"), UGCFGameFeatureFunctionLibrary::IsFeatureReady(Pawn, GCF::Names::Feature_Pawn_Possessed));
+
+		SetReplicatedPawn(First, nullptr);
+		TestEqual(TEXT("Events of the pawn after the first controller was updated"), Events, TEXT("-+"));
+		Second->Destroy();
+	});
+	return true;
+}
+
 /** Checks that a listener can release the pawn while it is reported because the pawn has just received its controller. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFReleaseWhenLinkedTest, "GCF.Possession.ReleaseWhenLinked", GCFGameTestFlags)
 bool FGCFReleaseWhenLinkedTest::RunTest(const FString& Parameters)

@@ -86,12 +86,15 @@ private:
 	/** True if the latest pawn has to be reported. */
 	bool HasGainedPawn() const;
 
+	/** Finds another controller that has not reported the loss of the latest pawn yet. */
+	UGCFControllerPossessionComponent* FindPreviousHolder() const;
+
 	void MarkChanged();
 
 	/** Reports the changes of all controllers one after another. */
 	static void ReportChanges();
 
-	/** Reports a single loss or gain. Returns false if there is nothing left to report. */
+	/** Reports a single loss or gain, or adds a loss that has to be reported first. Returns false if there is nothing left to report. */
 	static bool ReportNextChange();
 
 	/** Commits the pawn and broadcasts the change. */
