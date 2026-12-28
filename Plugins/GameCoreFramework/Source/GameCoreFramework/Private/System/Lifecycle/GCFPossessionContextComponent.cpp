@@ -6,6 +6,7 @@
 #include "GCFShared.h"
 #include "Actor/GCFActorFunctionLibrary.h"
 #include "Components/GameFrameworkComponentManager.h"
+#include "Player/GCFControllerPossessionComponent.h"
 #include "System/Lifecycle/GCFStateFunctionLibrary.h"
 #include "System/Lifecycle/GCFGameFeatureFunctionLibrary.h"
 #include "System/GCFDebugFunctionLibrary.h"
@@ -82,6 +83,16 @@ void UGCFPossessionContextComponent::NotifyPossessed(APawn* Pawn)
 	// The pawn is still possessed if its previous controller has not been notified yet. Do not skip the notification then:
 	// the components of the pawn register their input for the new controller when the pawn becomes possessed.
 	NotifyUnPossessed(Pawn);
+
+	// A listener can switch pawns while the old state is being reported. The newer change has been reported then.
+	const UGCFControllerPossessionComponent* Tracker = UGCFControllerPossessionComponent::FindGCFControllerPossessionComponent(GetOwner());
+	if (!Tracker || Tracker->GetCurrentPawn() != Pawn) {
+		return;
+	}
+
+	if (UGCFGameFeatureFunctionLibrary::IsFeatureReady(Pawn, GCF::Names::Feature_Pawn_Possessed)) {
+		return;
+	}
 
 	UGCFGameFeatureFunctionLibrary::ReadyFeature(this, Pawn, GCF::Names::Feature_Pawn_Possessed);
 	BroadcastEvent(Pawn, GCF::Names::Event_Pawn_OnPossessed);

@@ -61,6 +61,9 @@ private:
 	 */
 	virtual bool TryResolveImmediate() override;
 
+	/** True if this is the pawn that the controller has now. Pass null to check that it has none. */
+	bool IsCurrentPawn(const APawn* InPawn) const;
+
 	void HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
 
 private:

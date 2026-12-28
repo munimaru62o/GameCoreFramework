@@ -39,28 +39,35 @@ bool FGCFControllerPossessionBinder::TryResolveImmediate()
 }
 
 
+bool FGCFControllerPossessionBinder::IsCurrentPawn(const APawn* InPawn) const
+{
+	const UGCFControllerPossessionComponent* Tracker = UGCFControllerPossessionComponent::FindGCFControllerPossessionComponent(Controller.Get());
+	return Tracker && Tracker->GetCurrentPawn() == InPawn;
+}
+
+
 void FGCFControllerPossessionBinder::HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn)
 {
-	// Another listener can switch pawns while the controller is still notifying. The newer change has been reported then.
-	const UGCFControllerPossessionComponent* Tracker = UGCFControllerPossessionComponent::FindGCFControllerPossessionComponent(Controller.Get());
-	if (!Tracker || Tracker->GetCurrentPawn() != NewPawn) {
+	// A listener can switch pawns while the controller is still notifying. The newer change has been reported then.
+	if (!IsCurrentPawn(NewPawn)) {
 		return;
 	}
 
 	// Also true if the pawn no longer exists.
 	const bool bHadPawn = !Pawn.IsExplicitlyNull();
-	if (NewPawn ? Pawn == NewPawn : !bHadPawn) {
+	if (NewPawn && Pawn == NewPawn) {
 		return; // Already reported
 	}
 
-	APawn* LostPawn = Pawn.Get();
-	Pawn = NewPawn;
-
 	SetResolving(true);
 	if (bHadPawn) {
+		// The new pawn is set only when it is reported, so that a switch during this call does not report it as lost.
+		APawn* LostPawn = Pawn.Get();
+		Pawn.Reset();
 		Delegate.ExecuteIfBound(LostPawn, false);
 	}
-	if (NewPawn && Pawn == NewPawn) {
+	if (NewPawn && Pawn.IsExplicitlyNull() && IsCurrentPawn(NewPawn)) {
+		Pawn = NewPawn;
 		Delegate.ExecuteIfBound(NewPawn, true);
 	}
 	SetResolving(false);

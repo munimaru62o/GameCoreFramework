@@ -41,7 +41,10 @@ private:
 	/** Callback function executed when the Controller's possession changes. */
 	void HandlePawnChanged(APawn* OldPawn, APawn* NewPawn);
 
-	/** Marks the pawn as possessed and sends the event. If it is still possessed, it is reported as unpossessed first. */
+	/**
+	 * Marks the pawn as possessed and sends the event. If it is still possessed, it is reported as unpossessed first.
+	 * Does nothing more if this controller no longer has the pawn after that.
+	 */
 	void NotifyPossessed(APawn* Pawn);
 
 	/** Marks the pawn as no longer possessed and sends the event. Does nothing if it is not possessed. */
