@@ -87,13 +87,7 @@ protected:
 	 */
 	virtual void HandleExtension(AActor* Actor, FName EventName);
 
-protected:
-	TWeakObjectPtr<UGameFrameworkComponentManager> GFCM;
-	TSoftClassPtr<AActor> ReceiverClass;
-	TSharedPtr<FComponentRequestHandle> ExtensionHandle;
-
-private:
-	/** Marks the start / end of TryResolveImmediate / TryResolveEvent. No-op when checks are disabled. */
+	/** Marks the start / end of a callback, such as TryResolveImmediate / TryResolveEvent. No-op when checks are disabled. */
 	void SetResolving(bool bValue)
 	{
 #if DO_CHECK
@@ -101,6 +95,12 @@ private:
 #endif
 	}
 
+protected:
+	TWeakObjectPtr<UGameFrameworkComponentManager> GFCM;
+	TSoftClassPtr<AActor> ReceiverClass;
+	TSharedPtr<FComponentRequestHandle> ExtensionHandle;
+
+private:
 	/** Whether to keep listening after resolving. Fixed per binder type. */
 	EGCFBinderLifetime Lifetime;
 

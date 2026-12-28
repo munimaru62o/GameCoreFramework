@@ -4,57 +4,48 @@
 #include "System/Binder/GCFControllerPossessionBinder.h"
 
 #include "GCFShared.h"
-#include "GameFramework/PlayerState.h"
+#include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
+#include "Player/GCFControllerPossessionComponent.h"
+#include "System/Lifecycle/GCFStateFunctionLibrary.h"
 
 
 FGCFControllerPossessionBinder::FGCFControllerPossessionBinder(UGameFrameworkComponentManager * InGFCM, AController * InController, FGCFBooleanStateSignature && InDelegate)
-	: FGCFContextBinder(InGFCM, APawn::StaticClass(), EGCFBinderLifetime::Persistent)
+	: FGCFContextBinder(InGFCM, nullptr, EGCFBinderLifetime::Persistent) // No extension events
 	, Controller(InController)
 	, Delegate(MoveTemp(InDelegate))
 {};
 
 
-bool FGCFControllerPossessionBinder::TryResolveImmediate()
+void FGCFControllerPossessionBinder::Deactivate()
 {
-	if (AController* TargetController = Controller.Get()) {
-		if (APawn* CurrentPawn = TargetController->GetPawn()) {
-			// Remember the pawn so that the matching UnPossessed event can be verified later.
-			Pawn = CurrentPawn;
-			Delegate.ExecuteIfBound(CurrentPawn, true);
-			return true;
-		}
-	}
-	return false;
+	PossessionHandle.Reset();
+	FGCFContextBinder::Deactivate();
 }
 
 
-bool FGCFControllerPossessionBinder::TryResolveEvent(AActor* Actor, FName EventName)
+bool FGCFControllerPossessionBinder::TryResolveImmediate()
 {
-	if (EventName == GCF::Names::Event_Pawn_OnPossessed) {
-		if (APawn* NewPawn = Cast<APawn>(Actor)) {
-			// Check if this pawn is possessed by OUR controller
-			if (NewPawn->GetController() == Controller) {
-				// Already reported by TryResolveImmediate (the event can arrive after activation for the same pawn).
-				if (NewPawn == Pawn) {
-					return true;
-				}
-				Pawn = NewPawn;
-				Delegate.ExecuteIfBound(Actor, true);
-				return true;
-			}
+	if (!PossessionHandle) {
+		PossessionHandle = UGCFStateFunctionLibrary::BindPossessionScoped(
+			Controller.Get(), FOnPossessedPawnChangedNative::FDelegate::CreateRaw(this, &FGCFControllerPossessionBinder::HandlePossessedPawnChanged));
+		if (!PossessionHandle && Controller.IsValid()) {
+			UE_LOG(LogGCFSystem, Warning, TEXT("FGCFControllerPossessionBinder: [%s] has no UGCFControllerPossessionComponent, so changes of its pawn are not reported."),
+				   *GetNameSafe(Controller.Get()));
 		}
 	}
+	const UGCFControllerPossessionComponent* Tracker = UGCFControllerPossessionComponent::FindGCFControllerPossessionComponent(Controller.Get());
+	return Tracker && Tracker->GetCurrentPawn();
+}
 
-	if (EventName == GCF::Names::Event_Pawn_OnUnPossessed) {
-		if (APawn* OldPawn = Cast<APawn>(Actor)) {
-			// Check if the unpossessed pawn is the one we were tracking
-			if (OldPawn == Pawn) {
-				Pawn.Reset();
-				Delegate.ExecuteIfBound(Actor, false);
-				return true;
-			}
-		}
+
+void FGCFControllerPossessionBinder::HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn)
+{
+	SetResolving(true);
+	if (NewPawn) {
+		Delegate.ExecuteIfBound(NewPawn, true);
+	} else {
+		Delegate.ExecuteIfBound(OldPawn, false);
 	}
-	return false;
+	SetResolving(false);
 }

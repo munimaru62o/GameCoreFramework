@@ -8,6 +8,20 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 
 ## [Unreleased]
 
+### Changed
+
+- `FGCFControllerPossessionBinder` and `FGCFPossessedPawnReadyStateBinder` now follow the controller itself instead of the possession events of the pawns. The controller needs a `UGCFControllerPossessionComponent`, which `AGCFPlayerController` has. Without it, a warning is logged.
+  - `FGCFPossessedPawnReadyStateBinder` now always reports `EGCFPawnReadyState::None` when the controller loses its pawn.
+- `UGCFControllerPossessionComponent` now reports the changes of all controllers in order:
+  - A pawn is reported only when the pawn and the controller refer to each other.
+  - A switch is always reported as a loss followed by a gain, also on clients. If a pawn moves to another local player, the old player loses it before the new player gets it.
+  - If a listener changes the pawn of a controller, this is reported after all listeners know the current change. Before, it was reported immediately, and other listeners received the changes in the wrong order.
+
+### Fixed
+
+- On clients with split screen, a pawn that moved to another player could be reported while it still had its old controller, so its input was registered for the old player.
+- A development build could stop with a failed check if a listener changed the pawn of a controller while a client received that pawn.
+
 ## [0.11.0] - 2026-12-27
 
 This is the first release in this repository. The optional features are now separate plugins, and many problems with multiplayer and with switching pawns are fixed.

@@ -8,18 +8,23 @@
 
 class UGameFrameworkComponentManager;
 class AController;
+class APawn;
 
 /**
  * A specialized binder that monitors possession changes for a specific Controller.
  *
  * Mechanism:
- * - It listens to extension events from ALL Pawns (via APawn::StaticClass).
- * - It filters these events to check if the interacting Controller matches the specific target Controller.
+ * - It listens to the UGCFControllerPossessionComponent of the controller, which AGCFPlayerController has.
+ *   Without that component, the delegate is never called, and a warning is logged.
+ * - It does not use the possession events of the pawns, because those do not tell which controller has the pawn.
+ *
+ * It only tells which pawn the controller has. To also know if that pawn is ready, use FGCFPossessedPawnReadyStateBinder.
  *
  * Use Case:
  * - Useful for initializing UI or camera systems that need to react whenever the player's "Body" changes.
  * - Fires 'true' when the specific controller possesses a pawn.
  * - Fires 'false' when the specific controller unpossesses its pawn.
+ * - When the controller switches pawns, it fires 'false' for the old pawn first, then 'true' for the new one.
  * - Persistent: keeps listening after resolving to follow later possession changes (e.g., respawn).
  */
 class GAMECOREFRAMEWORK_API FGCFControllerPossessionBinder final : public FGCFContextBinder
@@ -30,7 +35,7 @@ public:
 	 *
 	 * @param InGFCM        The GameFrameworkComponentManager instance.
 	 * @param InController  The controller to monitor.
-	 * @param InDelegate    The callback to execute on possession change (true=Possessed, false=Unpossessed).
+	 * @param InDelegate    The callback to execute on possession change (true=Possessed, false=Unpossessed). The actor is null if the old pawn no longer exists.
 	 * @param bAutoActivate If true, starts monitoring immediately.
 	 */
 	static TUniquePtr<FGCFControllerPossessionBinder> CreateBinder(UGameFrameworkComponentManager* InGFCM, AController* InController, FGCFBooleanStateSignature&& InDelegate, bool bAutoActivate = true)
@@ -42,30 +47,28 @@ public:
 		return Binder;
 	}
 
+	/** Stops listening to the controller. */
+	virtual void Deactivate() override;
+
 private:
 	FGCFControllerPossessionBinder(UGameFrameworkComponentManager* InGFCM, AController* InController, FGCFBooleanStateSignature&& InDelegate);
 
 	/**
-	 * Fires 'true' immediately if the controller already possesses a pawn at activation time.
-	 * Possession events are not replayed, so without this a binder created after possession would never fire.
-	 * @return true if the controller already possesses a pawn.
+	 * Starts listening to the controller.
+	 * Fires 'true' immediately if it already has a pawn, because possession changes are not replayed.
+	 * @return true if the controller already has a pawn.
 	 */
 	virtual bool TryResolveImmediate() override;
 
-	/**
-	 * Checks global pawn events and filters them for the target controller.
-	 *
-	 * @return true if the event was relevant to this controller (Possessed/Unpossessed), false otherwise.
-	 */
-	virtual bool TryResolveEvent(AActor* Actor, FName EventName) override;
+	void HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
 
 private:
-	/** The currently possessed pawn (used to verify unpossession events). */
-	TWeakObjectPtr<APawn> Pawn;
-
 	/** The target controller to monitor. */
 	TWeakObjectPtr<AController> Controller;
 
 	/** Callback delegate. */
 	FGCFBooleanStateSignature Delegate;
+
+	/** RAII handle for the possession changes of the controller. */
+	TUniquePtr<FGCFDelegateHandle> PossessionHandle;
 };

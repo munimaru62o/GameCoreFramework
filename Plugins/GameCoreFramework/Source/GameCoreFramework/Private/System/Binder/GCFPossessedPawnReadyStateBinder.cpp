@@ -10,7 +10,7 @@
 
 
 FGCFPossessedPawnReadyStateBinder::FGCFPossessedPawnReadyStateBinder(UGameFrameworkComponentManager* InGFCM, AController* InController, FGCFOnPawnReadyStateChangedNative::FDelegate&& InDelegate)
-	: FGCFContextBinder(InGFCM, APawn::StaticClass(), EGCFBinderLifetime::Persistent)
+	: FGCFContextBinder(InGFCM, nullptr, EGCFBinderLifetime::Persistent) // No extension events
 	, Controller(InController)
 	, Delegate(MoveTemp(InDelegate))
 {};
@@ -18,6 +18,7 @@ FGCFPossessedPawnReadyStateBinder::FGCFPossessedPawnReadyStateBinder(UGameFramew
 
 void FGCFPossessedPawnReadyStateBinder::Deactivate()
 {
+	PossessionBinder.Reset();
 	TrackerHandle.Reset();
 	FGCFContextBinder::Deactivate();
 }
@@ -25,47 +26,22 @@ void FGCFPossessedPawnReadyStateBinder::Deactivate()
 
 bool FGCFPossessedPawnReadyStateBinder::TryResolveImmediate()
 {
-	if (Controller.Get()) {
-		if (APawn* CurrentPawn = Controller->GetPawn()) {
-			Pawn = CurrentPawn;
-			// Bind to the current pawn immediately
-			TrackerHandle = UGCFStateFunctionLibrary::BindPawnReadyStateScoped(CurrentPawn, Delegate);
-			if (TrackerHandle.IsValid()) {
-				return true;
-			}
-		}
+	if (!PossessionBinder) {
+		PossessionBinder = FGCFControllerPossessionBinder::CreateBinder(
+			GFCM.Get(), Controller.Get(), FGCFBooleanStateSignature::CreateRaw(this, &FGCFPossessedPawnReadyStateBinder::HandlePossessionChanged));
 	}
-	return false;
+	return TrackerHandle.IsValid();
 }
 
 
-bool FGCFPossessedPawnReadyStateBinder::TryResolveEvent(AActor* Actor, FName EventName)
+void FGCFPossessedPawnReadyStateBinder::HandlePossessionChanged(AActor* Actor, bool bPossessed)
 {
-	// Handle Possession: A pawn was possessed by someone
-	if (EventName == GCF::Names::Event_Pawn_OnPossessed) {
-		if (APawn* NewPawn = Cast<APawn>(Actor)) {
-			// Was it OUR controller?
-			if (NewPawn->GetController() == Controller) {
+	APawn* Pawn = Cast<APawn>(Actor);
+	TrackerHandle.Reset();
 
-				// Switch binding to the new pawn
-				Pawn = NewPawn;
-				TrackerHandle = UGCFStateFunctionLibrary::BindPawnReadyStateScoped(NewPawn, Delegate);
-				return true;
-			}
-		}
+	if (bPossessed) {
+		TrackerHandle = UGCFStateFunctionLibrary::BindPawnReadyStateScoped(Pawn, Delegate);
+	} else {
+		Delegate.ExecuteIfBound(FGCFPawnReadyStateSnapshot(Pawn, EGCFPawnReadyState::None));
 	}
-
-	// Handle Unpossession: A pawn was unpossessed
-	if (EventName == GCF::Names::Event_Pawn_OnUnPossessed) {
-		if (APawn* OldPawn = Cast<APawn>(Actor)) {
-			// Was it the pawn we were tracking?
-			if (OldPawn == Pawn) {
-				// Unbind (stop listening to the old pawn's state)
-				Pawn.Reset();
-				TrackerHandle.Reset();
-				return true;
-			}
-		}
-	}
-	return false;
 }
