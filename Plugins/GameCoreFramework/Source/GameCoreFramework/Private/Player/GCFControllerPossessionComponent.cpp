@@ -5,8 +5,10 @@
 
 #include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
-#include "System/Binder/GCFPawnControllerAssignedBinder.h"
-#include "Components/GameFrameworkComponentManager.h"
+
+
+TArray<TWeakObjectPtr<UGCFControllerPossessionComponent>> UGCFControllerPossessionComponent::ChangedComponents;
+bool UGCFControllerPossessionComponent::bIsReporting = false;
 
 
 UGCFControllerPossessionComponent::UGCFControllerPossessionComponent(const FObjectInitializer& ObjectInitializer)
@@ -18,14 +20,17 @@ UGCFControllerPossessionComponent::UGCFControllerPossessionComponent(const FObje
 
 FDelegateHandle UGCFControllerPossessionComponent::RegisterAndExecuteDelegate(const FOnPossessedPawnChangedNative::FDelegate& Delegate, bool bExecuteImmediately)
 {
-	if (bExecuteImmediately) {
-		// Even if CachedPawn is null, we might want to notify "Current is Null" depending on usage.
-		// Usually, we only notify if we have a valid pawn, OR if the system expects an immediate callback regardless.
-		if (CachedPawn.IsValid()) {
-			Delegate.ExecuteIfBound(nullptr, CachedPawn.Get());
+	FDelegateHandle Handle;
+	{
+		// If the delegate switches pawns, report that after it was added. Otherwise it would miss the change.
+		TGuardValue<bool> ReportingGuard(bIsReporting, true);
+		if (bExecuteImmediately && CachedPawn.Pawn.IsValid()) {
+			Delegate.ExecuteIfBound(nullptr, CachedPawn.Pawn.Get());
 		}
+		Handle = OnPawnChangedNative.Add(Delegate);
 	}
-	return OnPawnChangedNative.Add(Delegate);
+	ReportChanges();
+	return Handle;
 }
 
 
@@ -53,9 +58,9 @@ void UGCFControllerPossessionComponent::BeginPlay()
 void UGCFControllerPossessionComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	NewPawnHandle.Reset();
-	PendingPawnReadyHandle.Reset();
-	CachedPawn.Reset();
-	PendingPawn.Reset();
+	CachedPawn = FObservedPawn();
+	LatestPawn = FObservedPawn();
+	bLostPawn = false;
 
 	Super::EndPlay(EndPlayReason);
 }
@@ -87,63 +92,131 @@ void UGCFControllerPossessionComponent::SyncInitialPawn()
 
 void UGCFControllerPossessionComponent::HandleNewPawn(APawn* NewPawn)
 {
-	if (PendingPawn.IsValid() && PendingPawn.Get() == NewPawn) {
-		return;
-	}
-
-	// We don't need to wait for "Controller Assigned" on a null pawn.
-	if (!NewPawn) {
-		PendingPawn = nullptr;
-		PendingPawnReadyHandle.Reset();
-		SetNewPawn(nullptr);
-		return;
-	}
-
-	// [Logic] NewPawn is valid. Wait until the Pawn fully acknowledges us.
-	if (UGameFrameworkComponentManager* GFCM = UGameFrameworkComponentManager::GetForActor(GetOwner())) {
-		PendingPawn = NewPawn;
-
-		// Create a binder that waits for the Pawn's extension event indicating it has received the controller.
-		// Note: FGCFPawnControllerAssignedBinder should check "Pawn->GetController()" internally or wait for the event.
-		PendingPawnReadyHandle = FGCFPawnControllerAssignedBinder::CreateBinder(
-			GFCM,
-			PendingPawn.Get(),
-			FGCFBooleanStateSignature::CreateUObject(this, &ThisClass::HandlePawnControllerChanged)
-		);
-	} else {
-		// Fallback: If GFCM is missing (rare), commit immediately to avoid getting stuck.
-		SetNewPawn(NewPawn);
-	}
+	// On clients, the pawn can receive its controller later.
+	LatestPawn = ObservePawn(NewPawn);
+	MarkChanged();
+	ReportChanges();
 }
 
 
-void UGCFControllerPossessionComponent::HandlePawnControllerChanged(AActor* Actor, bool bControllerAssigned)
+void UGCFControllerPossessionComponent::HandleControllerOfPawnChanged(APawn* Pawn, AController* OldController, AController* NewController)
 {
-	// Ensure we are talking about the pending pawn
-	if (bControllerAssigned && PendingPawn == Actor) {
-		SetNewPawn(PendingPawn.Get());
-		PendingPawn = nullptr;
-
-		// NOTE: Do not reset PendingPawnReadyHandle here. This runs inside the binder's own callback,
-		// and destroying it here is not supported. The binder is UntilResolved and has already stopped;
-		// it is released when the next pawn replaces it or on EndPlay.
-	}
+	MarkChanged();
+	ReportChanges();
 }
 
 
-void UGCFControllerPossessionComponent::SetNewPawn(APawn* NewPawn)
+UGCFControllerPossessionComponent::FObservedPawn UGCFControllerPossessionComponent::ObservePawn(APawn* Pawn)
 {
-	if (CachedPawn.IsValid() && CachedPawn.Get() == NewPawn) {
-		return;
+	if (!Pawn) {
+		return FObservedPawn();
+	}
+	if (LatestPawn.Pawn == Pawn) {
+		return LatestPawn;
+	}
+	if (CachedPawn.Pawn == Pawn) {
+		return CachedPawn;
 	}
 
-	APawn* OldPawn = CachedPawn.Get();
+	Pawn->ReceiveControllerChangedDelegate.AddUniqueDynamic(this, &ThisClass::HandleControllerOfPawnChanged);
 
-	UE_LOG(LogGCFSystem, Log, TEXT("[%s] UGCFControllerPossessionComponent: SetNewPawn: %s"),
-		   *GetClientServerContextString(this), *GetNameSafe(NewPawn));
+	FObservedPawn Observed;
+	Observed.Pawn = Pawn;
+	Observed.Handle = MakeShared<FGCFDelegateHandle>([WeakThis = TWeakObjectPtr<ThisClass>(this), WeakPawn = Observed.Pawn]() {
+		if (WeakThis.IsValid() && WeakPawn.IsValid()) {
+			WeakPawn->ReceiveControllerChangedDelegate.RemoveDynamic(WeakThis.Get(), &ThisClass::HandleControllerOfPawnChanged);
+		}
+	});
+	return Observed;
+}
+
+
+bool UGCFControllerPossessionComponent::IsLinked(const APawn* Pawn) const
+{
+	return Pawn && Pawn->GetController() == GetOwner();
+}
+
+
+bool UGCFControllerPossessionComponent::HasLostPawn() const
+{
+	if (CachedPawn.Pawn.IsExplicitlyNull()) {
+		return false;
+	}
+	if (bLostPawn || !CachedPawn.Pawn.IsValid() || LatestPawn.Pawn.IsExplicitlyNull()) {
+		return true;
+	}
+
+	const AController* ControllerOfPawn = CachedPawn.Pawn->GetController();
+
+	// Keep the old pawn until the new one is ready to replace it, unless another controller already has the old pawn.
+	const bool bNewPawnIsReady = LatestPawn.Pawn != CachedPawn.Pawn && IsLinked(LatestPawn.Pawn.Get());
+	const bool bTakenByAnother = ControllerOfPawn && ControllerOfPawn != GetOwner();
+	return bNewPawnIsReady || bTakenByAnother;
+}
+
+
+bool UGCFControllerPossessionComponent::HasGainedPawn() const
+{
+	return CachedPawn.Pawn.IsExplicitlyNull() && IsLinked(LatestPawn.Pawn.Get());
+}
+
+
+void UGCFControllerPossessionComponent::MarkChanged()
+{
+	// Remember the loss, because the controller can have the pawn again when the change is reported.
+	bLostPawn = HasLostPawn();
+	ChangedComponents.AddUnique(this);
+}
+
+
+void UGCFControllerPossessionComponent::ReportChanges()
+{
+	if (bIsReporting) {
+		return; // Reported by the outer call, after all listeners know the current change
+	}
+	TGuardValue<bool> ReportingGuard(bIsReporting, true);
+
+	while (ReportNextChange()) {}
+	ChangedComponents.Reset();
+}
+
+
+bool UGCFControllerPossessionComponent::ReportNextChange()
+{
+	// Return after each report, because listeners can add more changes.
+	// Losses first, so that a pawn is never reported by two controllers at the same time.
+	for (const TWeakObjectPtr<ThisClass>& Item : ChangedComponents) {
+		ThisClass* Component = Item.Get();
+		if (Component && Component->HasLostPawn()) {
+			Component->bLostPawn = false;
+			Component->SetCurrentPawn(FObservedPawn());
+			return true;
+		}
+	}
+
+	for (const TWeakObjectPtr<ThisClass>& Item : ChangedComponents) {
+		ThisClass* Component = Item.Get();
+		if (Component && Component->HasGainedPawn()) {
+			Component->SetCurrentPawn(Component->LatestPawn);
+			return true;
+		}
+	}
+
+	return false;
+}
+
+
+void UGCFControllerPossessionComponent::SetCurrentPawn(const FObservedPawn& NewPawn)
+{
+	// The latest pawn can change while listeners are called, so do not use the parameter then.
+	APawn* OldPawnPtr = CachedPawn.Pawn.Get();
+	APawn* NewPawnPtr = NewPawn.Pawn.Get();
+
+	UE_LOG(LogGCFSystem, Log, TEXT("[%s] UGCFControllerPossessionComponent: SetCurrentPawn: %s"),
+		   *GetClientServerContextString(this), *GetNameSafe(NewPawnPtr));
 
 	// [Important] Update State BEFORE Broadcast.
 	// This ensures that if a delegate calls GetCurrentPawn(), they get the NEW pawn.
 	CachedPawn = NewPawn;
-	OnPawnChangedNative.Broadcast(OldPawn, NewPawn);
+	OnPawnChangedNative.Broadcast(OldPawnPtr, NewPawnPtr);
 }

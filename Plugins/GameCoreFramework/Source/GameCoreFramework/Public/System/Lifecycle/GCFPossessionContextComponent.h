@@ -41,20 +41,9 @@ private:
 	/** Callback function executed when the Controller's possession changes. */
 	void HandlePawnChanged(APawn* OldPawn, APawn* NewPawn);
 
-	/**
-	 * Marks the pawn as possessed and sends the event. If it is still possessed, it is reported as unpossessed first.
-	 * Does nothing if this controller no longer has the pawn, also if it loses the pawn while the old state is reported.
-	 */
+	/** Update the possessed state of the pawn, then send the matching event. */
 	void NotifyPossessed(APawn* Pawn);
-
-	/** Marks the pawn as no longer possessed and sends the event. Does nothing if it is not possessed. */
 	void NotifyUnPossessed(APawn* Pawn);
-
-	/** True if this is the pawn that the controller has now. */
-	bool IsCurrentPawn(const APawn* Pawn) const;
-
-	/** True if the controller of another player already has the pawn. AI controllers do not count. */
-	bool IsPossessedByAnotherPlayer(const APawn* Pawn) const;
 
 	/** Helper to send extension events via GFCM. */
 	void BroadcastEvent(APawn* Pawn, FName EventName);

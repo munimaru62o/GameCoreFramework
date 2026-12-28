@@ -16,8 +16,7 @@ class APawn;
  * Mechanism:
  * - It listens to the UGCFControllerPossessionComponent of the controller, which AGCFPlayerController has.
  *   Without that component, the delegate is never called, and a warning is logged.
- * - It does not use the possession events of the pawns. Those describe the pawn, which another player can already have
- *   when this controller loses it.
+ * - It does not use the possession events of the pawns, because those do not tell which controller has the pawn.
  *
  * It only tells which pawn the controller has. To also know if that pawn is ready, use FGCFPossessedPawnReadyStateBinder.
  *
@@ -61,15 +60,9 @@ private:
 	 */
 	virtual bool TryResolveImmediate() override;
 
-	/** True if this is the pawn that the controller has now. Pass null to check that it has none. */
-	bool IsCurrentPawn(const APawn* InPawn) const;
-
 	void HandlePossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
 
 private:
-	/** The pawn that was reported last. */
-	TWeakObjectPtr<APawn> Pawn;
-
 	/** The target controller to monitor. */
 	TWeakObjectPtr<AController> Controller;
 

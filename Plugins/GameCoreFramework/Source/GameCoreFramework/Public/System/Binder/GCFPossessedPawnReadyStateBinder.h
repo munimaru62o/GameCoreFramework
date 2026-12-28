@@ -19,7 +19,6 @@ class APawn;
  * 1. Follows the pawn of the controller with an FGCFControllerPossessionBinder. See there for what the controller needs.
  * 2. When a Pawn is possessed, it automatically creates a scoped binding to that Pawn's Ready State.
  * 3. When unpossessed (or swapped), it releases the old binding and reports the old pawn with EGCFPawnReadyState::None.
- *    The state of the pawn itself is not enough, because another player can already have the pawn.
  * - Persistent: keeps listening after resolving to follow later possession changes (e.g., respawn).
  *
  * Use Case:
@@ -61,9 +60,6 @@ private:
 
 private:
 	TWeakObjectPtr<AController> Controller;
-
-	/** The pawn whose ready state is followed. */
-	TWeakObjectPtr<APawn> Pawn;
 
 	/** RAII handle for the currently possessed pawn's ready state delegate. */
 	TUniquePtr<FGCFDelegateHandle> TrackerHandle;

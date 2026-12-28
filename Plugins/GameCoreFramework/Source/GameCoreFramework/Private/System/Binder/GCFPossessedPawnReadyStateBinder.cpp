@@ -20,7 +20,6 @@ void FGCFPossessedPawnReadyStateBinder::Deactivate()
 {
 	PossessionBinder.Reset();
 	TrackerHandle.Reset();
-	Pawn.Reset();
 	FGCFContextBinder::Deactivate();
 }
 
@@ -37,20 +36,12 @@ bool FGCFPossessedPawnReadyStateBinder::TryResolveImmediate()
 
 void FGCFPossessedPawnReadyStateBinder::HandlePossessionChanged(AActor* Actor, bool bPossessed)
 {
-	APawn* ChangedPawn = Cast<APawn>(Actor);
+	APawn* Pawn = Cast<APawn>(Actor);
 	TrackerHandle.Reset();
 
-	if (!bPossessed) {
-		// The pawn is still possessed if another player has it, so its own state cannot tell that this controller lost it.
-		Pawn.Reset();
-		Delegate.ExecuteIfBound(FGCFPawnReadyStateSnapshot(ChangedPawn, EGCFPawnReadyState::None));
-		return;
-	}
-
-	// Binding calls the delegate, which can switch pawns again. The handle of the newer pawn must be kept then.
-	Pawn = ChangedPawn;
-	TUniquePtr<FGCFDelegateHandle> NewHandle = UGCFStateFunctionLibrary::BindPawnReadyStateScoped(ChangedPawn, Delegate);
-	if (Pawn == ChangedPawn) {
-		TrackerHandle = MoveTemp(NewHandle);
+	if (bPossessed) {
+		TrackerHandle = UGCFStateFunctionLibrary::BindPawnReadyStateScoped(Pawn, Delegate);
+	} else {
+		Delegate.ExecuteIfBound(FGCFPawnReadyStateSnapshot(Pawn, EGCFPawnReadyState::None));
 	}
 }
