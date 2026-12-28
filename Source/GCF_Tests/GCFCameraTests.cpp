@@ -262,6 +262,30 @@ bool FGCFCameraTargetBlendTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+/** Checks that the view does not jump if a mode returns to the top while it, and the mode above it, are still blending. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraReturnWhileBlendingTest, "GCF.Camera.ReturnWhileBlending", GCFGameTestFlags)
+bool FGCFCameraReturnWhileBlendingTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(Pawns.Attacker);
+		const TSubclassOf<UGCFCameraMode> Mode = UGCFTestCameraMode::StaticClass();
+
+		const TUniquePtr<FGCFDelegateHandle> Bottom = Camera->AddCameraModeScoped(MakeRequest(Mode));
+		UpdateView(Camera, LongFrame);
+		const TUniquePtr<FGCFDelegateHandle> Middle = Camera->AddCameraModeScoped(MakeRequest(Mode, Pawns.Target));
+		UpdateView(Camera, 0.5f);
+		TUniquePtr<FGCFDelegateHandle> Top = Camera->AddCameraModeScoped(MakeRequest(Mode, Pawns.Other));
+		const FVector Before = UpdateView(Camera, 0.25f);
+
+		Top.Reset();
+		TestTrue(TEXT("The mode in the middle is used"), Uses(Camera, Mode, Pawns.Target));
+		TestEqual(TEXT("Distance that the view jumps"), static_cast<float>(FVector::Distance(UpdateView(Camera, 0.0f), Before)), 0.0f, Tolerance);
+		const FVector End = Pawns.Target->GetPawnViewLocation();
+		TestEqual(TEXT("Distance to the target at the end"), static_cast<float>(FVector::Distance(UpdateView(Camera, LongFrame), End)), 0.0f, Tolerance);
+	});
+	return true;
+}
+
 /** Checks that the camera blends back from the last view if its target is destroyed. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraTargetDestroyedTest, "GCF.Camera.TargetDestroyed", GCFGameTestFlags)
 bool FGCFCameraTargetDestroyedTest::RunTest(const FString& Parameters)

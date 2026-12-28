@@ -27,6 +27,8 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 ### Fixed
 
 - The cursor and the direction of the movement did not change if the new camera mode had the same tag as the old one.
+- The view jumped if a camera mode returned to the top of the stack while it, and a mode above it, were still blending.
+- A camera mode that added another one in `OnDeactivation` could remove the visible mode from the stack.
 - On clients with split screen, a pawn that moved to another player could be reported while it still had its old controller, so its input was registered for the old player.
 - A development build could stop with a failed check if a listener changed the pawn of a controller while a client received that pawn.
 

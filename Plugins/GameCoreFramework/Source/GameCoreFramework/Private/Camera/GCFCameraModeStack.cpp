@@ -58,41 +58,18 @@ void UGCFCameraModeStack::PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeC
 	UGCFCameraMode* CameraMode = GetCameraModeInstance(CameraModeClass, TargetActor);
 	check(CameraMode);
 
-	int32 StackSize = CameraModeStack.Num();
-
 	// If already at the top, do nothing.
 	if (GetTopStackMode() == CameraMode) {
 		return;
 	}
 
-	// Check if it already exists in the stack. If so, capture its current contribution and remove it temporarily.
-	int32 ExistingStackIndex = INDEX_NONE;
-	float ExistingStackContribution = 1.0f;
+	// A mode that is in the stack already continues from its current share of the view, so that the view does not jump.
+	const int32 ExistingIndex = CameraModeStack.Find(CameraMode);
+	const bool bIsNew = ExistingIndex == INDEX_NONE;
+	const float StartWeight = bIsNew ? 0.0f : TakeOutOfStack(ExistingIndex);
 
-	for (int32 StackIndex = 0; StackIndex < StackSize; ++StackIndex) {
-		if (CameraModeStack[StackIndex] == CameraMode) {
-			ExistingStackIndex = StackIndex;
-			ExistingStackContribution *= CameraMode->GetBlendWeight();
-			break;
-		} else {
-			// Accumulate the inverse weight of modes covering it.
-			ExistingStackContribution *= (1.0f - CameraModeStack[StackIndex]->GetBlendWeight());
-		}
-	}
-
-	if (ExistingStackIndex != INDEX_NONE) {
-		CameraModeStack.RemoveAt(ExistingStackIndex);
-		StackSize--;
-	} else {
-		ExistingStackContribution = 0.0f;
-	}
-
-	// Determine initial blend weight.
-	// If it was already in the stack, start from its current visual contribution to avoid popping.
-	const bool bShouldBlend = ((CameraMode->GetBlendTime() > 0.0f) && (StackSize > 0));
-	const float NewBlendWeight = (bShouldBlend ? ExistingStackContribution : 1.0f);
-
-	CameraMode->SetBlendWeight(NewBlendWeight);
+	const bool bShouldBlend = CameraMode->GetBlendTime() > 0.0f && !CameraModeStack.IsEmpty();
+	CameraMode->SetBlendWeight(bShouldBlend ? StartWeight : 1.0f);
 
 	// Insert at the Top (Index 0)
 	CameraModeStack.Insert(CameraMode, 0);
@@ -101,13 +78,37 @@ void UGCFCameraModeStack::PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeC
 	CameraModeStack.Last()->SetBlendWeight(1.0f);
 
 	// Only trigger activation if it wasn't already in the stack.
-	if (ExistingStackIndex == INDEX_NONE) {
+	if (bIsNew) {
 		CameraMode->ResetInterpolation();
 		CameraMode->OnActivation();
 	}
 
 	// The top mode changed in both cases.
 	OnStackChanged.Broadcast();
+}
+
+float UGCFCameraModeStack::TakeOutOfStack(int32 StackIndex)
+{
+	// Each mode covers the ones below it, so its share of the view is its weight in the part that the modes above it leave.
+	float TakenShare = CameraModeStack[StackIndex]->GetBlendWeight();
+	for (int32 Index = 0; Index < StackIndex; ++Index) {
+		TakenShare *= 1.0f - CameraModeStack[Index]->GetBlendWeight();
+	}
+
+	// When the mode returns to the top, it leaves less to the modes that were above it. Raise their weights to keep their shares.
+	// The modes below are covered by the same modes as before, so their shares stay the same.
+	float OldRest = 1.0f;
+	float NewRest = 1.0f - TakenShare;
+	for (int32 Index = 0; Index < StackIndex && NewRest > KINDA_SMALL_NUMBER; ++Index) {
+		UGCFCameraMode* CoveringMode = CameraModeStack[Index];
+		const float Share = OldRest * CoveringMode->GetBlendWeight();
+		CoveringMode->SetBlendWeight(Share / NewRest);
+		OldRest -= Share;
+		NewRest -= Share;
+	}
+
+	CameraModeStack.RemoveAt(StackIndex);
+	return TakenShare;
 }
 
 void UGCFCameraModeStack::ResetInterpolation()

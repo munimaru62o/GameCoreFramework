@@ -35,7 +35,7 @@ public:
 
 	/**
 	 * Adds a new camera mode to the top of the stack.
-	 * If the mode already exists in the stack with the same target, it is moved to the top and its weight is preserved.
+	 * If the mode already exists in the stack with the same target, it is moved to the top and the view does not jump.
 	 * @param TargetActor The actor to look at. If null, the mode looks at the target of the camera component.
 	 */
 	void PushCameraMode(TSubclassOf<UGCFCameraMode> CameraModeClass, AActor* TargetActor = nullptr);
@@ -63,6 +63,12 @@ public:
 protected:
 	/** Finds or creates a camera mode instance for the given class and target. */
 	UGCFCameraMode* GetCameraModeInstance(TSubclassOf<UGCFCameraMode> CameraModeClass, AActor* TargetActor = nullptr);
+
+	/**
+	 * Removes a mode that will be added at the top again, and adjusts the modes above it so that the view stays the same.
+	 * @return The share of the view that the mode had. Use it as the weight at the top.
+	 */
+	float TakeOutOfStack(int32 StackIndex);
 
 	/** Updates blend weights and removes hidden modes. */
 	void UpdateStack(float DeltaTime);
