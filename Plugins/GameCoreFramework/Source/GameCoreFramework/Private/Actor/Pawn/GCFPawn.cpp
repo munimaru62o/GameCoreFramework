@@ -107,7 +107,8 @@ void AGCFPawn::PossessedBy(AController* NewController)
 	// Grab the current team ID and listen for future changes
 	if (IGCFTeamAgentInterface* ControllerAsTeamProvider = Cast<IGCFTeamAgentInterface>(NewController)) {
 		MyTeamID = ControllerAsTeamProvider->GetGenericTeamId();
-		ControllerAsTeamProvider->GetTeamChangedDelegateChecked().AddDynamic(this, &ThisClass::OnControllerChangedTeam);
+		// The engine calls this again without UnPossessed if a player controller possesses a pawn that it already has.
+		ControllerAsTeamProvider->GetTeamChangedDelegateChecked().AddUniqueDynamic(this, &ThisClass::OnControllerChangedTeam);
 	}
 	ConditionalBroadcastTeamChanged(this, OldTeamID, MyTeamID);
 }

@@ -9,6 +9,9 @@
 #include "AbilitySystem/Abilities/GCFGameplayAbility_Possession.h"
 #include "AbilitySystem/GCFAbilitySystemFunctionLibrary.h"
 #include "AbilitySystemComponent.h"
+#include "Actor/Character/GCFCharacter.h"
+#include "Actor/GCFTeamAgentInterface.h"
+#include "Actor/Pawn/GCFPawn.h"
 #include "Common/GCFGameplayTags.h"
 #include "Common/GCFNames.h"
 #include "Components/GameFrameworkComponentManager.h"
@@ -641,6 +644,56 @@ bool FGCFManyControllersTest::RunTest(const FString& Parameters)
 		for (APlayerController* Controller : Controllers) {
 			Controller->Destroy();
 		}
+	});
+	return true;
+}
+
+/** Checks that a pawn follows the team of its controller only once if the controller possesses it again. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFPossessTwiceTest, "GCF.Possession.PossessTwice", GCFGameTestFlags)
+bool FGCFPossessTwiceTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		APlayerController* Controller = Pawns.PlayerController;
+		IGCFTeamAgentInterface* TeamProvider = Cast<IGCFTeamAgentInterface>(Controller);
+		FActorSpawnParameters SpawnParameters;
+		SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		AGCFCharacter* Character = Controller->GetWorld()->SpawnActor<AGCFCharacter>(SpawnParameters);
+		AGCFPawn* SimplePawn = Controller->GetWorld()->SpawnActor<AGCFPawn>(SpawnParameters);
+		if (!TestNotNull(TEXT("Team of the controller"), TeamProvider) || !TestNotNull(TEXT("Character"), Character) || !TestNotNull(TEXT("Pawn that is not a character"), SimplePawn)) {
+			return;
+		}
+
+		// An ensure is reported only once per run, so count the bindings.
+		const auto CountBindings = [TeamProvider](const APawn* Pawn) {
+			int32 Count = 0;
+			for (const UObject* Object : TeamProvider->GetTeamChangedDelegateChecked().GetAllObjects()) {
+				Count += Object == Pawn ? 1 : 0;
+			}
+			return Count;
+		};
+
+		for (APawn* Pawn : TArray<APawn*>{ Character, SimplePawn }) {
+			Controller->Possess(Pawn);
+			Controller->Possess(Pawn);
+			TestEqual(FString::Printf(TEXT("Bindings of %s after it was possessed twice"), *Pawn->GetClass()->GetName()), CountBindings(Pawn), 1);
+
+			Controller->UnPossess();
+			TestEqual(FString::Printf(TEXT("Bindings of %s after it was left"), *Pawn->GetClass()->GetName()), CountBindings(Pawn), 0);
+
+			// The listener possesses the new pawn as soon as the old one is lost. The engine then finishes the original switch.
+			Controller->Possess(Pawns.Other);
+			const TUniquePtr<FGCFDelegateHandle> Handle = UGCFStateFunctionLibrary::BindPossessionScoped(
+				Controller, FOnPossessedPawnChangedNative::FDelegate::CreateLambda([&Pawns, Controller, Pawn](APawn* OldPawn, APawn* NewPawn) {
+					if (OldPawn == Pawns.Other && !NewPawn) {
+						Controller->Possess(Pawn);
+					}
+				}), false);
+			Controller->Possess(Pawn);
+			TestTrue(TEXT("The controller has the pawn"), Controller->GetPawn() == Pawn);
+			TestEqual(FString::Printf(TEXT("Bindings of %s after a listener possessed it first"), *Pawn->GetClass()->GetName()), CountBindings(Pawn), 1);
+		}
+		Character->Destroy();
+		SimplePawn->Destroy();
 	});
 	return true;
 }
