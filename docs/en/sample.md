@@ -10,6 +10,7 @@ The sample project shows how the parts of GCF work together. To build and start 
 | :--- | :--- |
 | `L_GCF_Showcase` | Switch between a Mover character, two characters with abilities, a sphere and a car |
 | `L_GCF_CombatDemo` | Health, damage, healing, death and respawning, with two bots |
+| `L_GCF_CameraTest` | Add and remove camera modes, and blend between targets |
 
 ## Controls
 
@@ -18,7 +19,7 @@ The sample project shows how the parts of GCF work together. To build and start 
 | W, A, S, D | Move | Always |
 | Mouse | Look | Always |
 | Mouse wheel | Zoom | Always |
-| Left mouse button | Take control of the highlighted pawn | Always |
+| Left mouse button | Take control of the highlighted pawn | `L_GCF_Showcase`, `L_GCF_CombatDemo` |
 | R | Respawn | `L_GCF_CombatDemo` |
 | E, Q | Move up and down | Sphere |
 | Space, C | Jump, crouch | Characters |
@@ -26,6 +27,21 @@ The sample project shows how the parts of GCF work together. To build and start 
 | Space, Left Ctrl | Handbrake, headlights | Car |
 
 The target is the pawn at the center of the screen, or at the mouse cursor when the camera looks down from above.
+
+### Camera Test
+
+`L_GCF_CameraTest` has its own Experience, `BP_ExperienceCameraTest`, without abilities and without taking control of other pawns. These keys are also shown in the map. They are handled by `BP_CameraTest`, which uses the functions described in [Camera](architecture.md#camera).
+
+| Key | Action |
+| :--- | :--- |
+| 1 | Look at the next target |
+| 2 | Stop looking at the target |
+| 3 | Add or remove a view from above, which has a higher priority |
+| 4 | Choose if the view from above also changes the controls (`bApplyPolicy`) |
+| 5 | Destroy the current target |
+| 6 | Remove all added modes |
+
+To see the difference that key 4 makes, turn the camera to the side, press 3, and walk forward. If the controls change, the cursor is shown and W always moves in the same direction of the map. If not, there is no cursor and W moves in the direction that the camera had before.
 
 ## Pawns
 
