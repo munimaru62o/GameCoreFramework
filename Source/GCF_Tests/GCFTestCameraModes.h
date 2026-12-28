@@ -31,3 +31,22 @@ class UGCFTestCameraMode_Cursor : public UGCFTestCameraMode
 public:
 	UGCFTestCameraMode_Cursor() { PolicyData.bShowCursor = true; }
 };
+
+/** Does not blend, and calls a function when it is removed from the stack. */
+UCLASS()
+class UGCFTestCameraMode_Callback : public UGCFTestCameraMode
+{
+	GENERATED_BODY()
+
+public:
+	UGCFTestCameraMode_Callback() { BlendTime = 0.0f; }
+
+	virtual void OnDeactivation() override
+	{
+		if (OnDeactivated) {
+			OnDeactivated();
+		}
+	}
+
+	TFunction<void()> OnDeactivated;
+};

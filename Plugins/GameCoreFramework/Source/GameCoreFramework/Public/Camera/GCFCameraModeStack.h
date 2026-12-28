@@ -64,8 +64,14 @@ protected:
 	/** Finds or creates a camera mode instance for the given class and target. */
 	UGCFCameraMode* GetCameraModeInstance(TSubclassOf<UGCFCameraMode> CameraModeClass, AActor* TargetActor = nullptr);
 
-	/** Updates blend weights and removes obscured modes. */
+	/** Updates blend weights and removes hidden modes. */
 	void UpdateStack(float DeltaTime);
+
+	/** Returns the number of modes at the bottom that are not visible, because one above them is fully opaque. */
+	int32 GetNumHiddenModes() const;
+
+	/** Removes the modes that are not visible, starting at the bottom. */
+	void RemoveHiddenModes();
 
 	/** Blends the stack from bottom up. */
 	void BlendStack(FGCFCameraModeView& OutCameraModeView) const;

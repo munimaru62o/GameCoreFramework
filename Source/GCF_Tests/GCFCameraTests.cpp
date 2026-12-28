@@ -118,7 +118,7 @@ namespace
 /** Gives the tests access to the mode that the camera uses. */
 struct FGCFCameraAccess : UGCFCameraComponent
 {
-	static const UGCFCameraMode* GetTopMode(UGCFCameraComponent& Camera) { return (Camera.*(&FGCFCameraAccess::CameraModeStack))->GetTopStackMode(); }
+	static UGCFCameraMode* GetTopMode(UGCFCameraComponent& Camera) { return (Camera.*(&FGCFCameraAccess::CameraModeStack))->GetTopStackMode(); }
 };
 
 bool Uses(UGCFCameraComponent* Camera, TSubclassOf<UGCFCameraMode> Mode, const AActor* Target = nullptr)
@@ -144,6 +144,62 @@ FGCFCameraModeRequest MakeRequest(TSubclassOf<UGCFCameraMode> Mode, AActor* Targ
 	return Request;
 }
 } // namespace
+
+/** Checks that a mode that is added while another one is removed blends from the mode that was visible. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraAddOnDeactivationTest, "GCF.Camera.AddOnDeactivation", GCFGameTestFlags)
+bool FGCFCameraAddOnDeactivationTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(Pawns.Attacker);
+		const TSubclassOf<UGCFCameraMode> Mode = UGCFTestCameraMode::StaticClass();
+		const FVector Own = Pawns.Attacker->GetPawnViewLocation();
+		const FVector Visible = Pawns.Other->GetPawnViewLocation();
+
+		const TUniquePtr<FGCFDelegateHandle> Hidden = Camera->AddCameraModeScoped(MakeRequest(UGCFTestCameraMode_Callback::StaticClass(), Pawns.Target));
+		UpdateView(Camera, LongFrame);
+		TUniquePtr<FGCFDelegateHandle> Added;
+		UGCFTestCameraMode_Callback* HiddenMode = CastChecked<UGCFTestCameraMode_Callback>(FGCFCameraAccess::GetTopMode(*Camera));
+		HiddenMode->OnDeactivated = [&]() {
+			Added = Camera->AddCameraModeScoped(MakeRequest(Mode));
+		};
+
+		const TUniquePtr<FGCFDelegateHandle> Next = Camera->AddCameraModeScoped(MakeRequest(Mode, Pawns.Other));
+		UpdateView(Camera, LongFrame);
+		TestTrue(TEXT("The mode was added"), Added.IsValid() && Uses(Camera, Mode));
+		const FVector View = UpdateView(Camera, 0.25f);
+		TestEqual(TEXT("Distance to a quarter of the way"), static_cast<float>(FVector::Distance(View, FMath::Lerp(Visible, Own, 0.25f))), 0.0f, Tolerance);
+		HiddenMode->OnDeactivated = nullptr;
+	});
+	return true;
+}
+
+/** Checks that modes that add themselves again when they are removed do not freeze the game. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraDeactivationLoopTest, "GCF.Camera.DeactivationLoop", GCFGameTestFlags)
+bool FGCFCameraDeactivationLoopTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraModeStack* Stack = NewObject<UGCFCameraModeStack>(UGCFCameraComponent::FindCameraComponent(Pawns.Attacker));
+		const TSubclassOf<UGCFCameraMode> Mode = UGCFTestCameraMode_Callback::StaticClass();
+		constexpr int32 TooManyRemovals = 100;
+		int32 Count = 0;
+
+		Stack->ActivateStack();
+		for (AActor* Target : { Pawns.Target, Pawns.Other }) {
+			Stack->PushCameraMode(Mode, Target);
+			CastChecked<UGCFTestCameraMode_Callback>(Stack->GetTopStackMode())->OnDeactivated = [&Count, Stack, Mode, Target]() {
+				// Stops at some point, so that the test fails instead of freezing.
+				if (++Count < TooManyRemovals) {
+					Stack->PushCameraMode(Mode, Target);
+				}
+			};
+		}
+
+		FGCFCameraModeView View;
+		Stack->EvaluateStack(ShortFrame, View);
+		TestEqual(TEXT("Modes removed in one update"), Count, 1);
+	});
+	return true;
+}
 
 /** Checks which mode is used when several are added, and removed in another order. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraRequestOrderTest, "GCF.Camera.RequestOrder", GCFGameTestFlags)

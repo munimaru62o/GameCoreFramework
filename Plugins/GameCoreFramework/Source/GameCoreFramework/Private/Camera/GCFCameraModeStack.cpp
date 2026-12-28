@@ -7,6 +7,15 @@
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(GCFCameraModeStack)
 
+namespace
+{
+/** True if the modes below this one are not visible. */
+bool IsFullyOpaque(const UGCFCameraMode* CameraMode)
+{
+	return CameraMode->GetBlendWeight() >= (1.0f - KINDA_SMALL_NUMBER);
+}
+}
+
 
 UGCFCameraModeStack::UGCFCameraModeStack()
 {
@@ -155,38 +164,41 @@ UGCFCameraMode* UGCFCameraModeStack::GetCameraModeInstance(TSubclassOf<UGCFCamer
 void UGCFCameraModeStack::UpdateStack(float DeltaTime)
 {
 	const int32 StackSize = CameraModeStack.Num();
-	if (StackSize <= 0) {
-		return;
-	}
-
-	int32 RemoveCount = 0;
-	int32 RemoveIndex = INDEX_NONE;
-
 	for (int32 StackIndex = 0; StackIndex < StackSize; ++StackIndex) {
 		UGCFCameraMode* CameraMode = CameraModeStack[StackIndex];
 		check(CameraMode);
 
 		CameraMode->UpdateCameraMode(DeltaTime);
 
-		// If a layer becomes fully opaque (Weight >= 1.0), 
-		// any layers below it are completely obscured and can be removed.
-		if (CameraMode->GetBlendWeight() >= (1.0f - KINDA_SMALL_NUMBER) ) {
-			RemoveIndex = (StackIndex + 1);
-			RemoveCount = (StackSize - RemoveIndex);
-			break;
+		if (IsFullyOpaque(CameraMode)) {
+			break; // The modes below are hidden.
 		}
 	}
 
-	if (RemoveCount > 0) {
-		for (int32 StackIndex = RemoveIndex; StackIndex < StackSize; ++StackIndex) {
-			UGCFCameraMode* CameraMode = CameraModeStack[StackIndex];
-			check(CameraMode);
-			CameraMode->OnDeactivation();
-		}
+	RemoveHiddenModes();
+}
 
-		CameraModeStack.RemoveAt(RemoveIndex, RemoveCount);
-		OnStackChanged.Broadcast();
+int32 UGCFCameraModeStack::GetNumHiddenModes() const
+{
+	const int32 OpaqueIndex = CameraModeStack.IndexOfByPredicate(&IsFullyOpaque);
+	return OpaqueIndex != INDEX_NONE ? CameraModeStack.Num() - (OpaqueIndex + 1) : 0;
+}
+
+void UGCFCameraModeStack::RemoveHiddenModes()
+{
+	const int32 NumModesToRemove = GetNumHiddenModes();
+	if (NumModesToRemove == 0) {
+		return;
 	}
+
+	// OnDeactivation can add other modes, so check the stack again before each removal.
+	// Modes that are hidden by these are removed in the next update. Otherwise, modes that add each other would freeze the game.
+	for (int32 NumRemoved = 0; NumRemoved < NumModesToRemove && GetNumHiddenModes() > 0; ++NumRemoved) {
+		UGCFCameraMode* HiddenMode = CameraModeStack.Pop();
+		HiddenMode->OnDeactivation();
+	}
+
+	OnStackChanged.Broadcast();
 }
 
 void UGCFCameraModeStack::BlendStack(FGCFCameraModeView& OutCameraModeView) const
