@@ -185,6 +185,11 @@ private:
 	/** False while the ability is ending, because a mode that is added then would never be removed. */
 	bool CanHaveCameraMode() const { return IsActive() && !bIsAbilityEnding; }
 
+	void HandleAbilityEnded(UGameplayAbility* Ability);
+
+	/** Counts the calls that set or clear the camera mode, to find out if a listener made a newer one. */
+	uint32 LastCameraModeChange = 0;
+
 	/** Removes the camera mode of this ability when it is reset. */
 	TUniquePtr<FGCFDelegateHandle> CameraModeHandle;
 };

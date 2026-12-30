@@ -176,12 +176,6 @@ void UGCFGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 
 void UGCFGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
-	// If the ability is locked, the engine calls this again when it can end.
-	const bool bIsLocked = ScopeLockCount > 0;
-	if (IsEndAbilityValid(Handle, ActorInfo) && !bIsLocked) {
-		ClearCameraMode();
-	}
-
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
@@ -194,11 +188,18 @@ void UGCFGameplayAbility::SetCameraMode(const FGCFCameraModeRequest& Request)
 		return;
 	}
 
+	// The engine removes this binding every time the ability ends.
+	if (!OnGameplayAbilityEnded.IsBoundToObject(this)) {
+		OnGameplayAbilityEnded.AddUObject(this, &ThisClass::HandleAbilityEnded);
+	}
+
+	const uint32 ThisChange = ++LastCameraModeChange;
 	UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(GetAvatarFromActorInfo());
 	TUniquePtr<FGCFDelegateHandle> NewHandle = Camera ? Camera->AddCameraModeScoped(Request) : nullptr;
 
-	// Adding the mode notifies listeners, and one of them may have ended the ability. Then, the new mode is removed again.
-	if (CanHaveCameraMode()) {
+	// Adding the mode notifies listeners. If one of them set or cleared the mode, or ended the ability, the new mode is removed again.
+	const bool bIsLastChange = ThisChange == LastCameraModeChange;
+	if (bIsLastChange) {
 		// The new mode was added before the old one is removed, so the camera does not blend to the mode below.
 		CameraModeHandle = MoveTemp(NewHandle);
 	}
@@ -206,7 +207,14 @@ void UGCFGameplayAbility::SetCameraMode(const FGCFCameraModeRequest& Request)
 
 void UGCFGameplayAbility::ClearCameraMode()
 {
+	++LastCameraModeChange;
 	CameraModeHandle.Reset();
+}
+
+void UGCFGameplayAbility::HandleAbilityEnded(UGameplayAbility* Ability)
+{
+	// The ability is marked as ending here, so listeners cannot set another mode.
+	ClearCameraMode();
 }
 
 FGameplayEffectContextHandle UGCFGameplayAbility::MakeEffectContext(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo) const

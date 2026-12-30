@@ -577,6 +577,48 @@ bool FGCFCameraAbilitySetWhileEndingTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+/** Checks that the last call wins if a listener changes the mode of the ability while another change is notified. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraAbilityListenerTest, "GCF.Camera.AbilityListener", GCFGameTestFlags)
+bool FGCFCameraAbilityListenerTest::RunTest(const FString& Parameters)
+{
+	AddExpectedMessagePlain(TEXT("ignored a camera mode"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, 1);
+
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(Pawns.Attacker);
+		const TSubclassOf<UGCFCameraMode> Mode = UGCFTestCameraMode::StaticClass();
+		const FGCFCameraModeRequest CursorRequest = MakeRequest(UGCFTestCameraMode_Cursor::StaticClass());
+		const FGCFCameraModeRequest OtherRequest = MakeRequest(Mode, Pawns.Other);
+		const TSubclassOf<UGCFCameraMode> Default = FGCFCameraAccess::GetTopMode(*Camera)->GetClass();
+
+		TFunction<void()> OnNextChange;
+		FGameplayMessageListenerHandle Listener = UGameplayMessageSubsystem::Get(Camera->GetWorld()).RegisterListener<FGCFCameraModeChangedMessage>(GCFGameplayTags::Message_Camera_ModeChange,
+			[&OnNextChange](FGameplayTag, const FGCFCameraModeChangedMessage&) {
+				if (const TFunction<void()> Callback = MoveTemp(OnNextChange)) {
+					OnNextChange = nullptr;
+					Callback();
+				}
+			});
+
+		UGCFTestAbility* Ability = ActivateTestAbility(Pawns.Attacker);
+		if (TestNotNull(TEXT("Ability"), Ability)) {
+			OnNextChange = [&]() { Ability->SetCameraMode(OtherRequest); };
+			Ability->SetCameraMode(CursorRequest);
+			TestTrue(TEXT("The mode that the listener sets is used"), Uses(Camera, Mode, Pawns.Other));
+
+			OnNextChange = [&]() { Ability->ClearCameraMode(); };
+			Ability->SetCameraMode(CursorRequest);
+			TestTrue(TEXT("No mode is used if the listener clears it"), Uses(Camera, Default));
+
+			Ability->SetCameraMode(CursorRequest);
+			OnNextChange = [&]() { Ability->SetCameraMode(OtherRequest); };
+			Ability->Finish();
+			TestTrue(TEXT("A mode that the listener sets while the ability ends is ignored"), Uses(Camera, Default));
+		}
+		Listener.Unregister();
+	});
+	return true;
+}
+
 /** Checks which input ends the ability that only uses a camera mode. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraAbilityInputTest, "GCF.Camera.AbilityInput", GCFGameTestFlags)
 bool FGCFCameraAbilityInputTest::RunTest(const FString& Parameters)
