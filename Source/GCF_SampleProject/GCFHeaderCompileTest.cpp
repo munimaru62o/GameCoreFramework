@@ -18,6 +18,7 @@
 #include "AI/Tasks/GCFBTTask_ActivateAbilityByTag.h"
 
 // AbilitySystem
+#include "AbilitySystem/Abilities/GCFGameplayAbility_CameraMode.h"
 #include "AbilitySystem/Abilities/GCFGameplayAbility_Possession.h"
 #include "AbilitySystem/AsyncActions/GCFAsyncAction_ListenAttributeChange.h"
 #include "AbilitySystem/AsyncActions/GCFAsyncAction_ListenAttributeRatioChange.h"

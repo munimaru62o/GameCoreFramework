@@ -21,6 +21,7 @@
 
 #include "AI/GCFAIController.h"
 #include "AI/Tasks/GCFBTTask_ActivateAbilityByTag.h"
+#include "AbilitySystem/Abilities/GCFGameplayAbility_CameraMode.h"
 #include "AbilitySystem/Abilities/GCFGameplayAbility_Death.h"
 #include "AbilitySystem/Abilities/GCFGameplayAbility_Possession.h"
 #include "AbilitySystem/Abilities/GCFGameplayAbility_RequestRespawn.h"
@@ -106,6 +107,7 @@ UCLASS() class ULinkTest_GCFBTTask_ActivateAbilityByTag : public UGCFBTTask_Acti
 
 
 // AbilitySystem
+UCLASS() class ULinkTest_GCFGameplayAbility_CameraMode : public UGCFGameplayAbility_CameraMode { GENERATED_BODY() };
 UCLASS() class ULinkTest_GCFGameplayAbility_Death : public UGCFGameplayAbility_Death { GENERATED_BODY() };
 UCLASS() class ULinkTest_GCFGameplayAbility_Possession : public UGCFGameplayAbility_Possession { GENERATED_BODY() };
 UCLASS() class ULinkTest_GCFGameplayAbility_RequestRespawn : public UGCFGameplayAbility_RequestRespawn { GENERATED_BODY() };

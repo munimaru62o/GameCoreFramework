@@ -271,6 +271,10 @@ CameraHandle.Reset(); // Blends back
 
 In Blueprint, use `AddCameraMode` and `RemoveCameraMode`. Added modes only affect the machine of the player who controls the pawn.
 
+An ability derived from `UGCFGameplayAbility` can call `SetCameraMode` with the same request, in C++ and in Blueprint. The mode is removed when the ability ends or is canceled. To remove it earlier, call `ClearCameraMode`. An ability has one mode at a time, so calling `SetCameraMode` again blends directly to the new one.
+
+If an ability only changes the camera, derive a Blueprint from `UGCFGameplayAbility_CameraMode` instead. It needs no graph. Set the mode in **Camera Mode Request**, and select in **End Policy** if the ability ends when the key is pressed again or when it is released.
+
 ### Movement Values
 
 The pawn data can have a `UGCFMovementConfig` with the speed and the acceleration. A movement component receives it through `IGCFMovementConfigReceiver`, so the same asset works with Mover and with the `CharacterMovementComponent`.

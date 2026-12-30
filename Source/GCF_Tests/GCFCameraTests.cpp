@@ -5,10 +5,12 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "AbilitySystem/GCFAbilitySystemComponent.h"
 #include "Camera/GCFCameraComponent.h"
 #include "Camera/GCFCameraModeStack.h"
 #include "Camera/Mode/GCFCameraMode.h"
 #include "Camera/PlayerCameraManager.h"
+#include "GCFTestAbilities.h"
 #include "GCFTestCameraModes.h"
 #include "GameFramework/GameplayMessageSubsystem.h"
 #include "GameFramework/Pawn.h"
@@ -428,6 +430,245 @@ bool FGCFCameraRequestLifetimeTest::RunTest(const FString& Parameters)
 		Pawns.PlayerController->Possess(Pawns.Attacker);
 		Pawns.Other->Destroy();
 		Handle.Reset();
+	});
+	return true;
+}
+
+namespace
+{
+/** Gives the pawn a new test ability and activates it. Returns null if this fails. */
+UGCFTestAbility* ActivateTestAbility(APawn* Pawn)
+{
+	UAbilitySystemComponent* ASC = FGCFTestPawns::GetASC(Pawn);
+	const FGameplayAbilitySpecHandle Handle = ASC->GiveAbility(FGameplayAbilitySpec(UGCFTestAbility::StaticClass(), 1));
+	if (!ASC->TryActivateAbility(Handle)) {
+		return nullptr;
+	}
+	return Cast<UGCFTestAbility>(ASC->FindAbilitySpecFromHandle(Handle)->GetPrimaryInstance());
+}
+} // namespace
+
+/** Checks that the camera mode of an ability is removed when the ability ends, in every way it can end. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraAbilityEndTest, "GCF.Camera.AbilityEnd", GCFGameTestFlags)
+bool FGCFCameraAbilityEndTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(Pawns.Attacker);
+		UAbilitySystemComponent* ASC = FGCFTestPawns::GetASC(Pawns.Attacker);
+		const TSubclassOf<UGCFCameraMode> Mode = UGCFTestCameraMode::StaticClass();
+		const TSubclassOf<UGCFCameraMode> Default = FGCFCameraAccess::GetTopMode(*Camera)->GetClass();
+
+		const TPair<const TCHAR*, TFunction<void(UGCFTestAbility&)>> WaysToEnd[] = {
+			{ TEXT("The mode is cleared"), [](UGCFTestAbility& Ability) { Ability.ClearCameraMode(); } },
+			{ TEXT("The ability ends"), [](UGCFTestAbility& Ability) { Ability.Finish(); } },
+			{ TEXT("The ability is canceled"), [ASC](UGCFTestAbility& Ability) { ASC->CancelAbilityHandle(Ability.GetCurrentAbilitySpecHandle()); } },
+			{ TEXT("The ability is removed"), [ASC](UGCFTestAbility& Ability) { ASC->ClearAbility(Ability.GetCurrentAbilitySpecHandle()); } },
+		};
+		for (const auto& [What, End] : WaysToEnd) {
+			UGCFTestAbility* Ability = ActivateTestAbility(Pawns.Attacker);
+			if (!TestNotNull(TEXT("Ability"), Ability)) {
+				return;
+			}
+			// The ability may use its own end event for something else.
+			Ability->OnGameplayAbilityEnded.AddWeakLambda(Ability, [](UGameplayAbility*) {});
+			Ability->SetCameraMode(MakeRequest(Mode, Pawns.Target));
+			TestTrue(FString::Printf(TEXT("%s: the mode is used before"), What), Uses(Camera, Mode, Pawns.Target));
+			End(*Ability);
+			TestTrue(FString::Printf(TEXT("%s: the default mode is used after"), What), Uses(Camera, Default));
+		}
+	});
+	return true;
+}
+
+/** Checks an ability that changes its mode, and two abilities that use the camera at the same time. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraAbilityReplaceTest, "GCF.Camera.AbilityReplace", GCFGameTestFlags)
+bool FGCFCameraAbilityReplaceTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(Pawns.Attacker);
+		const TSubclassOf<UGCFCameraMode> Mode = UGCFTestCameraMode::StaticClass();
+		const TSubclassOf<UGCFCameraMode> Default = FGCFCameraAccess::GetTopMode(*Camera)->GetClass();
+		const FVector A = Pawns.Target->GetPawnViewLocation();
+		const FVector B = Pawns.Other->GetPawnViewLocation();
+
+		UGCFTestAbility* First = ActivateTestAbility(Pawns.Attacker);
+		UGCFTestAbility* Second = ActivateTestAbility(Pawns.Attacker);
+		if (!TestNotNull(TEXT("First ability"), First) || !TestNotNull(TEXT("Second ability"), Second)) {
+			return;
+		}
+
+		First->SetCameraMode(MakeRequest(Mode, Pawns.Target));
+		UpdateView(Camera, LongFrame);
+		First->SetCameraMode(MakeRequest(Mode, Pawns.Other));
+		const FVector View = UpdateView(Camera, 0.25f);
+		TestEqual(TEXT("Distance to a quarter of the way to the new target"), static_cast<float>(FVector::Distance(View, FMath::Lerp(A, B, 0.25f))), 0.0f, Tolerance);
+
+		Second->SetCameraMode(MakeRequest(Mode));
+		TestTrue(TEXT("The newer ability is used"), Uses(Camera, Mode));
+		Second->Finish();
+		TestTrue(TEXT("The mode of the older ability is used again"), Uses(Camera, Mode, Pawns.Other));
+		First->Finish();
+		TestTrue(TEXT("The replaced mode is not used again"), Uses(Camera, Default));
+	});
+	return true;
+}
+
+/** Checks that the mode is removed from the pawn that got it, although the player has another pawn by then. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraAbilitySwitchPawnTest, "GCF.Camera.AbilitySwitchPawn", GCFGameTestFlags)
+bool FGCFCameraAbilitySwitchPawnTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(Pawns.Attacker);
+		UGCFCameraComponent* OtherCamera = UGCFCameraComponent::FindCameraComponent(Pawns.Other);
+		const TSubclassOf<UGCFCameraMode> Mode = UGCFTestCameraMode::StaticClass();
+		const TSubclassOf<UGCFCameraMode> Default = FGCFCameraAccess::GetTopMode(*Camera)->GetClass();
+
+		UGCFTestAbility* Ability = ActivateTestAbility(Pawns.Attacker);
+		if (!TestNotNull(TEXT("Ability"), Ability)) {
+			return;
+		}
+		Ability->SetCameraMode(MakeRequest(Mode, Pawns.Target));
+
+		Pawns.PlayerController->Possess(Pawns.Other);
+		TestTrue(TEXT("The new pawn uses its own mode"), Uses(OtherCamera, Default));
+		Ability->Finish();
+		Pawns.PlayerController->Possess(Pawns.Attacker);
+		TestTrue(TEXT("The first pawn uses its default mode again"), Uses(Camera, Default));
+	});
+	return true;
+}
+
+/** Checks that no mode is left if it is set while the ability is ending, or if a listener ends the ability at that moment. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraAbilitySetWhileEndingTest, "GCF.Camera.AbilitySetWhileEnding", GCFGameTestFlags)
+bool FGCFCameraAbilitySetWhileEndingTest::RunTest(const FString& Parameters)
+{
+	AddExpectedMessagePlain(TEXT("ignored a camera mode"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, 2);
+
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(Pawns.Attacker);
+		const FGCFCameraModeRequest Request = MakeRequest(UGCFTestCameraMode_Cursor::StaticClass());
+		const TSubclassOf<UGCFCameraMode> Default = FGCFCameraAccess::GetTopMode(*Camera)->GetClass();
+
+		UGCFTestAbility* Ability = ActivateTestAbility(Pawns.Attacker);
+		if (!TestNotNull(TEXT("Ability"), Ability)) {
+			return;
+		}
+		Ability->OnGameplayAbilityEnded.AddLambda([&Request, Ability](UGameplayAbility*) { Ability->SetCameraMode(Request); });
+		Ability->Finish();
+		TestTrue(TEXT("A mode that is set while the ability ends is ignored"), Uses(Camera, Default));
+		Ability->SetCameraMode(Request);
+		TestTrue(TEXT("A mode that is set after the ability ended is ignored"), Uses(Camera, Default));
+
+		Ability = ActivateTestAbility(Pawns.Attacker);
+		if (!TestNotNull(TEXT("Ability that a listener ends"), Ability)) {
+			return;
+		}
+		bool bEnded = false;
+		FGameplayMessageListenerHandle Listener = UGameplayMessageSubsystem::Get(Camera->GetWorld()).RegisterListener<FGCFCameraModeChangedMessage>(GCFGameplayTags::Message_Camera_ModeChange,
+			[&bEnded, Ability](FGameplayTag, const FGCFCameraModeChangedMessage&) {
+				if (!bEnded) {
+					bEnded = true;
+					Ability->Finish();
+				}
+			});
+		Ability->SetCameraMode(Request);
+		Listener.Unregister();
+		TestTrue(TEXT("The listener ended the ability"), bEnded && !Ability->IsActive());
+		TestTrue(TEXT("The mode is removed if a listener ends the ability"), Uses(Camera, Default));
+	});
+	return true;
+}
+
+/** Checks that the last call wins if a listener changes the mode of the ability while another change is notified. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraAbilityListenerTest, "GCF.Camera.AbilityListener", GCFGameTestFlags)
+bool FGCFCameraAbilityListenerTest::RunTest(const FString& Parameters)
+{
+	AddExpectedMessagePlain(TEXT("ignored a camera mode"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, 1);
+
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(Pawns.Attacker);
+		const TSubclassOf<UGCFCameraMode> Mode = UGCFTestCameraMode::StaticClass();
+		const FGCFCameraModeRequest CursorRequest = MakeRequest(UGCFTestCameraMode_Cursor::StaticClass());
+		const FGCFCameraModeRequest OtherRequest = MakeRequest(Mode, Pawns.Other);
+		const TSubclassOf<UGCFCameraMode> Default = FGCFCameraAccess::GetTopMode(*Camera)->GetClass();
+
+		TFunction<void()> OnNextChange;
+		FGameplayMessageListenerHandle Listener = UGameplayMessageSubsystem::Get(Camera->GetWorld()).RegisterListener<FGCFCameraModeChangedMessage>(GCFGameplayTags::Message_Camera_ModeChange,
+			[&OnNextChange](FGameplayTag, const FGCFCameraModeChangedMessage&) {
+				if (const TFunction<void()> Callback = MoveTemp(OnNextChange)) {
+					OnNextChange = nullptr;
+					Callback();
+				}
+			});
+
+		UGCFTestAbility* Ability = ActivateTestAbility(Pawns.Attacker);
+		if (TestNotNull(TEXT("Ability"), Ability)) {
+			OnNextChange = [&]() { Ability->SetCameraMode(OtherRequest); };
+			Ability->SetCameraMode(CursorRequest);
+			TestTrue(TEXT("The mode that the listener sets is used"), Uses(Camera, Mode, Pawns.Other));
+
+			OnNextChange = [&]() { Ability->ClearCameraMode(); };
+			Ability->SetCameraMode(CursorRequest);
+			TestTrue(TEXT("No mode is used if the listener clears it"), Uses(Camera, Default));
+
+			Ability->SetCameraMode(CursorRequest);
+			OnNextChange = [&]() { Ability->SetCameraMode(OtherRequest); };
+			Ability->Finish();
+			TestTrue(TEXT("A mode that the listener sets while the ability ends is ignored"), Uses(Camera, Default));
+		}
+		Listener.Unregister();
+	});
+	return true;
+}
+
+/** Checks which input ends the ability that only uses a camera mode. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGCFCameraAbilityInputTest, "GCF.Camera.AbilityInput", GCFGameTestFlags)
+bool FGCFCameraAbilityInputTest::RunTest(const FString& Parameters)
+{
+	FGCFTestPawns::Run(*this, [this](FGCFTestPawns& Pawns) {
+		UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(Pawns.Attacker);
+		UGCFAbilitySystemComponent* ASC = CastChecked<UGCFAbilitySystemComponent>(FGCFTestPawns::GetASC(Pawns.Attacker));
+		const TSubclassOf<UGCFCameraMode> Mode = UGCFTestCameraMode::StaticClass();
+		const FGameplayTag InputTag = GCFGameplayTags::InputTag_Ability_Pawn;
+
+		const auto Press = [ASC, InputTag]() {
+			ASC->AbilityInputTagPressed(InputTag);
+			ASC->ProcessAbilityInput(ShortFrame, false);
+		};
+		const auto Release = [ASC, InputTag]() {
+			ASC->AbilityInputTagReleased(InputTag);
+			ASC->ProcessAbilityInput(ShortFrame, false);
+		};
+		const auto Give = [ASC, InputTag](TSubclassOf<UGameplayAbility> Ability) {
+			FGameplayAbilitySpec Spec(Ability, 1);
+			Spec.GetDynamicSpecSourceTags().AddTag(InputTag);
+			return ASC->GiveAbility(Spec);
+		};
+
+		const FGameplayAbilitySpecHandle Toggle = Give(UGCFTestAbility_CameraToggle::StaticClass());
+		Press();
+		TestTrue(TEXT("Toggle: the first press adds the mode"), Uses(Camera, Mode));
+		Release();
+		TestTrue(TEXT("Toggle: the mode stays after the release"), Uses(Camera, Mode));
+		Press();
+		TestFalse(TEXT("Toggle: the second press removes the mode"), Uses(Camera, Mode));
+		Release();
+		Press();
+		TestTrue(TEXT("Toggle: the third press adds the mode again"), Uses(Camera, Mode));
+		Release();
+		ASC->ClearAbility(Toggle);
+		TestFalse(TEXT("Toggle: the mode is removed with the ability"), Uses(Camera, Mode));
+
+		Give(UGCFTestAbility_CameraHold::StaticClass());
+		Press();
+		TestTrue(TEXT("Hold: the press adds the mode"), Uses(Camera, Mode));
+		Release();
+		TestFalse(TEXT("Hold: the release removes the mode"), Uses(Camera, Mode));
+
+		// Both arrive in the same frame if the key is only tapped.
+		ASC->AbilityInputTagPressed(InputTag);
+		Release();
+		TestFalse(TEXT("Hold: no mode is left after a short tap"), Uses(Camera, Mode));
 	});
 	return true;
 }

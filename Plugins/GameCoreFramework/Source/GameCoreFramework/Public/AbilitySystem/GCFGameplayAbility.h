@@ -3,6 +3,7 @@
 #pragma once
 
 #include "Abilities/GameplayAbility.h"
+#include "Camera/GCFCameraModeRequest.h"
 #include "GCFGameplayAbilitySystemTypes.h"
 #include "GCFGameplayAbility.generated.h"
 
@@ -15,6 +16,7 @@ class AController;
 class AGCFCharacter;
 class AGCFPlayerController;
 class APlayerController;
+class FGCFDelegateHandle;
 class FText;
 class IGCFAbilitySourceInterface;
 class UAnimMontage;
@@ -133,6 +135,18 @@ protected:
 	virtual bool DoesAbilitySatisfyTagRequirements(const UAbilitySystemComponent& AbilitySystemComponent, const FGameplayTagContainer* SourceTags = nullptr, const FGameplayTagContainer* TargetTags = nullptr, OUT FGameplayTagContainer* OptionalRelevantTags = nullptr) const override;
 	//~End of UGameplayAbility interface
 
+	/**
+	 * Uses a camera mode on the avatar until the ability ends, or until ClearCameraMode is called.
+	 * An ability has one mode at a time. Calling this again blends directly to the new one.
+	 * Can only be called while the ability is active. Only affects the machine of the player who controls the avatar.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "GCF|Ability")
+	void SetCameraMode(const FGCFCameraModeRequest& Request);
+
+	/** Removes the mode of SetCameraMode before the ability ends. Does nothing if there is none. */
+	UFUNCTION(BlueprintCallable, Category = "GCF|Ability")
+	void ClearCameraMode();
+
 	virtual void OnPawnAvatarSet();
 
 	virtual void GetAbilitySource(FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, float& OutSourceLevel, const IGCFAbilitySourceInterface*& OutAbilitySource, AActor*& OutEffectCauser) const;
@@ -166,4 +180,17 @@ protected:
 	// Map of failure tags to anim montages that should be played with them
 	UPROPERTY(EditDefaultsOnly, Category = "Advanced")
 	TMap<FGameplayTag, TObjectPtr<UAnimMontage>> FailureTagToAnimMontage;
+
+private:
+	/** False while the ability is ending, because a mode that is added then would never be removed. */
+	bool CanHaveCameraMode() const { return IsActive() && !bIsAbilityEnding && !bIsRemovingCameraMode; }
+
+	/** True while EndAbility removes the camera mode. The engine marks the ability as ending only after that. */
+	bool bIsRemovingCameraMode = false;
+
+	/** Counts the calls that set or clear the camera mode, to find out if a listener made a newer one. */
+	uint32 LastCameraModeChange = 0;
+
+	/** Removes the camera mode of this ability when it is reset. */
+	TUniquePtr<FGCFDelegateHandle> CameraModeHandle;
 };

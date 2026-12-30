@@ -9,6 +9,8 @@
 #include "GameFramework/GameplayMessageSubsystem.h"
 #include "AbilitySystem/GCFAbilitySourceInterface.h"
 #include "AbilitySystem/GCFGameplayEffectContext.h"
+#include "Camera/GCFCameraComponent.h"
+#include "Common/GCFTypes.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
@@ -174,7 +176,40 @@ void UGCFGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 
 void UGCFGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
+	{
+		// Removing the mode notifies listeners, and they must not set another one.
+		TGuardValue<bool> RemovingGuard(bIsRemovingCameraMode, true);
+		ClearCameraMode();
+	}
+
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
+void UGCFGameplayAbility::SetCameraMode(const FGCFCameraModeRequest& Request)
+{
+	ENSURE_ABILITY_IS_INSTANTIATED_OR_RETURN(SetCameraMode, );
+
+	if (!CanHaveCameraMode()) {
+		ABILITY_LOG(Warning, TEXT("SetCameraMode: [%s] ignored a camera mode, because the ability is not active."), *GetName());
+		return;
+	}
+
+	const uint32 ThisChange = ++LastCameraModeChange;
+	UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(GetAvatarFromActorInfo());
+	TUniquePtr<FGCFDelegateHandle> NewHandle = Camera ? Camera->AddCameraModeScoped(Request) : nullptr;
+
+	// Adding the mode notifies listeners. If one of them set or cleared the mode, or ended the ability, the new mode is removed again.
+	const bool bIsLastChange = ThisChange == LastCameraModeChange;
+	if (bIsLastChange) {
+		// The new mode was added before the old one is removed, so the camera does not blend to the mode below.
+		CameraModeHandle = MoveTemp(NewHandle);
+	}
+}
+
+void UGCFGameplayAbility::ClearCameraMode()
+{
+	++LastCameraModeChange;
+	CameraModeHandle.Reset();
 }
 
 FGameplayEffectContextHandle UGCFGameplayAbility::MakeEffectContext(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo) const
