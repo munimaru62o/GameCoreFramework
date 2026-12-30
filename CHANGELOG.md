@@ -11,6 +11,8 @@ Versions up to 0.10.2 were developed in a different repository. See [Previous Ve
 ### Added
 
 - `UGCFCameraComponent` can use other camera modes for a while, for example to aim or to look at another actor. Use `AddCameraModeScoped` in C++, or `AddCameraMode` and `RemoveCameraMode` in Blueprint. A request can have a target, a priority, and can keep the cursor and the direction of the movement. See [Camera](docs/en/architecture.md#camera).
+- `UGCFGameplayAbility` has `SetCameraMode` and `ClearCameraMode`. The mode is removed when the ability ends.
+- `UGCFGameplayAbility_CameraMode`, an ability that uses a camera mode until its key is pressed again, or while the key is held. A Blueprint only has to set the properties.
 
 ### Changed
 

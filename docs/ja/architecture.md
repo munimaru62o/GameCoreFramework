@@ -271,6 +271,10 @@ CameraHandle.Reset(); // 元のモードへブレンドして戻る
 
 Blueprint では、`AddCameraMode` と `RemoveCameraMode` を使用します。追加したモードは、ポーンを操作しているプレイヤーのマシン上でのみ影響します。
 
+`UGCFGameplayAbility` を継承したアビリティでは、同じリクエストを `SetCameraMode` に渡して使用できます（C++、Blueprint 共通）。モードは、アビリティが終了またはキャンセルされると削除されます。それより前に削除するには `ClearCameraMode` を呼び出します。1つのアビリティが持てるモードは1つだけなので、`SetCameraMode` をもう一度呼び出すと、新しいモードへ直接ブレンドします。
+
+カメラを変更するだけのアビリティであれば、`UGCFGameplayAbility_CameraMode` を継承した Blueprint を作成してください。グラフを組む必要はありません。**Camera Mode Request** で使用するモードを設定し、**End Policy** でキーをもう一度押したときに終了するか、離したときに終了するかを選択します。
+
 ### 移動パラメータ（Movement Values）
 
 Pawn Data には、速度や加速度を指定する `UGCFMovementConfig` を設定できます。移動コンポーネントは `IGCFMovementConfigReceiver` を通じてこれを受け取るため、同じアセットを Mover と `CharacterMovementComponent` の両方で使い回せます。

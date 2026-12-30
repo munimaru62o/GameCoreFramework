@@ -30,18 +30,19 @@ The target is the pawn at the center of the screen, or at the mouse cursor when 
 
 ### Camera Test
 
-`L_GCF_CameraTest` has its own Experience, `BP_ExperienceCameraTest`, without abilities and without taking control of other pawns. These keys are also shown in the map. They are handled by `BP_CameraTest`, which uses the functions described in [Camera](architecture.md#camera).
+`L_GCF_CameraTest` has its own Experience, `BP_ExperienceCameraTest`, without taking control of other pawns. These keys are also shown in the map.
 
-| Key | Action |
-| :--- | :--- |
-| 1 | Look at the next target |
-| 2 | Stop looking at the target |
-| 3 | Add or remove a view from above, which has a higher priority |
-| 4 | Choose if the view from above also changes the controls (`bApplyPolicy`) |
-| 5 | Destroy the current target |
-| 6 | Remove all added modes |
+| Key | Ability | Action |
+| :--- | :--- | :--- |
+| 1 | `GA_Camera_Focus` | Look at the next target, or stop after the last one |
+| 2 | `GA_Camera_TopDown` | Turn a view from above on or off |
+| 3 | `GA_Camera_TopDown_ViewOnly` | The same view, but the controls do not change (`bApplyPolicy` is off) |
 
-To see the difference that key 4 makes, turn the camera to the side, press 3, and walk forward. If the controls change, the cursor is shown and W always moves in the same direction of the map. If not, there is no cursor and W moves in the direction that the camera had before.
+Each key activates an ability of the player, which calls `SetCameraMode`. The abilities do not reset the camera, because the mode is removed when they end. The abilities of keys 2 and 3 are Blueprints of `UGCFGameplayAbility_CameraMode` without a graph. The Experience adds the keys, the input config and the abilities, as described in [Add an Ability](guides/add_ability.md). For the camera modes, see [Camera](architecture.md#camera).
+
+The view from above has a higher priority. If it is turned off while key 1 is in use, the camera returns to the target.
+
+To see the difference between keys 2 and 3, turn the camera to the side, and walk forward in both views. With key 2, the cursor is shown and W always moves in the same direction of the map. With key 3, there is no cursor and W moves in the direction that the camera had before.
 
 ## Pawns
 

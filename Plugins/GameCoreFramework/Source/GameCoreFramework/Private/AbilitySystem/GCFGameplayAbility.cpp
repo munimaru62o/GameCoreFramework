@@ -9,6 +9,8 @@
 #include "GameFramework/GameplayMessageSubsystem.h"
 #include "AbilitySystem/GCFAbilitySourceInterface.h"
 #include "AbilitySystem/GCFGameplayEffectContext.h"
+#include "Camera/GCFCameraComponent.h"
+#include "Common/GCFTypes.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
@@ -174,7 +176,37 @@ void UGCFGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 
 void UGCFGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
+	// If the ability is locked, the engine calls this again when it can end.
+	const bool bIsLocked = ScopeLockCount > 0;
+	if (IsEndAbilityValid(Handle, ActorInfo) && !bIsLocked) {
+		ClearCameraMode();
+	}
+
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
+void UGCFGameplayAbility::SetCameraMode(const FGCFCameraModeRequest& Request)
+{
+	ENSURE_ABILITY_IS_INSTANTIATED_OR_RETURN(SetCameraMode, );
+
+	if (!CanHaveCameraMode()) {
+		ABILITY_LOG(Warning, TEXT("SetCameraMode: [%s] ignored a camera mode, because the ability is not active."), *GetName());
+		return;
+	}
+
+	UGCFCameraComponent* Camera = UGCFCameraComponent::FindCameraComponent(GetAvatarFromActorInfo());
+	TUniquePtr<FGCFDelegateHandle> NewHandle = Camera ? Camera->AddCameraModeScoped(Request) : nullptr;
+
+	// Adding the mode notifies listeners, and one of them may have ended the ability. Then, the new mode is removed again.
+	if (CanHaveCameraMode()) {
+		// The new mode was added before the old one is removed, so the camera does not blend to the mode below.
+		CameraModeHandle = MoveTemp(NewHandle);
+	}
+}
+
+void UGCFGameplayAbility::ClearCameraMode()
+{
+	CameraModeHandle.Reset();
 }
 
 FGameplayEffectContextHandle UGCFGameplayAbility::MakeEffectContext(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo) const
