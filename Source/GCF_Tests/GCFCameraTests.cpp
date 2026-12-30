@@ -469,6 +469,8 @@ bool FGCFCameraAbilityEndTest::RunTest(const FString& Parameters)
 			if (!TestNotNull(TEXT("Ability"), Ability)) {
 				return;
 			}
+			// The ability may use its own end event for something else.
+			Ability->OnGameplayAbilityEnded.AddWeakLambda(Ability, [](UGameplayAbility*) {});
 			Ability->SetCameraMode(MakeRequest(Mode, Pawns.Target));
 			TestTrue(FString::Printf(TEXT("%s: the mode is used before"), What), Uses(Camera, Mode, Pawns.Target));
 			End(*Ability);

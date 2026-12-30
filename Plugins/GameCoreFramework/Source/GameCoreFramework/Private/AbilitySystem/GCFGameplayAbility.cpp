@@ -176,6 +176,12 @@ void UGCFGameplayAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handl
 
 void UGCFGameplayAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
+	{
+		// Removing the mode notifies listeners, and they must not set another one.
+		TGuardValue<bool> RemovingGuard(bIsRemovingCameraMode, true);
+		ClearCameraMode();
+	}
+
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
@@ -186,11 +192,6 @@ void UGCFGameplayAbility::SetCameraMode(const FGCFCameraModeRequest& Request)
 	if (!CanHaveCameraMode()) {
 		ABILITY_LOG(Warning, TEXT("SetCameraMode: [%s] ignored a camera mode, because the ability is not active."), *GetName());
 		return;
-	}
-
-	// The engine removes this binding every time the ability ends.
-	if (!OnGameplayAbilityEnded.IsBoundToObject(this)) {
-		OnGameplayAbilityEnded.AddUObject(this, &ThisClass::HandleAbilityEnded);
 	}
 
 	const uint32 ThisChange = ++LastCameraModeChange;
@@ -209,12 +210,6 @@ void UGCFGameplayAbility::ClearCameraMode()
 {
 	++LastCameraModeChange;
 	CameraModeHandle.Reset();
-}
-
-void UGCFGameplayAbility::HandleAbilityEnded(UGameplayAbility* Ability)
-{
-	// The ability is marked as ending here, so listeners cannot set another mode.
-	ClearCameraMode();
 }
 
 FGameplayEffectContextHandle UGCFGameplayAbility::MakeEffectContext(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo) const

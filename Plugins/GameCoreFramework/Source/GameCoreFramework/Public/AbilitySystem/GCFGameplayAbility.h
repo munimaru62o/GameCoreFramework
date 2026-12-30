@@ -183,9 +183,10 @@ protected:
 
 private:
 	/** False while the ability is ending, because a mode that is added then would never be removed. */
-	bool CanHaveCameraMode() const { return IsActive() && !bIsAbilityEnding; }
+	bool CanHaveCameraMode() const { return IsActive() && !bIsAbilityEnding && !bIsRemovingCameraMode; }
 
-	void HandleAbilityEnded(UGameplayAbility* Ability);
+	/** True while EndAbility removes the camera mode. The engine marks the ability as ending only after that. */
+	bool bIsRemovingCameraMode = false;
 
 	/** Counts the calls that set or clear the camera mode, to find out if a listener made a newer one. */
 	uint32 LastCameraModeChange = 0;
